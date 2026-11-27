@@ -4,7 +4,8 @@ __pycache__/
 *$py.class
 *.egg-info/
 build/
-dist/
+dist/*
+!dist/index.html
 
 # Environments
 .venv/

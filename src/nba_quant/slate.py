@@ -1,0 +1,265 @@
+"""Project an upcoming slate with the saved Phase 2 models.
+
+The models were fit on every completed game (``models/team_model.joblib`` and
+``models/prop_model.joblib``). For games that have not been played yet this
+module appends placeholder team-game and player-game rows (no box-score
+stats) and runs the same leakage-free feature builders, so every feature is
+computed only from games played before tip-off:
+
+* team rows get schedule / fatigue / travel features from the schedule alone;
+* player rows are the team's recent rotation (anyone who played in the team's
+  last ``rotation_games`` games), with ``STARTER`` taken from the player's
+  most recent game. That doubles as the default expected lineup.
+
+    python -m nba_quant.slate                  # print the next slate's projections
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from nba_quant import PROCESSED_DIR, RAW_DIR
+from nba_quant.features.schedule_fatigue import add_schedule_fatigue_features
+from nba_quant.models import MODELS_DIR
+from nba_quant.models.prop_model import PROP_STATS, PropModel, build_player_features
+from nba_quant.models.team_model import TeamModel, build_game_frame, build_team_pregame_features
+
+FATIGUE_DERIVED = ["IS_HOME", "OPPONENT_ABBR", "REST_DAYS", "IS_B2B", "IS_3_IN_4", "IS_4_IN_6",
+                   "IS_ALTITUDE_AWAY", "TRAVEL_MILES", "OPP_TEAM_ID", "OPP_PTS", "OPP_POSS", "OPP_DREB",
+                   "DRTG", "PACE", "ORB_PCT"]
+SIM_QUANTILES = (0.1, 0.5, 0.9)
+
+
+@dataclass
+class Slate:
+    date: pd.Timestamp
+    games: pd.DataFrame                 # one row per game (event_id = GAME_ID)
+    players: pd.DataFrame               # one row per projected player
+    team_model: TeamModel
+    sims: dict = field(default_factory=dict)   # stat -> (n_players, n_sims)
+    n_sims: int = 10_000
+
+    # ---- probabilities at arbitrary lines ---------------------------------
+    def _game(self, event_id) -> pd.Series:
+        return self.games.set_index("event_id").loc[str(event_id)]
+
+    def home_win_prob(self, event_id) -> float:
+        return float(self._game(event_id)["p_home_win"])
+
+    def home_cover_prob(self, event_id, home_line: float) -> float:
+        g = self._game(event_id)
+        return float(self.team_model.cover_prob(g["pred_spread"], home_line))
+
+    def over_prob(self, event_id, line: float) -> float:
+        g = self._game(event_id)
+        return float(self.team_model.over_prob(g["pred_total"], line))
+
+    def prop_probs(self, player_row: int, stat: str, line: float) -> tuple[float, float]:
+        sims = {stat: self.sims[stat][[player_row]]}
+        o, u = PropModel.over_under(sims, stat, line)
+        return float(o[0]), float(u[0])
+
+
+def load_schedule(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
+    files = sorted(Path(raw_dir).glob("espn_schedule_*.parquet"))
+    if not files:
+        raise FileNotFoundError(f"no espn_schedule_*.parquet in {raw_dir}")
+    s = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    s["GAME_ID"] = s["GAME_ID"].astype(str)
+    s["GAME_DATE"] = pd.to_datetime(s["GAME_DATE"]).dt.normalize()
+    return s.drop_duplicates("GAME_ID")
+
+
+def next_slate_date(schedule: pd.DataFrame, played_through) -> pd.Timestamp | None:
+    up = schedule[(~schedule["COMPLETED"].astype(bool)) & (schedule["GAME_DATE"] > pd.Timestamp(played_through))]
+    return None if up.empty else pd.Timestamp(up["GAME_DATE"].min())
+
+
+def _placeholder_team_rows(team_df: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
+    last = team_df.sort_values("GAME_DATE").groupby("TEAM_ABBREVIATION").last()
+    season = str(team_df.sort_values("GAME_DATE")["SEASON_ID"].iloc[-1])
+    rows = []
+    for g in games.itertuples(index=False):
+        for team, opp, home in ((g.HOME, g.AWAY, True), (g.AWAY, g.HOME, False)):
+            if team not in last.index:
+                raise KeyError(f"no history for team {team}")
+            rows.append({"SEASON_ID": season, "TEAM_ID": last.at[team, "TEAM_ID"], "TEAM_ABBREVIATION": team,
+                         "GAME_ID": str(g.GAME_ID), "GAME_DATE": g.GAME_DATE,
+                         "MATCHUP": f"{team} vs. {opp}" if home else f"{team} @ {opp}",
+                         "IS_NEUTRAL": int(g.IS_NEUTRAL), "IS_NBA_CUP": int(g.IS_NBA_CUP),
+                         "ESPN_TEAM_ID": last.at[team, "ESPN_TEAM_ID"] if "ESPN_TEAM_ID" in last else pd.NA,
+                         "SOURCE": "placeholder"})
+    return pd.DataFrame(rows)
+
+
+def extend_team_frame(team_featured: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
+    """Played team-games plus placeholder rows for ``games``, with fatigue features recomputed."""
+    base = team_featured.drop(columns=[c for c in FATIGUE_DERIVED if c in team_featured.columns])
+    ph = _placeholder_team_rows(team_featured, games)
+    ext = pd.concat([base, ph.astype({"TEAM_ID": base["TEAM_ID"].dtype})], ignore_index=True)
+    ext["SEASON_ID"] = ext["SEASON_ID"].astype("string")
+    ext["GAME_ID"] = ext["GAME_ID"].astype("string")
+    return add_schedule_fatigue_features(ext)
+
+
+def rotation_rows(player_games: pd.DataFrame, games: pd.DataFrame, rotation_games: int = 3) -> pd.DataFrame:
+    """Placeholder player-game rows for each slate team's recent rotation."""
+    pg = player_games.copy()
+    pg["GAME_DATE"] = pd.to_datetime(pg["GAME_DATE"])
+    active = pg[pd.to_numeric(pg["DNP"], errors="coerce").fillna(0).astype(int) != 1]
+    active = active[active["PLAYER_ID"].notna() & (active["MIN"] > 0)]
+    latest = active.sort_values("GAME_DATE").groupby("PLAYER_ID").last()
+    rows = []
+    for g in games.itertuples(index=False):
+        for team, opp, home in ((g.HOME, g.AWAY, True), (g.AWAY, g.HOME, False)):
+            tg = active[active["TEAM_ABBREVIATION"] == team]
+            recent_ids = tg[["GAME_ID", "GAME_DATE"]].drop_duplicates().sort_values("GAME_DATE") \
+                .tail(rotation_games)["GAME_ID"]
+            pids = tg.loc[tg["GAME_ID"].isin(recent_ids), "PLAYER_ID"].unique()
+            for pid in pids:
+                lp = latest.loc[pid]
+                if lp["TEAM_ABBREVIATION"] != team:
+                    continue
+                rows.append({"PLAYER_ID": pid, "PLAYER_NAME": lp["PLAYER_NAME"], "TEAM_ID": lp["TEAM_ID"],
+                             "TEAM_ABBREVIATION": team, "GAME_ID": str(g.GAME_ID), "GAME_DATE": g.GAME_DATE,
+                             "MATCHUP": f"{team} vs. {opp}" if home else f"{team} @ {opp}",
+                             "MIN": 0.0, "PTS": 0.0, "REB": 0.0, "AST": 0.0, "FG3M": 0.0, "FG3A": 0.0,
+                             "FGA": 0.0, "FTA": 0.0, "TOV": 0.0, "SEASON_ID": lp["SEASON_ID"],
+                             "STARTER": int(lp["STARTER"]), "DNP": 0, "SOURCE": "placeholder"})
+    out = pd.DataFrame(rows)
+    return out.astype({"PLAYER_ID": pg["PLAYER_ID"].dtype, "TEAM_ID": pg["TEAM_ID"].dtype}) if len(out) else out
+
+
+def project_slate(date=None, *, team_featured: pd.DataFrame | None = None,
+                  player_games: pd.DataFrame | None = None, schedule: pd.DataFrame | None = None,
+                  team_model: TeamModel | None = None, prop_model: PropModel | None = None,
+                  n_sims: int = 10_000, seed: int = 0, min_player_games: int = 5,
+                  min_proj_minutes: float = 8.0) -> Slate:
+    """Projections for every game on ``date`` (default: the next unplayed date)."""
+    team_featured = team_featured if team_featured is not None else \
+        pd.read_parquet(PROCESSED_DIR / "team_games_featured.parquet")
+    player_games = player_games if player_games is not None else \
+        pd.read_parquet(PROCESSED_DIR / "player_games.parquet")
+    schedule = schedule if schedule is not None else load_schedule()
+    team_model = team_model or TeamModel.load(MODELS_DIR / "team_model.joblib")
+    prop_model = prop_model or PropModel.load(MODELS_DIR / "prop_model.joblib")
+
+    played = set(team_featured["GAME_ID"].astype(str))
+    if date is None:
+        date = next_slate_date(schedule, pd.to_datetime(team_featured["GAME_DATE"]).max())
+        if date is None:
+            raise ValueError("no unplayed games in the schedule")
+    date = pd.Timestamp(date).normalize()
+    games = schedule[(schedule["GAME_DATE"] == date) & ~schedule["GAME_ID"].isin(played)]
+    if games.empty:
+        raise ValueError(f"no unplayed games on {date.date()}")
+    games = games.sort_values("GAME_ID").reset_index(drop=True)
+
+    ext = extend_team_frame(team_featured, games)
+    team_feats = build_team_pregame_features(ext)
+    frame = build_game_frame(ext, team_feats=team_feats)
+    frame = frame[frame["GAME_ID"].astype(str).isin(games["GAME_ID"])].copy()
+    pred = team_model.predict(frame)
+    gm = pd.DataFrame({
+        "event_id": frame["GAME_ID"].astype(str).to_numpy(),
+        "game_date": frame["GAME_DATE"].to_numpy(),
+        "home": frame["H_TEAM_ABBREVIATION"].astype(str).to_numpy(),
+        "away": frame["A_TEAM_ABBREVIATION"].astype(str).to_numpy(),
+        "is_neutral": frame["IS_NEUTRAL"].astype(int).to_numpy(),
+        "home_rest": frame["H_REST_DAYS"].to_numpy(), "away_rest": frame["A_REST_DAYS"].to_numpy(),
+        "home_b2b": frame["H_IS_B2B"].to_numpy(), "away_b2b": frame["A_IS_B2B"].to_numpy(),
+        "pred_pace": pred["PRED_PACE"].to_numpy(),
+        "pred_home_pts": pred["PRED_HOME_PTS"].to_numpy(), "pred_away_pts": pred["PRED_AWAY_PTS"].to_numpy(),
+        "pred_spread": pred["PRED_SPREAD_MARGIN"].to_numpy(), "pred_total": pred["PRED_TOTAL_PTS"].to_numpy(),
+        "p_home_win": pred["P_HOME_WIN"].to_numpy(),
+    })
+    cup = games.set_index("GAME_ID")["IS_NBA_CUP"]
+    gm["is_cup"] = gm["event_id"].map(cup).fillna(0).astype(int)
+    gm["game_label"] = gm["away"] + " @ " + gm["home"]
+
+    ph = rotation_rows(player_games, games)
+    ext_players = pd.concat([player_games, ph], ignore_index=True)
+    feats = build_player_features(ext_players, team_feats=team_feats)
+    is_new = feats["GAME_ID"].astype(str).isin(games["GAME_ID"])
+    feats = feats[is_new & (feats["GP_PLAYER"] >= min_player_games)].reset_index(drop=True)
+    proj = prop_model.project(feats)
+    keep = (proj["PROJ_MIN"] >= min_proj_minutes).to_numpy()
+    feats, proj = feats[keep].reset_index(drop=True), proj[keep].reset_index(drop=True)
+    sims = prop_model.simulate(feats, n_sims=n_sims, seed=seed, proj=proj)
+
+    home_of = gm.set_index("event_id")["home"]
+    away_of = gm.set_index("event_id")["away"]
+    players = pd.DataFrame({
+        "row": np.arange(len(feats)), "event_id": feats["GAME_ID"].astype(str),
+        "player_id": feats["PLAYER_ID"].astype("int64"), "player": feats["PLAYER_NAME"].astype(str),
+        "team": feats["TEAM_ABBREVIATION"].astype(str), "starter": feats["STARTER"].astype(int),
+        "proj_min": proj["PROJ_MIN"].round(2), "gp": feats["GP_PLAYER"].astype(int),
+    })
+    players["opp"] = [away_of[e] if t == home_of[e] else home_of[e] for e, t in zip(players["event_id"], players["team"])]
+    for s in PROP_STATS:
+        players[f"proj_{s.lower()}"] = proj[f"PROJ_{s}"].round(2)
+        players[f"avg10_{s.lower()}"] = feats[f"AVG10_{s}"].round(2) if f"AVG10_{s}" in feats else np.nan
+        q = np.quantile(sims[s], SIM_QUANTILES, axis=1)
+        for qq, v in zip(SIM_QUANTILES, q):
+            players[f"sim_{s.lower()}_p{int(qq * 100)}"] = v
+    return Slate(date=date, games=gm.sort_values("event_id").reset_index(drop=True), players=players,
+                 team_model=team_model, sims=sims, n_sims=n_sims)
+
+
+def model_probs_for_offers(slate: Slate, offers: pd.DataFrame) -> pd.DataFrame:
+    """Raw (unshrunk) model probability for every distinct quoted selection/line."""
+    from nba_quant.pricing.ontario_pricer import PROP_MARKET_STAT
+    keys = offers[["event_id", "market", "player", "line", "selection"]].copy()
+    keys["player"] = keys["player"].fillna("")
+    keys = keys.drop_duplicates()
+    pl = slate.players.set_index(["event_id", "player"])["row"]
+    games = slate.games.set_index("event_id")
+    out = []
+    for r in keys.itertuples(index=False):
+        p = np.nan
+        team = ""
+        if r.event_id in games.index:
+            g = games.loc[r.event_id]
+            if r.market == "h2h":
+                ph = slate.home_win_prob(r.event_id)
+                p = ph if r.selection == "home" else 1 - ph
+            elif r.market == "spreads":
+                ph = slate.home_cover_prob(r.event_id, r.line)
+                p = ph if r.selection == "home" else 1 - ph
+            elif r.market == "totals":
+                po = slate.over_prob(r.event_id, r.line)
+                p = po if r.selection == "over" else 1 - po
+            elif r.market in PROP_MARKET_STAT and (r.event_id, r.player) in pl.index:
+                row = pl.loc[(r.event_id, r.player)]
+                row = int(row.iloc[0]) if isinstance(row, pd.Series) else int(row)
+                o, u = slate.prop_probs(row, PROP_MARKET_STAT[r.market], r.line)
+                p = o if r.selection == "over" else u
+                team = slate.players.at[row, "team"]
+            if r.market in ("h2h", "spreads"):
+                team = g["home"] if r.selection == "home" else g["away"]
+        out.append({"event_id": r.event_id, "market": r.market, "player": r.player, "line": r.line,
+                    "selection": r.selection, "model_p_raw": p, "team": team,
+                    "game_label": games.at[r.event_id, "game_label"] if r.event_id in games.index else ""})
+    return pd.DataFrame(out)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Project the next unplayed slate with the saved models")
+    ap.add_argument("--date", default=None)
+    ap.add_argument("--n-sims", type=int, default=10_000)
+    args = ap.parse_args(argv)
+    s = project_slate(args.date, n_sims=args.n_sims)
+    pd.set_option("display.width", 200)
+    print(f"slate {s.date.date()}: {len(s.games)} games, {len(s.players)} players")
+    print(s.games[["game_label", "pred_away_pts", "pred_home_pts", "pred_total", "pred_spread", "p_home_win"]]
+          .round(3).to_string(index=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

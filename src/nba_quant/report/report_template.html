@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{
+  --bg:#f5f6f8;--panel:#ffffff;--panel2:#f0f2f5;--text:#16191f;--muted:#5d6676;--line:#dfe3e9;
+  --accent:#1f6feb;--accent-soft:#dbe8fd;--good:#13804b;--good-soft:#dcf3e6;--bad:#c4322a;--bad-soft:#fbe3e1;
+  --warn:#9a6400;--warn-soft:#fdf0d5;--chip:#e8ebf0;--inactive:#b3bac6;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1217;--panel:#171b22;--panel2:#1e232c;--text:#e7eaf0;--muted:#98a2b3;--line:#2a303b;
+    --accent:#5b9cff;--accent-soft:#1c2c47;--good:#3fcf8e;--good-soft:#123326;--bad:#ff7a70;--bad-soft:#3a1c1a;
+    --warn:#f1b84b;--warn-soft:#3a2d12;--chip:#252b35;--inactive:#4a5262;--shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1217;--panel:#171b22;--panel2:#1e232c;--text:#e7eaf0;--muted:#98a2b3;--line:#2a303b;
+  --accent:#5b9cff;--accent-soft:#1c2c47;--good:#3fcf8e;--good-soft:#123326;--bad:#ff7a70;--bad-soft:#3a1c1a;
+  --warn:#f1b84b;--warn-soft:#3a2d12;--chip:#252b35;--inactive:#4a5262;--shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px 48px}
+header.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:18px 0 12px}
+header.top h1{font-size:20px;margin:0;letter-spacing:-.01em}
+header.top .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--chip);font-size:12px;white-space:nowrap}
+.badge.updated{background:var(--accent);color:#fff;font-weight:600;font-size:13px}
+.badge.updated b{font-weight:700}
+.badge.sample{background:#7c3aed;color:#fff;font-weight:700;letter-spacing:.02em}
+.badge.guard{background:#b45309;color:#fff;font-weight:600;white-space:normal}
+.guards{margin:6px 0}
+.board tr.guarded td{background:rgba(180,83,9,.12)}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.small{padding:4px 9px;font-size:12px}
+/* risk gate banner */
+.gate{border-radius:12px;padding:10px 14px;margin:0 0 14px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow)}
+.gate-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.gate-status{font-weight:800;font-size:16px}
+.gate-msg{color:var(--muted)}
+.gate-pass{border-color:var(--good);background:var(--good-soft)}
+.gate-warn{border-color:var(--warn);background:var(--warn-soft)}
+.gate-fail{border-color:var(--bad);background:var(--bad-soft)}
+.gate-pass .gate-status{color:var(--good)}.gate-warn .gate-status{color:var(--warn)}.gate-fail .gate-status{color:var(--bad)}
+.gate-checks{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:3px;font-size:12.5px}
+.sample-note{margin-top:8px;font-size:12.5px;font-weight:600;color:#7c3aed}
+/* control drawer */
+.drawer{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-bottom:14px;position:sticky;top:0;z-index:20}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;cursor:pointer;user-select:none;flex-wrap:wrap}
+.drawer-head .summary{color:var(--muted);font-size:12.5px}
+.drawer-head .summary b{color:var(--text)}
+.drawer-body{border-top:1px solid var(--line);padding:12px 14px 14px;display:none;max-height:70vh;overflow:auto}
+.drawer.open .drawer-body{display:block}
+.ctl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 16px}
+.ctl label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.ctl input[type=number],.ctl input[type=text],.ctl select,input.in,select.in{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font:inherit}
+.ctl .hint{font-size:11.5px;color:var(--muted);margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--text);font-weight:600}
+.chip.on::before{content:"✓ ";}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toggle{display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+/* tabs */
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:14px;scrollbar-width:thin}
+.tab{appearance:none;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);padding:10px 12px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}
+.panel{display:none}
+.panel.active{display:block}
+h2{font-size:17px;margin:18px 0 8px}
+h3{font-size:14.5px;margin:14px 0 6px}
+.cap{color:var(--muted);font-size:12.5px;margin:6px 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .k{font-size:11.5px;color:var(--muted)}
+.kpi .v{font-size:19px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:11.5px;color:var(--muted);margin-top:1px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-width:100%}
+table.tbl{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.tbl th{position:sticky;top:0;background:var(--panel2);text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:default}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr.clickable{cursor:pointer}
+.tbl tr.clickable:hover td{background:var(--panel2)}
+.tbl td.num{text-align:right}
+.tbl tr.detail td{background:var(--panel2);white-space:normal}
+.tbl tr.grp td{background:var(--panel2);font-weight:700}
+.board td:nth-child(2){font-weight:600}
+.matrix td.best{background:var(--good-soft);color:var(--good);font-weight:700}
+.matrix td.off{color:var(--inactive)}
+.matrix td.pin{color:var(--accent)}
+.pos{color:var(--good);font-weight:600}.neg{color:var(--bad)}
+.pill{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;background:var(--chip);color:var(--muted)}
+.pill.good,.pill.pass{background:var(--good-soft);color:var(--good)}.pill.bad,.pill.fail{background:var(--bad-soft);color:var(--bad)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.info{background:var(--accent-soft);color:var(--accent)}
+.pill.guard{background:#b45309;color:#fff}
+.empty{color:var(--muted);font-style:italic;padding:12px;background:var(--panel);border:1px dashed var(--line);border-radius:10px}
+details.x{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.x>summary{cursor:pointer;padding:9px 12px;font-weight:600;list-style:none}
+details.x>summary::-webkit-details-marker{display:none}
+details.x>summary::before{content:"▸ ";color:var(--muted)}
+details.x[open]>summary::before{content:"▾ "}
+details.x .inner{padding:4px 12px 12px}
+.bars{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:4px 10px;align-items:center;font-size:12.5px;margin:6px 0 10px}
+.bars .lbl{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .lbl.off{color:var(--muted)}
+.bars .track{position:relative;height:20px;background:var(--panel2);border-radius:5px}
+.bars .fill{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}
+.bars .fill.off{background:var(--inactive)}
+.bars .fill.best{background:var(--good)}
+.bars .fill.pin{background:var(--muted)}
+.bars .val{position:absolute;right:6px;top:1px;font-size:11.5px;font-weight:600;color:var(--text)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.grid2>*{min-width:0}
+.chart{min-height:300px;width:100%;overflow:hidden}
+.ticket h4{margin:0 0 6px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ticket ul{margin:6px 0 4px 18px;padding:0}
+.ticket li{margin:2px 0}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.note{font-size:12px;color:var(--muted)}
+.warnbox{padding:8px 10px;border-radius:8px;background:var(--warn-soft);color:var(--warn);margin:8px 0;font-size:13px}
+.infobox{padding:8px 10px;border-radius:8px;background:var(--accent-soft);color:var(--text);margin:8px 0;font-size:13px}
+.search{max-width:320px}
+footer{color:var(--muted);font-size:12px;margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:640px){
+  header.top h1{font-size:17px}
+  .kpi .v{font-size:16px}
+  .tbl{font-size:12.5px}
+  .tab{padding:9px 9px;font-size:13px}
+  .bars{grid-template-columns:110px 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>🏀 NBA Quant · Ontario Edges Report</h1>
+    <div class="sub">Slate __SLATE_DATE__ · Source: __SOURCE__</div>
+  </div>
+  <div class="badges">
+    __SAMPLE_BADGE__
+    <span class="badge updated" id="updated-badge">🕒 Last Updated (EST): <b>__UPDATED_ET__</b></span>
+    <span class="badge" id="snapshot-badge" hidden></span>
+    <button class="btn small" id="theme-btn" type="button" title="Toggle light / dark">◐ Theme</button>
+  </div>
+</header>
+
+__GATE_BANNER__
+
+<section class="drawer" id="drawer">
+  <div class="drawer-head" id="drawer-head" role="button" aria-expanded="false" tabindex="0">
+    <strong>⚙️ Controls</strong>
+    <span class="summary" id="ctl-summary"></span>
+    <span class="btn small" id="drawer-toggle">Show</span>
+  </div>
+  <div class="drawer-body">
+    <div class="ctl-grid">
+      <div class="ctl"><label for="c-bankroll">Bankroll ($)</label><input id="c-bankroll" type="number" min="10" step="50" value="1000"></div>
+      <div class="ctl"><label for="c-kelly">Kelly fraction multiplier (×)</label><input id="c-kelly" type="number" min="0.05" max="1" step="0.05" value="0.25"><div class="hint" id="c-kelly-hint"></div></div>
+      <div class="ctl"><label for="c-minmain">Min mainline edge (EV %)</label><input id="c-minmain" type="number" min="0" max="30" step="0.5" value="3.5"></div>
+      <div class="ctl"><label for="c-minprop">Min prop edge (EV %)</label><input id="c-minprop" type="number" min="0" max="30" step="0.5" value="4.5"><div class="hint" id="c-edge-hint"></div></div>
+      <div class="ctl"><label>Filters</label>
+        <label class="toggle"><input type="checkbox" id="c-all"> Also show non-actionable rows</label>
+      </div>
+    </div>
+    <div class="ctl" style="margin-top:12px">
+      <label>My Active Ontario Sportsbooks</label>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn small" type="button" id="b-top5">Top 5 Majors Only</button>
+        <button class="btn small primary" type="button" id="b-all9">All 9 Ontario books</button>
+      </div>
+      <div class="chips" id="book-chips"></div>
+      <div class="hint">Best price is re-picked among the books you select at the market line. Pinnacle is used only as the no-vig benchmark.</div>
+    </div>
+  </div>
+</section>
+
+<nav class="tabs" role="tablist" id="tabs">
+  <button class="tab" role="tab" data-tab="games" aria-selected="true">🏀 __TAB_GAMES__</button>
+  <button class="tab" role="tab" data-tab="props" aria-selected="false">🎯 __TAB_PROPS__</button>
+  <button class="tab" role="tab" data-tab="backtest" aria-selected="false">📈 __TAB_BACKTEST__</button>
+  <button class="tab" role="tab" data-tab="parlays" aria-selected="false">🎟️ __TAB_PARLAYS__</button>
+</nav>
+
+<!-- ============ TAB 1 ============ -->
+<section class="panel active" id="tab-games" data-panel="games">
+  <h2>🏀 Matchups · __SLATE_DATE__</h2>
+  <div class="cap">Raw model projection board: possession-based team model, no market shrinkage. Projected total shows the market total in parentheses; the predicted winner shows the raw (unshrunk) win probability. Not a bet list: the edges table below applies shrinkage, the sharp/consensus check and edge floors.</div>
+  <div id="board">__BOARD_TABLE__</div>
+  <h2>Actionable Game Edges</h2>
+  <div class="cap" id="game-cap"></div>
+  <div class="kpis" id="game-kpis"></div>
+  <div id="game-edges">__GAME_EDGES__</div>
+  <h2>Ontario Book-by-Book Odds Matrix</h2>
+  <div class="cap">American price at each book on the market line. Green = best price among your active books, grey = book not active, blue = Pinnacle (benchmark only, not bettable here), — = not quoted at this line.</div>
+  <div id="game-matrix"></div>
+</section>
+
+<!-- ============ TAB 2 ============ -->
+<section class="panel" id="tab-props" data-panel="props">
+  <h2>Player Props &amp; Monte Carlo</h2>
+  <div class="cap" id="props-cap"></div>
+  <div class="row" style="margin-bottom:10px">
+    <input class="in search" id="p-search" type="text" placeholder="Search player or team (e.g. Brunson, NYK)">
+    <select class="in" id="p-market" style="max-width:200px"></select>
+  </div>
+  <div class="kpis" id="prop-kpis"></div>
+  <div id="prop-edges">__PROP_EDGES__</div>
+</section>
+
+<!-- ============ TAB 3 ============ -->
+<section class="panel" id="tab-backtest" data-panel="backtest">
+  <h2>Phase 2 Walk-forward Backtest</h2>
+  <div class="cap" id="bt-cap"></div>
+  <div class="kpis" id="bt-kpis">__BACKTEST_STATIC__</div>
+  <div id="bt-tables"></div>
+  <div class="grid2">
+    <div class="card"><h3>Calibration (reliability)</h3><div class="row"><select class="in" id="cal-market" style="max-width:220px"></select></div><div class="chart" id="ch-calib"></div><div id="fb-calib"></div></div>
+    <div class="card"><h3>Prop projection MAE vs last-10 average</h3><div class="chart" id="ch-props"></div><div id="fb-props"></div></div>
+  </div>
+  <h2>CLV Tracking</h2>
+  <div class="cap" id="clv-cap"></div>
+  <div class="kpis" id="clv-kpis"></div>
+  <div class="grid2">
+    <div class="card"><h3>Cumulative Expected CLV vs Realized P&amp;L</h3><div class="chart" id="ch-clv"></div><div id="fb-clv"></div></div>
+    <div class="card"><h3>Entry vs Closing implied probability</h3><div class="chart" id="ch-entry"></div><div id="fb-entry"></div></div>
+  </div>
+  <div id="clv-table">__CLV_STATIC__</div>
+</section>
+
+<!-- ============ TAB 4 ============ -->
+<section class="panel" id="tab-parlays" data-panel="parlays">
+  <h2>Parlays, Round Robins &amp; Profit Lock</h2>
+  <div class="kpis" id="pl-kpis"></div>
+  <div class="cap" id="pl-cap"></div>
+  <h3>Top 2- and 3-leg +EV combinations</h3>
+  <div id="tickets">__PARLAYS_STATIC__</div>
+  <h3>Round Robin Matrix</h3>
+  <div class="card" id="rr"></div>
+  <h3>Hedge / profit-lock calculator (one leg left)</h3>
+  <div class="card" id="hedge"></div>
+</section>
+
+<footer>
+  Report built by <code>nba_quant/report/build_html_report.py</code>. Stakes are 0.25× Kelly capped at 1.5% of bankroll per bet and 15% across the slate; only Pinnacle or 2+ book Ontario-consensus prices are staked; games with a key starter OUT, DOUBTFUL or missing from the expected lineup are guarded at $0.00. Informational only: confirm every price in the sportsbook app before betting.
+</footer>
+</div>
+
+<script id="report-data" type="application/json">__REPORT_DATA_JSON__</script>
+<script>
+(function(){
+"use strict";
+const D = JSON.parse(document.getElementById("report-data").textContent);
+window.REPORT = D;
+const K = D.constants, BOOKS = D.books, BOOK_NAME = Object.fromEntries(BOOKS.map(b=>[b.key,b.name]));
+BOOK_NAME[D.sharp.key] = D.sharp.name;
+const ML = D.market_labels, TOL = 1e-9, LS_KEY = "nbaq_report_v1";
+const GATE_FAIL = D.gate && D.gate.status === "FAIL";
+
+/* ---------------- state ---------------- */
+const state = {bankroll:K.bankroll, kelly:K.kelly_mult, minMain:Math.round(K.min_edge_mainline*1e5)/1e3, minProp:Math.round(K.min_edge_prop*1e5)/1e3,
+               books:new Set(BOOKS.map(b=>b.key)), showAll:false, search:"", pmarket:"all", openRows:new Set()};
+try{ const s = JSON.parse(localStorage.getItem(LS_KEY)||"null");
+  if(s){ if(Array.isArray(s.books)&&s.books.length) state.books=new Set(s.books.filter(b=>BOOKS.some(x=>x.key===b)));
+         if(s.bankroll>0) state.bankroll=s.bankroll; if(s.kelly>0) state.kelly=s.kelly;
+         if(s.minMain>=0) state.minMain=Math.round(s.minMain*1e3)/1e3; if(s.minProp>=0) state.minProp=Math.round(s.minProp*1e3)/1e3;
+         if(s.theme) document.documentElement.dataset.theme=s.theme; } }catch(e){}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify({books:[...state.books], bankroll:state.bankroll, kelly:state.kelly,
+  minMain:state.minMain, minProp:state.minProp, theme:document.documentElement.dataset.theme||""})); }catch(e){} }
+
+/* ---------------- helpers ---------------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const fin = x => typeof x === "number" && isFinite(x);
+const g = x => fin(x) ? String(+x.toFixed(4)) : "";
+const pct = (x,d=1) => fin(x) ? (x*100).toFixed(d)+"%" : "n/a";
+const spct = (x,d=1) => fin(x) ? (x>0?"+":"")+(x*100).toFixed(d)+"%" : "n/a";
+const pts = (x,d=2) => fin(x) ? (x>0?"+":"")+x.toFixed(d) : "n/a";
+const usd = x => fin(x) ? "$"+x.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) : "n/a";
+const r2 = x => Math.round(x*100)/100;
+const floor2 = x => Math.floor(x*100+1e-9)/100;
+const am = a => fin(a) ? (a>0?"+":"")+a : "n/a";
+function american(d){ if(!fin(d)||d<=1) return "n/a"; const a = d>=2 ? Math.round((d-1)*100) : Math.round(-100/(d-1)); return (a>0?"+":"")+a; }
+const oddsTxt = d => fin(d) ? american(d)+" / "+d.toFixed(2) : "n/a";
+const cls = x => fin(x) ? (x>0?"pos":(x<0?"neg":"")) : "";
+
+/* ---------------- sizing (mirrors nba_quant.pricing.ontario_pricer + risk_gate) ---------------- */
+function bestOffer(lad){ let best=null; for(const o of lad){ if(!state.books.has(o.b)||!fin(o.d)) continue; if(!best||o.d>best.d) best=o; } return best; }
+const isLiquid = s => K.liquid_sources.includes(s);
+function edgeFlag(e, ep, minE){ if(!fin(e)||!fin(ep)) return "no_market"; if(ep>K.max_edge_pts+TOL) return "stale_line_or_injury_check"; return e>=minE-TOL ? "actionable" : "below_min_edge"; }
+function kellyFrac(p, d, mult, cap){ p=fin(p)?p:0; d=fin(d)?d:1; const b=d-1; const f=b>0?(b*p-(1-p))/b:0; return Math.min(Math.max(mult*f,0),cap); }
+function recalc(r){
+  const o = bestOffer(r.lad);
+  const x = {r, book:o?o.b:null, am:o?o.a:null, dec:o?o.d:NaN};
+  x.edge = (fin(r.p)&&fin(x.dec)) ? r.p*x.dec-1 : NaN;
+  x.edgePts = (fin(r.p)&&fin(r.nv)) ? r.p-r.nv : NaN;
+  const minE = (r.type==="mainline"?state.minMain:state.minProp)/100;
+  x.flag = edgeFlag(x.edge, x.edgePts, minE);
+  x.risk = isLiquid(r.src) ? "" : (r.src==="single_book" ? "Unverified Single Book" : "No Sharp/Consensus Market");
+  if(r.guard) x.risk = r.guard;
+  let f = (x.flag==="actionable" && !x.risk) ? kellyFrac(r.p, x.dec, state.kelly, K.max_stake) : 0;
+  if(GATE_FAIL && f>0){ f=0; x.risk="Risk Gate FAIL"; }
+  x.stake = floor2(f*state.bankroll); x.pre = x.stake; x.capped=false;
+  return x;
+}
+function capSlate(rows){
+  const ceiling = r2(K.max_exposure*state.bankroll);
+  const tot = rows.reduce((s,x)=>s+x.stake,0);
+  if(tot <= ceiling+1e-9) return rows;
+  const order = rows.filter(x=>x.stake>0).sort((a,b)=> ((b.r.src===K.pinnacle_source)-(a.r.src===K.pinnacle_source)) || ((fin(b.edge)?b.edge:-1e9)-(fin(a.edge)?a.edge:-1e9)));
+  const keep = new Map(); let room = ceiling;
+  for(const x of order){ const take=r2(Math.min(x.stake, room)); if(take<=0) break; keep.set(x, take); room=r2(room-take); }
+  rows.forEach(x=>{ if(x.stake<=0) return; const n = keep.has(x)?keep.get(x):0; x.capped=(x.pre-n)>0.005; x.stake=n; if(x.capped && n<=0) x.risk = x.risk||"Slate Exposure Cap"; });
+  return rows;
+}
+let ALL = [];
+function compute(){ ALL = capSlate(D.singles.map(recalc)); }
+
+/* ---------------- generic table ---------------- */
+function table(el, cols, rows, opts={}){
+  if(!rows.length){ el.innerHTML = `<div class="empty">${esc(opts.empty||"Nothing to show.")}</div>`; return; }
+  const head = cols.map(c=>`<th${c.num?' style="text-align:right"':''} title="${esc(c.title||"")}">${esc(c.h)}</th>`).join("");
+  const body = rows.map((r,i)=>{
+    const tr = `<tr${opts.detail?` class="clickable" data-i="${i}"`:''}>`+cols.map(c=>`<td${c.num?' class="num"':''}>${c.f(r)}</td>`).join("")+"</tr>";
+    const key = opts.key ? opts.key(r) : null;
+    const det = (opts.detail && key!=null && state.openRows.has(key)) ? `<tr class="detail"><td colspan="${cols.length}">${opts.detail(r)}</td></tr>` : "";
+    return tr+det; }).join("");
+  el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  if(opts.detail){ el.querySelectorAll("tr.clickable").forEach(tr=>tr.addEventListener("click",()=>{
+    const k = opts.key(rows[+tr.dataset.i]); state.openRows.has(k)?state.openRows.delete(k):state.openRows.add(k); opts.rerender(); })); }
+}
+function kpis(el, items){ el.innerHTML = items.map(([k,v,d])=>`<div class="kpi"><div class="k">${esc(k)}</div><div class="v">${v}</div>${d?`<div class="d">${d}</div>`:""}</div>`).join(""); }
+function miniTable(head, rows){ return `<div class="tbl-wrap"><table class="tbl"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+
+function ladderBars(x){
+  const lad = [...x.r.lad].sort((a,b)=>b.d-a.d);
+  if(!lad.length) return `<div class="note">No quotes for this selection.</div>`;
+  const max = Math.max(...lad.map(o=>o.d));
+  return `<div class="bars">`+lad.map(o=>{ const pin=o.b===D.sharp.key, on=state.books.has(o.b), best=o.b===x.book;
+    const w = Math.max(4,(o.d/max)*100);
+    return `<div class="lbl${on||pin?"":" off"}">${esc(BOOK_NAME[o.b]||o.b)}${pin?" (benchmark)":""}</div>`+
+      `<div class="track"><div class="fill${pin?" pin":best?" best":(on?"":" off")}" style="width:${w}%"></div><span class="val">${esc(am(o.a))} · ${o.d.toFixed(2)}${fin(o.nv)?" · nv "+o.nv.toFixed(3):""}</span></div>`; }).join("")+`</div>`;
+}
+const flagPill = f => f==="actionable" ? `<span class="pill good">actionable</span>` : f==="stale_line_or_injury_check" ? `<span class="pill warn">stale / injury check</span>` : f==="no_market" ? `<span class="pill">no market</span>` : `<span class="pill">below min</span>`;
+const riskPill = s => !s ? `<span class="pill good">pass</span>` : s.indexOf("GUARDED")>=0 ? `<span class="pill guard" title="${esc(s)}">⚠️ GUARDED</span>` : `<span class="pill ${s==="Slate Exposure Cap"?"warn":"bad"}">${esc(s)}</span>`;
+const srcPill = (s,n) => s==="pinnacle" ? `<span class="pill info">Pinnacle</span>` : s==="on_consensus" ? `<span class="pill good">ON consensus (${n})</span>` : s==="single_book" ? `<span class="pill warn">single book</span>` : `<span class="pill">none</span>`;
+const priceCell = x => x.book ? `${esc(BOOK_NAME[x.book])} <b>${esc(am(x.am))}</b> <span class="note">${x.dec.toFixed(2)}</span>` : `<span class="note">none of your books</span>`;
+
+function visible(rows){ return rows.filter(x=> state.showAll || x.flag==="actionable").sort((a,b)=>(fin(b.edge)?b.edge:-1e9)-(fin(a.edge)?a.edge:-1e9)); }
+function edgeCols(kind){
+  const c = [{h:"Game", f:x=>esc(x.r.game)}, {h:"Pick", f:x=>`<b>${esc(x.r.label)}</b>`}];
+  if(kind==="prop") c.push({h:"Proj min", num:true, f:x=>esc(fin(x.r.pmin)?x.r.pmin.toFixed(1):"")},
+                           {h:"Proj", num:true, title:"Projected mean", f:x=>esc(fin(x.r.proj)?x.r.proj.toFixed(1):"")},
+                           {h:"Sim p10 / p50 / p90", num:true, f:x=>esc((x.r.q||[]).map(v=>fin(v)?g(v):"–").join(" / "))},
+                           {h:"MC Over", num:true, title:"10,000-trial Monte Carlo P(over), raw", f:x=>esc(fin(x.r.p_over)?x.r.p_over.toFixed(3):"")},
+                           {h:"MC Under", num:true, f:x=>esc(fin(x.r.p_under)?x.r.p_under.toFixed(3):"")});
+  else c.push({h:"Raw p", num:true, title:"Unshrunk model probability", f:x=>esc(fin(x.r.praw)?x.r.praw.toFixed(3):"")});
+  c.push({h:"Model p", num:true, title:"Shrunk toward the market", f:x=>esc(fin(x.r.p)?x.r.p.toFixed(3):"")},
+         {h:"No-vig p", num:true, f:x=>esc(fin(x.r.nv)?x.r.nv.toFixed(3):"")},
+         {h:"Benchmark", f:x=>srcPill(x.r.src, x.r.ncons)},
+         {h:"Best Price", f:priceCell},
+         {h:"Edge", num:true, title:"EV % at the best price", f:x=>`<span class="${cls(x.edge)}">${esc(spct(x.edge,1))}</span>`},
+         {h:"Edge pts", num:true, title:"Model p minus no-vig p", f:x=>`<span class="${cls(x.edgePts)}">${esc(fin(x.edgePts)?pts(x.edgePts*100,1):"n/a")}</span>`},
+         {h:"Flag", f:x=>flagPill(x.flag)}, {h:"Risk gate", f:x=>riskPill(x.risk)},
+         {h:"Stake", num:true, f:x=>`<b>${esc(usd(x.stake))}</b>${x.capped?' <span class="pill warn" title="Trimmed by the 15% slate cap">capped</span>':""}`});
+  return c;
+}
+
+/* ---------------- TAB 1 ---------------- */
+function renderGames(){
+  const rows = ALL.filter(x=>x.r.type==="mainline");
+  const vis = visible(rows), staked = rows.filter(x=>x.stake>0);
+  $("game-cap").innerHTML = `Model p is the raw model probability shrunk ${Math.round((1-K.alpha_mainline)*100)}% toward the no-vig benchmark in log-odds. Edge = Model p × best decimal − 1, staked only at ≥ ${state.minMain}% with a Pinnacle or 2+ book Ontario benchmark. Click a row for the Ontario ladder.`;
+  kpis($("game-kpis"), [["Priced sides", rows.length], ["Actionable", rows.filter(x=>x.flag==="actionable").length], ["Staked", staked.length],
+    ["Game stake", usd(staked.reduce((s,x)=>s+x.stake,0))], ["Guarded games", D.guards.length]]);
+  table($("game-edges"), edgeCols("mainline"), vis, {empty:`No moneyline / spread / total edge at or above ${state.minMain}% with your books. Tick "Also show non-actionable rows" in Controls to see every priced side.`,
+        key:x=>x.r.id, detail:ladderBars, rerender:renderGames});
+  // odds matrix
+  const books = [D.sharp.key, ...BOOKS.map(b=>b.key)];
+  const order = {h2h:0, spreads:1, totals:2};
+  const byGame = new Map(); rows.forEach(x=>{ if(!byGame.has(x.r.eid)) byGame.set(x.r.eid, []); byGame.get(x.r.eid).push(x); });
+  let body = "";
+  D.board.forEach(b=>{ const xs = (byGame.get(b.event_id)||[]).sort((a,c)=>order[a.r.mk]-order[c.r.mk] || (a.r.sel>c.r.sel?1:-1));
+    body += `<tr class="grp"><td colspan="${books.length+2}">${esc(b.Matchup)}${b["Lineup Guard"]?' <span class="pill guard">⚠️ GUARDED</span>':""}</td></tr>`;
+    xs.forEach(x=>{ const m = new Map(x.r.lad.map(o=>[o.b,o]));
+      body += `<tr><td>${esc(ML[x.r.mk])}</td><td><b>${esc(x.r.label)}</b></td>`+books.map(k=>{ const o=m.get(k); if(!o) return `<td class="num off">—</td>`;
+        const c = k===D.sharp.key ? "pin" : (!state.books.has(k) ? "off" : (k===x.book ? "best" : ""));
+        return `<td class="num ${c}" title="${esc(BOOK_NAME[k])} ${o.d.toFixed(3)}">${esc(am(o.a))}</td>`; }).join("")+`</tr>`; }); });
+  $("game-matrix").innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl matrix"><thead><tr><th>Market</th><th>Side</th>${books.map(k=>`<th style="text-align:right">${esc(BOOK_NAME[k])}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>` : `<div class="empty">No game prices.</div>`;
+}
+
+/* ---------------- TAB 2 ---------------- */
+function renderProps(){
+  const sel = $("p-market");
+  if(!sel.options.length){ sel.innerHTML = `<option value="all">All prop markets</option>`+D.prop_markets.map(m=>`<option value="${m}">${esc(ML[m]||m)}</option>`).join(""); sel.value=state.pmarket; }
+  const q = state.search.trim().toLowerCase();
+  const rows = ALL.filter(x=>x.r.type==="prop" && (state.pmarket==="all"||x.r.mk===state.pmarket) && (!q || x.r.pl.toLowerCase().includes(q) || x.r.team.toLowerCase().includes(q)));
+  const staked = rows.filter(x=>x.stake>0);
+  $("props-cap").innerHTML = `Projected minutes and stat means come from the Phase 2 prop model; Over / Under probabilities are from ${esc((D.meta.n_sims||10000).toLocaleString())} Gamma-Poisson Monte Carlo trials per player (raw). Model p shrinks the raw probability ${Math.round((1-K.alpha_prop)*100)}% toward the no-vig benchmark; props need ≥ ${state.minProp}% edge. Single-book props are never staked. Click a row for the Ontario ladder.`;
+  kpis($("prop-kpis"), [["Priced prop sides", rows.length], ["Actionable", rows.filter(x=>x.flag==="actionable").length], ["Staked", staked.length],
+    ["Prop stake", usd(staked.reduce((s,x)=>s+x.stake,0))], ["Single-book (blocked)", rows.filter(x=>x.r.src==="single_book").length]]);
+  table($("prop-edges"), edgeCols("prop"), visible(rows), {empty:`No prop edge at or above ${state.minProp}% with your books${q?' matching "'+q+'"':""}. Tick "Also show non-actionable rows" to browse every priced prop.`,
+        key:x=>x.r.id, detail:ladderBars, rerender:renderProps});
+}
+
+/* ---------------- TAB 3 ---------------- */
+function plot(id, traces, layout, fallbackId, fallbackHtml){
+  const fb = $(fallbackId), css = getComputedStyle(document.documentElement);
+  const fg = css.getPropertyValue("--text").trim(), grid = css.getPropertyValue("--line").trim();
+  const lay = Object.assign({margin:{l:52,r:12,t:10,b:42}, paper_bgcolor:"rgba(0,0,0,0)", plot_bgcolor:"rgba(0,0,0,0)",
+    font:{color:fg, size:12}, xaxis:{gridcolor:grid}, yaxis:{gridcolor:grid}, legend:{orientation:"h", y:-0.22}, height:320}, layout||{});
+  if(lay.xaxis) lay.xaxis.gridcolor=grid; if(lay.yaxis) lay.yaxis.gridcolor=grid;
+  if(window.Plotly){ $(id).style.display=""; fb.innerHTML = `<details class="x"><summary>Data table</summary><div class="inner">${fallbackHtml}</div></details>`;
+    window.Plotly.react($(id), traces, lay, {displayModeBar:false, responsive:true}); }
+  else { $(id).style.display="none"; fb.innerHTML = `<div class="note">Charts load from the Plotly CDN; showing the data table offline.</div>${fallbackHtml}`; }
+}
+function renderBacktest(){
+  const B = D.backtest;
+  if(!B.available) return;
+  const T=B.team, W=B.win_prob, P=B.props;
+  $("bt-cap").textContent = `Expanding-window walk-forward (${(B.config||{}).refit_every_days||14}-day refits, ${(B.config||{}).warmup_games||15}-game warm-up), ${T.n_games} games ${T.date_range?T.date_range.join(" to "):""}. ${B.note||""}`;
+  kpis($("bt-kpis"), [["Spread MAE", T.spread_mae.toFixed(2), `baseline ${fin(B.baselines.spread_mae_prior_mean_margin)?B.baselines.spread_mae_prior_mean_margin.toFixed(2):"?"}`],
+    ["Total MAE", T.total_mae.toFixed(2), `baseline ${fin(B.baselines.total_mae_prior_league_total)?B.baselines.total_mae_prior_league_total.toFixed(2):"?"}`],
+    ["Winner accuracy", pct(T.winner_accuracy), `always-home ${pct(B.baselines.winner_accuracy_always_home)}`],
+    ["Win-prob Brier", W.brier.toFixed(3), `prior-rate ${fin(B.baselines.brier_prior_home_rate)?B.baselines.brier_prior_home_rate.toFixed(3):"?"}`],
+    ["Win-prob ECE", W.ece.toFixed(3), `log loss ${W.log_loss.toFixed(3)}`],
+    ["Cover ECE (candidate lines)", fin(B.cover.ece)?B.cover.ece.toFixed(3):"n/a", `Brier ${fin(B.cover.brier)?B.cover.brier.toFixed(3):"?"}`],
+    ["Prop calibration error", fin(P.all.ece)?pct(P.all.ece,1):"n/a", `${(P.all.n||0).toLocaleString()} prop-lines`],
+    ["Minutes MAE", fin(P.proj_min_mae)?P.proj_min_mae.toFixed(2):"n/a", `${(P.n_player_games||0).toLocaleString()} player-games`]]);
+  const seasons = Object.entries(B.by_season||{});
+  $("bt-tables").innerHTML = `<h3>By season</h3>`+miniTable(["Season","Games","Spread MAE","Total MAE","Winner %","Brier"],
+      seasons.map(([s,v])=>[esc(s), v.n, v.spread_mae.toFixed(2), v.total_mae.toFixed(2), pct(v.winner_accuracy), v.brier.toFixed(3)]))+
+    `<h3>Props by stat</h3>`+miniTable(["Stat","Proj MAE","Last-10 MAE","Brier (recent-avg line)","ECE (recent-avg line)","Brier (grid lines)","ECE (grid)","Obs over / mean p"],
+      P.by_stat.map(s=>[esc(s.stat), s.proj_mae.toFixed(3), s.baseline_mae.toFixed(3), s.brier_recent.toFixed(3), pct(s.ece_recent,2), s.brier_grid.toFixed(3), pct(s.ece_grid,2), `${pct(s.obs_over)} / ${pct(s.mean_p_over)}`]));
+  renderCharts();
+  const C = D.clv, S = C.summary||{};
+  $("clv-cap").innerHTML = (C.sample?`<b style="color:#7c3aed">SAMPLE ledger:</b> real past games, real model probabilities and real results, with sample entry and closing prices (closing prices move randomly, so this CLV is noise). `:"")+
+    `CLV = entry decimal × closing no-vig p − 1. Expected CLV = stake × CLV; realized P&L uses the actual result.`;
+  kpis($("clv-kpis"), [["Bets tracked", S.n||0], ["Mean CLV", fin(S.mean_clv_pct)?`<span class="${cls(S.mean_clv_pct)}">${spct(S.mean_clv_pct,2)}</span>`:"n/a"],
+    ["Beat the close", fin(S.beat_close_rate)?pct(S.beat_close_rate):"n/a"], ["Expected CLV", fin(S.expected_clv)?`<span class="${cls(S.expected_clv)}">${usd(S.expected_clv)}</span>`:"n/a"],
+    ["Realized P&L", fin(S.realized_pnl)?`<span class="${cls(S.realized_pnl)}">${usd(S.realized_pnl)}</span>`:"n/a", fin(S.roi)?`ROI ${spct(S.roi,1)} on ${usd(S.total_staked)}`:""]]);
+  table($("clv-table"), [{h:"Date", f:r=>esc(r.date)}, {h:"Bet", f:r=>esc(r.label)}, {h:"Book", f:r=>esc(r.book)},
+    {h:"Entry price", num:true, f:r=>esc(oddsTxt(r.dec))}, {h:"Entry implied", num:true, f:r=>esc(r.entry_imp.toFixed(3))},
+    {h:"Closing no-vig", num:true, f:r=>esc(r.close_nv.toFixed(3))}, {h:"CLV", num:true, f:r=>`<span class="${cls(r.clv)}">${esc(spct(r.clv,2))}</span>`},
+    {h:"Beat close", f:r=>r.beat?'<span class="pill good">yes</span>':'<span class="pill bad">no</span>'}, {h:"Stake", num:true, f:r=>esc(usd(r.stake))},
+    {h:"Result", f:r=>r.result===1?'<span class="pill good">W</span>':r.result===0?'<span class="pill bad">L</span>':'<span class="pill">–</span>'},
+    {h:"Exp. CLV", num:true, f:r=>`<span class="${cls(r.exp)}">${esc(usd(r.exp))}</span>`}, {h:"P&L", num:true, f:r=>`<span class="${cls(r.pnl)}">${esc(usd(r.pnl))}</span>`},
+    {h:"Cum. exp. CLV", num:true, f:r=>esc(usd(r.cum_exp))}, {h:"Cum. P&L", num:true, f:r=>esc(usd(r.cum_pnl))}], [...C.rows].reverse(), {empty:"No graded bets yet."});
+}
+function renderCharts(){
+  if(!$("tab-backtest").classList.contains("active")) return;
+  const B = D.backtest; if(!B.available) return;
+  const css=getComputedStyle(document.documentElement), acc=css.getPropertyValue("--accent").trim(), mut=css.getPropertyValue("--muted").trim(), good=css.getPropertyValue("--good").trim(), bad=css.getPropertyValue("--bad").trim();
+  const sel = $("cal-market"), sets = {"Win probability":B.win_prob.calibration, "Home cover (candidate lines)":B.cover.calibration, "Total over (candidate lines)":B.over.calibration, "Props, all stats & lines":B.props.all.calibration};
+  if(!sel.options.length){ sel.innerHTML = Object.keys(sets).map(k=>`<option>${esc(k)}</option>`).join(""); sel.onchange = renderCharts; }
+  const cb = sets[sel.value]||[];
+  plot("ch-calib", [{x:cb.map(c=>c.mean_pred), y:cb.map(c=>c.obs_rate), mode:"markers+lines", name:"Model", text:cb.map(c=>`n=${c.n}`), marker:{size:cb.map(c=>Math.max(6,Math.min(22,Math.sqrt(c.n)/3))), color:acc}, line:{color:acc,width:1}},
+    {x:[0,1], y:[0,1], mode:"lines", name:"Perfect", line:{dash:"dot",color:mut,width:1}, hoverinfo:"skip"}],
+    {xaxis:{title:"Predicted", range:[0,1]}, yaxis:{title:"Observed", range:[0,1]}}, "fb-calib",
+    miniTable(["Bucket","n","Mean pred","Observed"], cb.map(c=>[esc(c.bucket), c.n.toLocaleString(), c.mean_pred.toFixed(3), c.obs_rate.toFixed(3)])));
+  const ps = B.props.by_stat;
+  plot("ch-props", [{x:ps.map(s=>s.stat), y:ps.map(s=>s.proj_mae), type:"bar", name:"Model", marker:{color:acc}},
+    {x:ps.map(s=>s.stat), y:ps.map(s=>s.baseline_mae), type:"bar", name:"Last-10 average", marker:{color:mut}}], {barmode:"group", yaxis:{title:"MAE"}}, "fb-props",
+    miniTable(["Stat","Model MAE","Last-10 MAE"], ps.map(s=>[esc(s.stat), s.proj_mae.toFixed(3), s.baseline_mae.toFixed(3)])));
+  const R = D.clv.rows;
+  plot("ch-clv", [{x:R.map((r,i)=>i+1), y:R.map(r=>r.cum_exp), mode:"lines", name:"Cumulative expected CLV", line:{color:acc,width:2.5}},
+    {x:R.map((r,i)=>i+1), y:R.map(r=>r.cum_pnl), mode:"lines", name:"Cumulative realized P&L", line:{color:good,width:2}}],
+    {xaxis:{title:"Bet #"}, yaxis:{title:"$", tickprefix:"$"}}, "fb-clv",
+    miniTable(["Bet #","Date","Cum. expected CLV","Cum. realized P&L"], R.map((r,i)=>[i+1, esc(r.date), usd(r.cum_exp), usd(r.cum_pnl)])));
+  plot("ch-entry", [{x:R.map(r=>r.entry_imp), y:R.map(r=>r.close_nv), mode:"markers", name:"Bets", text:R.map(r=>r.label), marker:{size:9, color:R.map(r=>r.beat?good:bad)}},
+    {x:[0,1], y:[0,1], mode:"lines", name:"No movement", line:{dash:"dot",color:mut,width:1}, hoverinfo:"skip"}],
+    {xaxis:{title:"Entry implied p", range:[0,1]}, yaxis:{title:"Closing no-vig p", range:[0,1]}}, "fb-entry",
+    miniTable(["Bet","Entry implied","Closing no-vig"], R.map(r=>[esc(r.label), r.entry_imp.toFixed(3), r.close_nv.toFixed(3)])));
+}
+
+/* ---------------- TAB 4 ---------------- */
+function renderParlays(){
+  const P = D.parlays;
+  kpis($("pl-kpis"), [["Eligible legs (1 per game)", P.n_eligible], ["+EV tickets", P.tickets.length], ["Max stake per ticket", usd(K.parlay_cap*state.bankroll)],
+    ["Slate room left", usd(Math.max(0, K.max_exposure*state.bankroll - ALL.reduce((s,x)=>s+x.stake,0)))]]);
+  $("pl-cap").textContent = `Legs pass every straight-bet gate except the single-bet floor: Pinnacle or 2+ book consensus, not stale, not guarded, leg edge ≥ ${(K.parlay_min_leg_edge*100).toFixed(1)}%, one leg per game (same-game correlation is not modelled). Tickets are priced at the one Ontario book carrying every leg, need ≥ ${Math.round(K.parlay_min_ev*100)}% EV, and are sized at ${K.parlay_kelly}× Kelly capped at ${(K.parlay_cap*100).toFixed(1)}% into whatever room is left under the 15% slate cap. Computed at build time for all nine books.`;
+  const card = t => { const on = state.books.has(t.book);
+    return `<div class="card ticket"><h4>${t.n}-leg parlay · ${esc(t.book_display)} ${on?"":'<span class="pill warn">not one of your books</span>'}</h4>
+      <div class="kpis">${[["Joint prob", pct(t.joint,2)], ["Odds (Am / dec)", esc(oddsTxt(t.dec))], ["EV", `<span class="${cls(t.ev)}">${spct(t.ev,1)}</span>`],
+        ["Kelly stake", usd(floor2(t.frac*state.bankroll))], ["Allocated (slate cap)", usd(t.stake*state.bankroll/K.bankroll)]].map(([k,v])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")}</div>
+      <ul>${t.legs.map(l=>`<li>${esc(l.label)} <span class="note">p ${l.prob.toFixed(3)} · edge ${spct(l.edge,1)} · ${l.decimal.toFixed(2)}</span></li>`).join("")}</ul></div>`; };
+  $("tickets").innerHTML = P.tickets.length ? [2,3].map(k=>{ const sub=P.tickets.filter(t=>t.n===k);
+      return sub.length ? card(sub[0]) + (sub.length>1?`<details class="x"><summary>More ${k}-leg tickets (${sub.length-1})</summary><div class="inner">${sub.slice(1).map(card).join("")}</div></details>`:"") : `<div class="note">No ${k}-leg ticket clears ${Math.round(K.parlay_min_ev*100)}% EV.</div>`; }).join("")
+    : `<div class="empty">No 2- or 3-leg ticket clears ${Math.round(K.parlay_min_ev*100)}% EV (${P.n_eligible} eligible legs).</div>`;
+  renderRR();
+}
+const RR = {rows:null, by:2, unit:1.0};
+function combos(n,k){ const out=[]; const rec=(s,acc)=>{ if(acc.length===k){out.push(acc.slice());return;} for(let i=s;i<n;i++){acc.push(i);rec(i+1,acc);acc.pop();} }; rec(0,[]); return out; }
+function comb(n,k){ if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); }
+function buildRR(dec, by, unit, probs){
+  const n=dec.length, cs=combos(n,by), cd=cs.map(c=>c.reduce((m,i)=>m*dec[i],1)), risk=r2(unit*cs.length);
+  const rows=[]; let expRet=0;
+  for(let j=0;j<=n;j++){ const rets=[]; let pj=0;
+    for(const sub of combos(n,j)){ const s=new Set(sub); let r=0; cs.forEach((c,ci)=>{ if(c.every(i=>s.has(i))) r+=unit*cd[ci]; }); rets.push(r);
+      if(probs){ let ps=1; for(let i=0;i<n;i++) ps*= s.has(i)?probs[i]:1-probs[i]; pj+=ps; expRet+=ps*r; } }
+    rows.push({hits:j, label:`${j}/${n} hit`, win:j>=by?comb(j,by):0, rmin:r2(Math.min(...rets)), rmax:r2(Math.max(...rets)), nmin:r2(Math.min(...rets)-risk), nmax:r2(Math.max(...rets)-risk), p:probs?pj:NaN}); }
+  const be = rows.filter(r=>r.rmin>=risk-1e-9).map(r=>r.hits);
+  return {rows, combos:cs.map((c,ci)=>({c, dec:cd[ci], pay:r2(unit*cd[ci])})), risk, sweep:r2(unit*cd.reduce((a,b)=>a+b,0)), be: be.length?Math.min(...be):null, ev: probs&&risk>0 ? (expRet/risk-1)*100 : NaN};
+}
+function rrInit(){
+  RR.rows = D.parlays.rr_candidates.slice(0,6).map((c,i)=>({label:c.label, prices:c.prices, p:c.p, dec:null, slate:true, on:i<4, edited:false}));
+  let k=1; while(RR.rows.length<4){ RR.rows.push({label:`Manual leg ${k++}`, prices:null, p:0.55, dec:1.91, slate:false, on:true, edited:true}); }
+}
+function rrPrice(){
+  const picked = RR.rows.filter(r=>r.on && r.slate && !r.edited); let common=null;
+  if(picked.length){ const maps = picked.map(r=>Object.fromEntries(Object.entries(r.prices||{}).filter(([b,v])=>state.books.has(b)&&v)));
+    let books = Object.keys(maps[0]); maps.slice(1).forEach(m=>{ books = books.filter(b=>b in m); });
+    let bv=-1; books.forEach(b=>{ const v=maps.reduce((a,m)=>a*m[b],1); if(v>bv){bv=v;common=b;} }); }
+  RR.rows.forEach(r=>{ if(!r.slate||r.edited) return; const pr = Object.entries(r.prices||{}).filter(([b,v])=>state.books.has(b)&&v);
+    r.dec = (common && r.prices && r.prices[common] && r.on) ? r.prices[common] : (pr.length ? Math.max(...pr.map(([,v])=>v)) : null); });
+  return common;
+}
+function renderRR(){
+  if(!RR.rows) rrInit();
+  const common = rrPrice(), el = $("rr"), picks = RR.rows.filter(r=>r.on), nSlate = D.parlays.rr_candidates.length;
+  let out = nSlate<3 ? `<div class="infobox">This slate has ${nSlate} eligible leg${nSlate===1?"":"s"} (one per game). Add manual legs: type the leg, decimal odds and your win probability.</div>` : "";
+  out += `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Use</th><th>Leg</th><th style="text-align:right">Decimal</th><th style="text-align:right">Win prob</th><th>Source</th></tr></thead><tbody>`+
+    RR.rows.map((r,i)=>`<tr><td><input type="checkbox" data-rr-on="${i}" ${r.on?"checked":""}></td>
+      <td><input class="in" data-rr-label="${i}" value="${esc(r.label)}" ${r.slate?"readonly":""} style="min-width:220px"></td>
+      <td><input class="in" type="number" step="0.01" min="1.01" data-rr-dec="${i}" value="${fin(r.dec)?r.dec.toFixed(3):""}" style="width:90px"></td>
+      <td><input class="in" type="number" step="0.005" min="0.01" max="0.99" data-rr-p="${i}" value="${fin(r.p)?r.p.toFixed(3):""}" style="width:90px"></td>
+      <td>${r.slate?(r.edited?'<span class="pill warn">slate · edited</span>':'<span class="pill info">slate</span>'):'<span class="pill">manual</span>'}</td></tr>`).join("")+`</tbody></table></div>`;
+  out += `<div class="row" style="margin:10px 0">${[2,3].map(b=>`<button type="button" class="chip ${RR.by===b?"on":""}" data-rr-by="${b}">by ${b}s</button>`).join("")}
+    <button type="button" class="btn small" id="rr-add">+ manual leg</button>
+    <label class="toggle" style="margin-left:8px">Stake per combo ($) <input class="in" type="number" min="0.1" step="0.25" id="rr-unit" value="${RR.unit}" style="width:90px"></label></div>`;
+  const n = picks.length;
+  if(n<3||n>6) out += `<div class="warnbox">Pick 3 to 6 legs (you have ${n}).</div>`;
+  else if(RR.by>=n) out += `<div class="warnbox">${n} picks by ${RR.by}s is a single parlay; use a smaller combo size.</div>`;
+  else if(picks.some(r=>!fin(r.dec)||r.dec<=1)) out += `<div class="warnbox">Every picked leg needs decimal odds above 1.00.</div>`;
+  else {
+    const probs = picks.every(r=>fin(r.p)&&r.p>0&&r.p<1) ? picks.map(r=>r.p) : null;
+    const res = buildRR(picks.map(r=>r.dec), RR.by, RR.unit, probs);
+    out += `<div class="kpis">${[["Combos", res.combos.length], ["Total risk", usd(res.risk)], ["Max sweep payout", usd(res.sweep)], ["Hits to break even", res.be==null?"never":res.be],
+      ["Model EV", fin(res.ev)?`<span class="${cls(res.ev)}">${pts(res.ev,1)}%</span>`:"n/a"]].map(([k,v])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")}</div>`;
+    if(picks.some(r=>r.slate&&!r.edited)) out += common ? `<div class="note">Slate legs priced at ${esc(BOOK_NAME[common])} (the active book quoting every slate pick with the best combined price).</div>` : `<div class="warnbox">No single active book carries every slate pick; each is priced at its best active book.</div>`;
+    out += `<h3>Payout tiers</h3>`+miniTable(["Winners","Winning combos","Return (worst – best)","Net (worst – best)","P(exactly)"],
+      res.rows.filter(r=>r.hits>=RR.by-1).map(r=>[esc(r.label), r.win, `${usd(r.rmin)} – ${usd(r.rmax)}`, `<span class="${cls(r.nmin)}">${usd(r.nmin)}</span> – <span class="${cls(r.nmax)}">${usd(r.nmax)}</span>`, fin(r.p)?pct(r.p,1):"n/a"]));
+    out += `<details class="x"><summary>Every combo (${res.combos.length})</summary><div class="inner">`+miniTable(["Combo","Decimal","Payout"], res.combos.map(c=>[esc(c.c.map(i=>picks[i].label).join(" + ")), c.dec.toFixed(2), usd(c.pay)]))+`</div></details>`;
+  }
+  el.innerHTML = out;
+  el.querySelectorAll("[data-rr-on]").forEach(x=>x.onchange=()=>{ RR.rows[+x.dataset.rrOn].on=x.checked; renderRR(); });
+  el.querySelectorAll("[data-rr-by]").forEach(x=>x.onclick=()=>{ RR.by=+x.dataset.rrBy; renderRR(); });
+  el.querySelectorAll("[data-rr-label]").forEach(x=>x.onchange=()=>{ RR.rows[+x.dataset.rrLabel].label=x.value; renderRR(); });
+  el.querySelectorAll("[data-rr-dec]").forEach(x=>x.onchange=()=>{ const r=RR.rows[+x.dataset.rrDec]; r.dec=parseFloat(x.value); r.edited=true; renderRR(); });
+  el.querySelectorAll("[data-rr-p]").forEach(x=>x.onchange=()=>{ RR.rows[+x.dataset.rrP].p=parseFloat(x.value); renderRR(); });
+  $("rr-add").onclick=()=>{ if(RR.rows.length<8){ RR.rows.push({label:`Manual leg ${RR.rows.length+1}`, prices:null, p:0.55, dec:1.91, slate:false, on:true, edited:true}); renderRR(); } };
+  const u=$("rr-unit"); if(u) u.onchange=()=>{ const v=parseFloat(u.value); RR.unit = v>0?v:1; renderRR(); };
+}
+/* Hedge: mirrors nba_quant.pricing.parlays.hedge_calculator */
+function hedgeCalc(S,Dd,H,buf,q){
+  const payout=S*Dd, lock=payout/H, lockNet=payout-S-lock, fr=(S+buf)/(H-1);
+  const r={payout, lock, lockNet, lockWin:lock*H-S-lock, fr, frWin:payout-S-fr, frHedge:fr*(H-1)-S, feasible: fr<=lock+1e-9};
+  if(q!=null){ r.evNo=q*(payout-S)-(1-q)*S; r.evLock=lockNet; r.evFr=q*(payout-S-fr)+(1-q)*(fr*(H-1)-S); }
+  return r;
+}
+function renderHedge(){
+  const el=$("hedge");
+  if(!el.dataset.init){ el.dataset.init=1; el.innerHTML = `<div class="calc">
+    <div class="ctl"><label>Original stake ($)</label><input class="in" id="h-s" type="number" min="0.01" step="1" value="5"></div>
+    <div class="ctl"><label>Parlay decimal odds</label><input class="in" id="h-d" type="number" min="1.01" step="0.5" value="6.5"></div>
+    <div class="ctl"><label>Live hedge decimal odds (other side of last leg)</label><input class="in" id="h-h" type="number" min="1.01" step="0.05" value="1.91"></div>
+    <div class="ctl"><label>Free-roll buffer ($)</label><input class="in" id="h-b" type="number" min="0" step="1" value="0"></div>
+    <div class="ctl"><label class="toggle"><input type="checkbox" id="h-use"> Add my P(last leg wins)</label><input class="in" id="h-p" type="range" min="0.01" max="0.99" step="0.01" value="0.5"><div class="hint" id="h-pv">off</div></div>
+    </div><div id="h-out"></div>`;
+    ["h-s","h-d","h-h","h-b","h-use","h-p"].forEach(id=>$(id).addEventListener("input", renderHedge)); }
+  const S=parseFloat($("h-s").value), Dd=parseFloat($("h-d").value), H=parseFloat($("h-h").value), b=parseFloat($("h-b").value)||0;
+  const use=$("h-use").checked, q=use?parseFloat($("h-p").value):null; $("h-pv").textContent = use ? q.toFixed(2) : "off";
+  if(!(S>0&&Dd>1&&H>1)){ $("h-out").innerHTML = `<div class="warnbox">Stake must be above 0 and decimal odds above 1.00.</div>`; return; }
+  const r=hedgeCalc(S,Dd,H,b,q);
+  let o = `<div class="kpis">${[["Lock hedge stake", usd(r.lock)], ["Guaranteed profit", `<span class="${cls(r.lockNet)}">${usd(r.lockNet)}</span>`], ["Free-roll hedge stake", usd(r.fr)], ["Free-roll net if parlay wins", usd(r.frWin)]].map(([k,v])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")}</div>`;
+  const head=["Plan","Hedge stake","Net if parlay wins","Net if hedge wins"].concat(use?["EV"]:[]);
+  o += miniTable(head, [["No hedge", usd(0), usd(r.payout-S), usd(-S)].concat(use?[usd(r.evNo)]:[]),
+    ["Equal-profit lock", usd(r.lock), usd(r.lockNet), usd(r.lockWin)].concat(use?[usd(r.evLock)]:[]),
+    ["Free-roll", usd(r.fr), usd(r.frWin), usd(r.frHedge)].concat(use?[usd(r.evFr)]:[])]);
+  if(!r.feasible) o += `<div class="warnbox">That buffer needs a bigger hedge than the equal-profit lock; lower the buffer.</div>`;
+  $("h-out").innerHTML = o;
+}
+
+/* ---------------- controls ---------------- */
+function renderChips(){
+  $("book-chips").innerHTML = BOOKS.map(b=>`<button type="button" class="chip ${state.books.has(b.key)?"on":""}" data-book="${b.key}">${esc(b.name)}</button>`).join("");
+  $("book-chips").querySelectorAll("[data-book]").forEach(x=>x.onclick=()=>{ const k=x.dataset.book; state.books.has(k)?state.books.delete(k):state.books.add(k); refresh(); });
+  const top5 = state.books.size===D.top5.length && D.top5.every(b=>state.books.has(b));
+  $("b-top5").classList.toggle("primary", top5); $("b-all9").classList.toggle("primary", state.books.size===BOOKS.length);
+}
+function renderSummary(){
+  const tot = ALL.reduce((s,x)=>s+x.stake,0), n = ALL.filter(x=>x.stake>0).length;
+  $("ctl-summary").innerHTML = `Bankroll <b>${usd(state.bankroll)}</b> · Kelly <b>${state.kelly}×</b> · edge floors <b>${state.minMain}%</b> / <b>${state.minProp}%</b> · <b>${state.books.size}</b> books · slate exposure <b>${usd(tot)}</b> of ${usd(K.max_exposure*state.bankroll)} (${n} staked)`;
+  $("c-kelly-hint").textContent = `Single-bet cap ${(K.max_stake*100).toFixed(1)}% = ${usd(K.max_stake*state.bankroll)}; slate cap ${(K.max_exposure*100).toFixed(0)}% = ${usd(K.max_exposure*state.bankroll)}.`;
+  $("c-edge-hint").textContent = `Model p minus no-vig p above ${(K.max_edge_pts*100).toFixed(0)} pts is flagged stale line / injury check and never staked.`;
+}
+function refresh(){ compute(); renderChips(); renderSummary(); renderGames(); renderProps(); renderParlays(); save(); }
+function bind(){
+  const num=(id,key,min)=>$(id).addEventListener("input",()=>{ const v=parseFloat($(id).value); if(fin(v)&&v>=min){ state[key]=v; refresh(); } });
+  $("c-bankroll").value=state.bankroll; $("c-kelly").value=state.kelly; $("c-minmain").value=state.minMain; $("c-minprop").value=state.minProp;
+  num("c-bankroll","bankroll",1); num("c-kelly","kelly",0.01); num("c-minmain","minMain",0); num("c-minprop","minProp",0);
+  $("c-all").onchange=e=>{state.showAll=e.target.checked; refresh();};
+  $("b-top5").onclick=()=>{ state.books=new Set(D.top5); refresh(); };
+  $("b-all9").onclick=()=>{ state.books=new Set(BOOKS.map(b=>b.key)); refresh(); };
+  $("p-search").addEventListener("input",e=>{ state.search=e.target.value; renderProps(); });
+  $("p-market").onchange=e=>{ state.pmarket=e.target.value; renderProps(); };
+  const dr=$("drawer"), head=$("drawer-head");
+  const tog=()=>{ dr.classList.toggle("open"); const o=dr.classList.contains("open"); head.setAttribute("aria-expanded",o); $("drawer-toggle").textContent=o?"Hide":"Show"; };
+  head.addEventListener("click", e=>{ if(e.target.closest(".drawer-body")) return; tog(); });
+  head.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tog(); } });
+  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>showTab(t.dataset.tab));
+  $("theme-btn").onclick=()=>{ const cur=document.documentElement.dataset.theme; const dark = cur ? cur==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark?"light":"dark"; save(); renderCharts(); };
+}
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", t.dataset.tab===name));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active", p.dataset.panel===name));
+  try{ history.replaceState(null,"","#"+name); }catch(e){}
+  if(name==="backtest") setTimeout(renderCharts, 0);
+}
+
+/* ---------------- boot ---------------- */
+if(D.meta.odds_snapshot_et){ const b=$("snapshot-badge"); b.hidden=false; b.textContent=(D.meta.sample?"Sample odds snapshot: ":"Odds snapshot: ")+D.meta.odds_snapshot_et; }
+document.querySelectorAll(".board tbody tr").forEach((tr,i)=>{ if(D.board[i] && D.board[i]["Lineup Guard"]) tr.classList.add("guarded"); });
+bind(); refresh(); renderBacktest(); renderHedge();
+window.__report = {state, refresh, rows:()=>ALL, buildRR, hedgeCalc};
+const fromHash = ()=>{ const h = (location.hash||"").slice(1); if(["games","props","backtest","parlays"].includes(h)) showTab(h); };
+fromHash(); window.addEventListener("hashchange", fromHash);
+const s = document.createElement("script");
+s.src = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"; s.async = true;
+s.onload = ()=>{ renderCharts(); };
+document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
