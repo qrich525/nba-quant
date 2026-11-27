@@ -29,3 +29,6 @@ Thumbs.db
 *.parquet
 *.csv
 data/raw/
+
+# Fitted model artifacts (regenerate with python -m nba_quant.backtest.walk_forward)
+models/*.joblib
