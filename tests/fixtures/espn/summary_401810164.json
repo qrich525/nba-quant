@@ -1,0 +1,931 @@
+{
+ "header": {
+  "season": {
+   "year": 2026,
+   "current": false,
+   "type": 2
+  },
+  "competitions": [
+   {
+    "neutralSite": false,
+    "competitors": [
+     {
+      "homeAway": "home",
+      "team": {
+       "id": "8",
+       "abbreviation": "DET"
+      },
+      "score": "99",
+      "linescores": [
+       {
+        "period": null,
+        "displayValue": "25"
+       },
+       {
+        "period": null,
+        "displayValue": "25"
+       },
+       {
+        "period": null,
+        "displayValue": "24"
+       },
+       {
+        "period": null,
+        "displayValue": "25"
+       }
+      ]
+     },
+     {
+      "homeAway": "away",
+      "team": {
+       "id": "1",
+       "abbreviation": "ATL"
+      },
+      "score": "98",
+      "linescores": [
+       {
+        "period": null,
+        "displayValue": "27"
+       },
+       {
+        "period": null,
+        "displayValue": "22"
+       },
+       {
+        "period": null,
+        "displayValue": "19"
+       },
+       {
+        "period": null,
+        "displayValue": "30"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "boxscore": {
+  "teams": [
+   {
+    "team": {
+     "id": "1",
+     "abbreviation": "ATL"
+    },
+    "homeAway": "away",
+    "statistics": [
+     {
+      "name": "fieldGoalsMade-fieldGoalsAttempted",
+      "displayValue": "38-89"
+     },
+     {
+      "name": "fieldGoalPct",
+      "displayValue": "43"
+     },
+     {
+      "name": "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+      "displayValue": "14-40"
+     },
+     {
+      "name": "threePointFieldGoalPct",
+      "displayValue": "35"
+     },
+     {
+      "name": "freeThrowsMade-freeThrowsAttempted",
+      "displayValue": "8-11"
+     },
+     {
+      "name": "freeThrowPct",
+      "displayValue": "73"
+     },
+     {
+      "name": "totalRebounds",
+      "displayValue": "34"
+     },
+     {
+      "name": "offensiveRebounds",
+      "displayValue": "7"
+     },
+     {
+      "name": "defensiveRebounds",
+      "displayValue": "27"
+     },
+     {
+      "name": "assists",
+      "displayValue": "27"
+     },
+     {
+      "name": "steals",
+      "displayValue": "15"
+     },
+     {
+      "name": "blocks",
+      "displayValue": "4"
+     },
+     {
+      "name": "turnovers",
+      "displayValue": "13"
+     },
+     {
+      "name": "teamTurnovers",
+      "displayValue": "2"
+     },
+     {
+      "name": "totalTurnovers",
+      "displayValue": "15"
+     },
+     {
+      "name": "technicalFouls",
+      "displayValue": "0"
+     },
+     {
+      "name": "totalTechnicalFouls",
+      "displayValue": "0"
+     },
+     {
+      "name": "flagrantFouls",
+      "displayValue": "0"
+     },
+     {
+      "name": "turnoverPoints",
+      "displayValue": "17"
+     },
+     {
+      "name": "fastBreakPoints",
+      "displayValue": "13"
+     },
+     {
+      "name": "pointsInPaint",
+      "displayValue": "42"
+     },
+     {
+      "name": "fouls",
+      "displayValue": "16"
+     },
+     {
+      "name": "largestLead",
+      "displayValue": "5"
+     }
+    ]
+   },
+   {
+    "team": {
+     "id": "8",
+     "abbreviation": "DET"
+    },
+    "homeAway": "home",
+    "statistics": [
+     {
+      "name": "fieldGoalsMade-fieldGoalsAttempted",
+      "displayValue": "38-86"
+     },
+     {
+      "name": "fieldGoalPct",
+      "displayValue": "44"
+     },
+     {
+      "name": "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+      "displayValue": "5-26"
+     },
+     {
+      "name": "threePointFieldGoalPct",
+      "displayValue": "19"
+     },
+     {
+      "name": "freeThrowsMade-freeThrowsAttempted",
+      "displayValue": "18-24"
+     },
+     {
+      "name": "freeThrowPct",
+      "displayValue": "75"
+     },
+     {
+      "name": "totalRebounds",
+      "displayValue": "60"
+     },
+     {
+      "name": "offensiveRebounds",
+      "displayValue": "18"
+     },
+     {
+      "name": "defensiveRebounds",
+      "displayValue": "42"
+     },
+     {
+      "name": "assists",
+      "displayValue": "18"
+     },
+     {
+      "name": "steals",
+      "displayValue": "11"
+     },
+     {
+      "name": "blocks",
+      "displayValue": "9"
+     },
+     {
+      "name": "turnovers",
+      "displayValue": "22"
+     },
+     {
+      "name": "teamTurnovers",
+      "displayValue": "1"
+     },
+     {
+      "name": "totalTurnovers",
+      "displayValue": "23"
+     },
+     {
+      "name": "technicalFouls",
+      "displayValue": "0"
+     },
+     {
+      "name": "totalTechnicalFouls",
+      "displayValue": "0"
+     },
+     {
+      "name": "flagrantFouls",
+      "displayValue": "0"
+     },
+     {
+      "name": "turnoverPoints",
+      "displayValue": "20"
+     },
+     {
+      "name": "fastBreakPoints",
+      "displayValue": "21"
+     },
+     {
+      "name": "pointsInPaint",
+      "displayValue": "58"
+     },
+     {
+      "name": "fouls",
+      "displayValue": "12"
+     },
+     {
+      "name": "largestLead",
+      "displayValue": "7"
+     }
+    ]
+   }
+  ],
+  "players": [
+   {
+    "team": {
+     "id": "1",
+     "abbreviation": "ATL"
+    },
+    "statistics": [
+     {
+      "keys": [
+       "minutes",
+       "points",
+       "fieldGoalsMade-fieldGoalsAttempted",
+       "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+       "freeThrowsMade-freeThrowsAttempted",
+       "rebounds",
+       "assists",
+       "turnovers",
+       "steals",
+       "blocks",
+       "offensiveRebounds",
+       "defensiveRebounds",
+       "fouls",
+       "plusMinus"
+      ],
+      "names": [
+       "MIN",
+       "PTS",
+       "FG",
+       "3PT",
+       "FT",
+       "REB",
+       "AST",
+       "TO",
+       "STL",
+       "BLK",
+       "OREB",
+       "DREB",
+       "PF",
+       "+/-"
+      ],
+      "totals": [
+       "",
+       "98",
+       "38-89",
+       "14-40",
+       "8-11",
+       "34",
+       "27",
+       "13",
+       "15",
+       "4",
+       "7",
+       "27",
+       "16",
+       ""
+      ],
+      "athletes": [
+       {
+        "athlete": {
+         "id": "4431680",
+         "displayName": "Onyeka Okongwu"
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "36",
+         "20",
+         "9-18",
+         "2-9",
+         "0-0",
+         "6",
+         "4",
+         "3",
+         "1",
+         "3",
+         "3",
+         "3",
+         "4",
+         "-3"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "4701230",
+         "displayName": "Jalen Johnson"
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "38",
+         "29",
+         "9-17",
+         "4-8",
+         "7-8",
+         "13",
+         "7",
+         "4",
+         "0",
+         "0",
+         "3",
+         "10",
+         "5",
+         "+6"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "5211175",
+         "displayName": "Zaccharie Risacher"
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "22",
+         "4",
+         "2-7",
+         "0-3",
+         "0-0",
+         "1",
+         "1",
+         "2",
+         "3",
+         "0",
+         "0",
+         "1",
+         "3",
+         "+8"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "4278039",
+         "displayName": "Nickeil Alexander-Walker"
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "35",
+         "26",
+         "10-19",
+         "6-10",
+         "0-0",
+         "3",
+         "1",
+         "2",
+         "2",
+         "0",
+         "0",
+         "3",
+         "1",
+         "+4"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "4869342",
+         "displayName": "Dyson Daniels"
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "37",
+         "10",
+         "5-14",
+         "0-2",
+         "0-1",
+         "5",
+         "5",
+         "1",
+         "4",
+         "0",
+         "1",
+         "4",
+         "2",
+         "+8"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "4712863",
+         "displayName": "Mouhamed Gueye"
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "23",
+         "1",
+         "0-3",
+         "0-0",
+         "1-2",
+         "1",
+         "0",
+         "0",
+         "3",
+         "1",
+         "0",
+         "1",
+         "0",
+         "-2"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "3913174",
+         "displayName": "Luke Kennard"
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "17",
+         "5",
+         "2-6",
+         "1-3",
+         "0-0",
+         "1",
+         "3",
+         "0",
+         "1",
+         "0",
+         "0",
+         "1",
+         "0",
+         "-15"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "4279118",
+         "displayName": "Keaton Wallace"
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "16",
+         "0",
+         "0-1",
+         "0-1",
+         "0-0",
+         "2",
+         "5",
+         "0",
+         "0",
+         "0",
+         "0",
+         "2",
+         "0",
+         "-6"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "4578893",
+         "displayName": "Vit Krejci"
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "17",
+         "3",
+         "1-4",
+         "1-4",
+         "0-0",
+         "2",
+         "1",
+         "1",
+         "1",
+         "0",
+         "0",
+         "2",
+         "1",
+         "-5"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "4433623",
+         "displayName": "Caleb Houstan"
+        },
+        "starter": false,
+        "didNotPlay": true,
+        "reason": "COACH'S DECISION",
+        "stats": []
+       },
+       {
+        "athlete": {
+         "id": "4873201",
+         "displayName": "Asa Newell"
+        },
+        "starter": false,
+        "didNotPlay": true,
+        "reason": "COACH'S DECISION",
+        "stats": []
+       },
+       {
+        "athlete": {
+         "id": "3102531",
+         "displayName": "Kristaps Porzingis"
+        },
+        "starter": false,
+        "didNotPlay": true,
+        "reason": "ILLNESS",
+        "stats": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "id": "8",
+     "abbreviation": "DET"
+    },
+    "statistics": [
+     {
+      "keys": [
+       "minutes",
+       "points",
+       "fieldGoalsMade-fieldGoalsAttempted",
+       "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+       "freeThrowsMade-freeThrowsAttempted",
+       "rebounds",
+       "assists",
+       "turnovers",
+       "steals",
+       "blocks",
+       "offensiveRebounds",
+       "defensiveRebounds",
+       "fouls",
+       "plusMinus"
+      ],
+      "names": [
+       "MIN",
+       "PTS",
+       "FG",
+       "3PT",
+       "FT",
+       "REB",
+       "AST",
+       "TO",
+       "STL",
+       "BLK",
+       "OREB",
+       "DREB",
+       "PF",
+       "+/-"
+      ],
+      "totals": [
+       "",
+       "99",
+       "38-86",
+       "5-26",
+       "18-24",
+       "60",
+       "18",
+       "22",
+       "11",
+       "9",
+       "18",
+       "42",
+       "12",
+       ""
+      ],
+      "athletes": [
+       {
+        "athlete": {
+         "id": "6440",
+         "displayName": "Tobias Harris"
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "26",
+         "9",
+         "2-14",
+         "1-5",
+         "4-4",
+         "7",
+         "1",
+         "3",
+         "0",
+         "0",
+         "2",
+         "5",
+         "1",
+         "-16"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "4433621",
+         "displayName": "Jalen Duren"
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "32",
+         "21",
+         "9-12",
+         "0-0",
+         "3-4",
+         "11",
+         "0",
+         "3",
+         "0",
+         "0",
+         "6",
+         "5",
+         "1",
+         "+3"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "4432166",
+         "displayName": "Cade Cunningham"
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "38",
+         "18",
+         "7-15",
+         "0-4",
+         "4-4",
+         "8",
+         "8",
+         "6",
+         "6",
+         "3",
+         "0",
+         "8",
+         "1",
+         "+6"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "4684742",
+         "displayName": "Ausar Thompson"
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "30",
+         "8",
+         "3-4",
+         "0-0",
+         "2-2",
+         "7",
+         "1",
+         "1",
+         "1",
+         "1",
+         "1",
+         "6",
+         "2",
+         "-6"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "5107199",
+         "displayName": "Daniss Jenkins"
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "27",
+         "6",
+         "3-16",
+         "0-8",
+         "0-2",
+         "8",
+         "6",
+         "3",
+         "0",
+         "0",
+         "4",
+         "4",
+         "2",
+         "-9"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "4683771",
+         "displayName": "Ronald Holland II"
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "17",
+         "17",
+         "6-8",
+         "1-2",
+         "4-4",
+         "6",
+         "0",
+         "1",
+         "2",
+         "0",
+         "3",
+         "3",
+         "2",
+         "0"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "4432810",
+         "displayName": "Isaiah Stewart"
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "25",
+         "6",
+         "3-4",
+         "0-1",
+         "0-0",
+         "10",
+         "0",
+         "2",
+         "0",
+         "5",
+         "1",
+         "9",
+         "2",
+         "+4"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "2596112",
+         "displayName": "Javonte Green"
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "6",
+         "0",
+         "0-0",
+         "0-0",
+         "0-0",
+         "1",
+         "0",
+         "1",
+         "0",
+         "0",
+         "1",
+         "0",
+         "0",
+         "+6"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "2991043",
+         "displayName": "Caris LeVert"
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "25",
+         "14",
+         "5-9",
+         "3-4",
+         "1-4",
+         "2",
+         "1",
+         "2",
+         "2",
+         "0",
+         "0",
+         "2",
+         "0",
+         "+10"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "4433218",
+         "displayName": "Jaden Ivey"
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "reason": "COACH'S DECISION",
+        "stats": [
+         "14",
+         "0",
+         "0-4",
+         "0-2",
+         "0-0",
+         "0",
+         "1",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "1",
+         "+7"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "4278562",
+         "displayName": "Paul Reed"
+        },
+        "starter": false,
+        "didNotPlay": true,
+        "reason": "COACH'S DECISION",
+        "stats": []
+       },
+       {
+        "athlete": {
+         "id": "4592187",
+         "displayName": "Wendell Moore Jr."
+        },
+        "starter": false,
+        "didNotPlay": true,
+        "reason": "COACH'S DECISION",
+        "stats": []
+       },
+       {
+        "athlete": {
+         "id": "4700852",
+         "displayName": "Chaz Lanier"
+        },
+        "starter": false,
+        "didNotPlay": true,
+        "reason": "COACH'S DECISION",
+        "stats": []
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

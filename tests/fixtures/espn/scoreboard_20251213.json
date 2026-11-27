@@ -1,0 +1,172 @@
+{
+ "events": [
+  {
+   "id": "401809837",
+   "date": "2025-12-13T22:30Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "shortName": "NY VS ORL",
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "NBA Cup - Semifinals"
+      }
+     ],
+     "status": {
+      "type": {
+       "name": "STATUS_FINAL",
+       "completed": true
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "19",
+        "abbreviation": "ORL"
+       },
+       "score": "120",
+       "linescores": [
+        {
+         "period": 1,
+         "displayValue": "36"
+        },
+        {
+         "period": 2,
+         "displayValue": "28"
+        },
+        {
+         "period": 3,
+         "displayValue": "28"
+        },
+        {
+         "period": 4,
+         "displayValue": "28"
+        }
+       ]
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "18",
+        "abbreviation": "NY"
+       },
+       "score": "132",
+       "linescores": [
+        {
+         "period": 1,
+         "displayValue": "33"
+        },
+        {
+         "period": 2,
+         "displayValue": "38"
+        },
+        {
+         "period": 3,
+         "displayValue": "29"
+        },
+        {
+         "period": 4,
+         "displayValue": "32"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401809838",
+   "date": "2025-12-14T02:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "shortName": "SA VS OKC",
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "NBA Cup - Semifinals"
+      }
+     ],
+     "status": {
+      "type": {
+       "name": "STATUS_FINAL",
+       "completed": true
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "25",
+        "abbreviation": "OKC"
+       },
+       "score": "109",
+       "linescores": [
+        {
+         "period": 1,
+         "displayValue": "31"
+        },
+        {
+         "period": 2,
+         "displayValue": "18"
+        },
+        {
+         "period": 3,
+         "displayValue": "28"
+        },
+        {
+         "period": 4,
+         "displayValue": "32"
+        }
+       ]
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "24",
+        "abbreviation": "SA"
+       },
+       "score": "111",
+       "linescores": [
+        {
+         "period": 1,
+         "displayValue": "20"
+        },
+        {
+         "period": 2,
+         "displayValue": "26"
+        },
+        {
+         "period": 3,
+         "displayValue": "32"
+        },
+        {
+         "period": 4,
+         "displayValue": "33"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

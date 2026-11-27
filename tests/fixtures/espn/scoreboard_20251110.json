@@ -1,0 +1,180 @@
+{
+ "events": [
+  {
+   "id": "401810054",
+   "date": "2025-11-11T00:00Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "shortName": "WSH @ DET",
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "status": {
+      "type": {
+       "name": "STATUS_FINAL",
+       "completed": true
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "8",
+        "abbreviation": "DET"
+       },
+       "score": "137",
+       "linescores": [
+        {
+         "period": 1,
+         "displayValue": "36"
+        },
+        {
+         "period": 2,
+         "displayValue": "31"
+        },
+        {
+         "period": 3,
+         "displayValue": "20"
+        },
+        {
+         "period": 4,
+         "displayValue": "40"
+        },
+        {
+         "period": 5,
+         "displayValue": "10"
+        }
+       ]
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "27",
+        "abbreviation": "WSH"
+       },
+       "score": "135",
+       "linescores": [
+        {
+         "period": 1,
+         "displayValue": "37"
+        },
+        {
+         "period": 2,
+         "displayValue": "24"
+        },
+        {
+         "period": 3,
+         "displayValue": "35"
+        },
+        {
+         "period": 4,
+         "displayValue": "31"
+        },
+        {
+         "period": 5,
+         "displayValue": "8"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810056",
+   "date": "2025-11-11T00:30Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "shortName": "CLE @ MIA",
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "neutralSite": false,
+     "notes": [],
+     "status": {
+      "type": {
+       "name": "STATUS_FINAL",
+       "completed": true
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA"
+       },
+       "score": "140",
+       "linescores": [
+        {
+         "period": 1,
+         "displayValue": "25"
+        },
+        {
+         "period": 2,
+         "displayValue": "37"
+        },
+        {
+         "period": 3,
+         "displayValue": "39"
+        },
+        {
+         "period": 4,
+         "displayValue": "27"
+        },
+        {
+         "period": 5,
+         "displayValue": "12"
+        }
+       ]
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "5",
+        "abbreviation": "CLE"
+       },
+       "score": "138",
+       "linescores": [
+        {
+         "period": 1,
+         "displayValue": "30"
+        },
+        {
+         "period": 2,
+         "displayValue": "23"
+        },
+        {
+         "period": 3,
+         "displayValue": "39"
+        },
+        {
+         "period": 4,
+         "displayValue": "36"
+        },
+        {
+         "period": 5,
+         "displayValue": "10"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

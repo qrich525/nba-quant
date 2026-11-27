@@ -1,0 +1,88 @@
+{
+ "events": [
+  {
+   "id": "401809839",
+   "date": "2025-12-17T01:30Z",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "shortName": "SA VS NY",
+   "competitions": [
+    {
+     "type": {
+      "id": "39",
+      "abbreviation": "CC"
+     },
+     "neutralSite": true,
+     "notes": [
+      {
+       "headline": "NBA Cup Championship"
+      }
+     ],
+     "status": {
+      "type": {
+       "name": "STATUS_FINAL",
+       "completed": true
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "18",
+        "abbreviation": "NY"
+       },
+       "score": "124",
+       "linescores": [
+        {
+         "period": 1,
+         "displayValue": "28"
+        },
+        {
+         "period": 2,
+         "displayValue": "31"
+        },
+        {
+         "period": 3,
+         "displayValue": "30"
+        },
+        {
+         "period": 4,
+         "displayValue": "35"
+        }
+       ]
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "24",
+        "abbreviation": "SA"
+       },
+       "score": "113",
+       "linescores": [
+        {
+         "period": 1,
+         "displayValue": "30"
+        },
+        {
+         "period": 2,
+         "displayValue": "31"
+        },
+        {
+         "period": 3,
+         "displayValue": "33"
+        },
+        {
+         "period": 4,
+         "displayValue": "19"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
