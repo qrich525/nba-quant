@@ -1,0 +1,94 @@
+# NBA Quant: deployment cutover checklist
+
+Three pieces run the engine in the cloud:
+
+| Piece | File | Role |
+|---|---|---|
+| GitHub Actions | `.github/workflows/nba_quant_pipeline.yml` | pytest gate, wave scheduler, Telegram alerts, state commit, Pages deploy |
+| Cloudflare Worker | `cloudflare/worker.js`, `cloudflare/dispatch.js`, `cloudflare/wrangler.toml` | every 10 min (15:00-05:59 UTC) sends `repository_dispatch` `nba-quant-cron` |
+| Cloudflare Pages | project `nba-quant` | serves `dist/index.html` at https://nba-quant.pages.dev |
+
+No credential lives in the repo. Everything below is set in GitHub or Cloudflare.
+
+## 1. Push the repo
+
+```bash
+git remote add origin https://github.com/<your-user>/nba-quant.git
+git push -u origin main
+```
+
+If the repo is under a different owner than `qrich525`, change `GITHUB_OWNER` in
+`cloudflare/wrangler.toml`. A **public** repo gets unlimited Actions minutes; a private one
+uses about 1 min per idle tick (~90 ticks/day), more than the 2,000 free minutes a month.
+
+## 2. GitHub repository secrets
+
+Settings → Secrets and variables → Actions → New repository secret:
+
+| Secret | Value |
+|---|---|
+| `ODDS_API_KEY` | The Odds API v4 key |
+| `TELEGRAM_BOT_TOKEN` | token from @BotFather (`123456789:AA...`) |
+| `TELEGRAM_CHAT_ID` | chat / channel id the bot posts to (send the bot a message, then read `getUpdates`) |
+| `CLOUDFLARE_API_TOKEN` | API token with **Account → Cloudflare Pages → Edit** |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers & Pages → Account ID |
+
+Settings → Actions → General → Workflow permissions: **Read and write** (the job commits
+`data/ledger/` and `data/state/dispatched_runs.json` back to `main` with `[skip ci]`).
+
+Missing Telegram secrets do not fail a run: alerts are logged as `disabled`. Missing
+Cloudflare secrets skip the deploy step.
+
+## 3. Cloudflare Pages project
+
+```bash
+npx wrangler@4 login
+npx wrangler@4 pages project create nba-quant --production-branch=main
+```
+
+## 4. Cloudflare Worker cron (`nba-quant-cron`)
+
+Create a fine-grained GitHub PAT: only this repo, **Contents: Read and write** (needed for
+`POST /repos/{owner}/{repo}/dispatches`), with an expiry you will remember to rotate.
+
+```bash
+cd cloudflare
+npx wrangler@4 secret put GITHUB_PAT
+npx wrangler@4 deploy
+npx wrangler@4 tail nba-quant-cron
+```
+
+First deploy smoke test: set `DISPATCH_DRY_RUN = "true"` in `wrangler.toml`, deploy, and the
+tail shows `dispatch_dry_run` lines with the exact body; set it back to `"false"` and redeploy.
+Log events: `dispatched`, `dispatch_retry` (429 / 5xx / network, 2 retries), `dispatch_failed`,
+`config_missing`. A failed dispatch also marks the cron invocation failed in the dashboard.
+
+## 5. First runs (Actions tab → nba_quant_pipeline → Run workflow)
+
+1. `mode = grade_clv`, `dry_run_alerts = true`: warms the cache (ESPN game-log backfill and
+   model fit, up to ~1 h the first time) and shows the recap payload as a run artifact.
+2. On a game day, `mode = auto`, `dry_run_alerts = true` inside a wave window
+   (T-45 to T-30 min): check the `dry-run-alerts-<run id>` artifact.
+3. Turn on the Worker (step 4). From then on every tick is `--mode auto`.
+
+## 6. Verify locally before pushing
+
+```bash
+python -m pytest -v
+python -m nba_quant.secrets_check
+python -m nba_quant.pipeline.wave_scheduler --date 2026-11-27 --wave wave_1900 --mode full_slate --mock-odds data/raw/fixtures/2026-11-27 --fixtures data/raw/fixtures/2026-11-27 --dry-run-alerts
+```
+
+`node --test cloudflare/` runs the Worker tests (CI runs them too).
+
+## How a tick flows
+
+1. The Worker POSTs `{"event_type": "nba-quant-cron", "client_payload": {"mode": "auto", ...}}`.
+2. Actions restores the cache, then `wave_scheduler --check-only` reads only the ESPN
+   schedule (today and yesterday) and `dispatched_runs.json`. Nothing due: the job ends there.
+3. Something due: `pytest -v` must pass, ESPN logs refresh incrementally, and the scheduler
+   runs `full_slate` / `closing_snapshot` / `grade_clv` for each due wave.
+4. Telegram: one alert per `full_slate` wave and one `grade_clv` daily recap when the date's
+   last wave is graded. Each `(date, wave_id, mode)` alert is sent at most once (the
+   `alerts` section of `dispatched_runs.json`); a failed send is retried on the next tick.
+5. Ledger and dispatch state are committed to `main`; `dist/` is deployed to Pages.

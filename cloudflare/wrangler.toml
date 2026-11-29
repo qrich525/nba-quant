@@ -1,0 +1,25 @@
+# nba-quant-cron: 10-minute NBA game-window heartbeat for .github/workflows/nba_quant_pipeline.yml
+# Deploy:  cd cloudflare && npx wrangler@4 deploy
+# Secret:  npx wrangler@4 secret put GITHUB_PAT     (fine-grained PAT, this repo only, Contents: read & write)
+# Logs:    npx wrangler@4 tail nba-quant-cron
+# Details: ../DEPLOYMENT.md
+name = "nba-quant-cron"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+# No public HTTP route: the cron heartbeat does not need one.
+workers_dev = false
+
+[vars]
+GITHUB_OWNER = "qrich525"        # change if the repo lives under another account / org
+GITHUB_REPO = "nba-quant"
+# "true" logs the repository_dispatch body instead of POSTing it (first-deploy smoke test).
+DISPATCH_DRY_RUN = "false"
+
+# Every 10 minutes, 15:00-05:59 UTC (10 AM - 12:59 AM ET in EST, 11 AM - 1:59 AM in EDT):
+#   * morning grade_clv daily recap for the previous night's late waves
+#   * full_slate (T-45..T-30 min) and closing_snapshot (T-15..T-5 min) for every wave,
+#     including 12:00-3:30 PM ET weekend / holiday matinees and 10:30 PM ET West Coast tips
+#   * grade_clv 3 h after each early wave's last tip
+# ~90 ticks a day; idle ticks exit after the free schedule check in Actions.
+[triggers]
+crons = ["*/10 15-23,0-5 * * *"]

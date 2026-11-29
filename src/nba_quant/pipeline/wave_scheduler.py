@@ -21,9 +21,18 @@ graded on its own clock:
 * **Idempotency.** ``data/state/dispatched_runs.json`` records every successful
   ``(date, wave_id, mode)``; repeated cron triggers are skipped (no Odds API
   credits spent) unless ``--force``. A lock file stops two triggers racing.
+* **Alerts (Phase 5).** The CLI sends a Telegram alert per ``full_slate`` wave
+  and one ``grade_clv`` daily recap once every wave of the date is graded
+  (``nba_quant.alerts.telegram_notifier``). Alerts are deduplicated in the
+  same ``dispatched_runs.json`` (``alerts`` section) and are never re-sent,
+  even with ``--force``. ``--dry-run-alerts`` prints the exact payloads and
+  writes ``data/state/last_dry_run_alert.txt`` instead of calling Telegram;
+  ``--no-alerts`` turns them off. ``--mode auto`` also grades the previous ET
+  date's waves (morning ``grade_clv``) when they are still outstanding.
 
     python -m nba_quant.pipeline.wave_scheduler --date 2026-11-27 --list
     python -m nba_quant.pipeline.wave_scheduler --mode auto                     # cron: run whatever is due
+    python -m nba_quant.pipeline.wave_scheduler --mode auto --dry-run-alerts    # print alerts, don't send
     python -m nba_quant.pipeline.wave_scheduler --date 2026-11-27 --wave wave_1900 --mode full_slate \\
         --mock-odds tests/fixtures/phase4 --fixtures tests/fixtures/phase4
 """
@@ -43,6 +52,7 @@ from typing import Callable
 import pandas as pd
 
 from nba_quant import DATA_DIR, PROCESSED_DIR
+from nba_quant.alerts import telegram_notifier as tg
 from nba_quant.feeds import odds_api as oa
 from nba_quant.feeds.injuries_lineups import InjuryLineupFeed, load_injuries_lineups
 from nba_quant.ingest.espn_loader import EspnClient, normalize_abbr
@@ -162,9 +172,12 @@ class DispatchState:
     def __init__(self, path: Path = STATE_PATH):
         self.path = Path(path)
         self.runs: dict[str, dict] = {}
+        self.alerts: dict[str, dict] = {}       # Phase 5: Telegram alert dedupe, same key format
         if self.path.exists():
             try:
-                self.runs = json.loads(self.path.read_text(encoding="utf-8")).get("runs", {})
+                raw = json.loads(self.path.read_text(encoding="utf-8"))
+                self.runs = raw.get("runs", {})
+                self.alerts = raw.get("alerts", {})
             except (OSError, ValueError):
                 logger.warning("unreadable %s; starting a fresh dispatch log", self.path)
 
@@ -182,7 +195,8 @@ class DispatchState:
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps({"runs": self.runs}, indent=1, default=str), encoding="utf-8")
+        tmp.write_text(json.dumps({"runs": self.runs, "alerts": self.alerts}, indent=1, default=str),
+                       encoding="utf-8")
         os.replace(tmp, self.path)
 
 
@@ -236,6 +250,12 @@ class RunContext:
     espn_client: EspnClient | None = None
     sigma: dict | None = None
     demo_ledger_fn: Callable | None = None
+    # Phase 5 Telegram alerts: off by default for library / test use, on by default in the CLI
+    alerts: bool = False
+    dry_run_alerts: bool = False
+    telegram: tg.TelegramSettings | None = None    # None = load from env / .env when needed
+    telegram_session: object | None = None          # injectable HTTP session (tests)
+    alert_sleep: Callable = time.sleep
 
 
 def _odds_snapshot(ctx: RunContext, games: pd.DataFrame, wave_id: str, run_type: str, prop_ids) -> dict:
@@ -369,6 +389,7 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
     Path(ctx.payload_path).write_text(json.dumps(rep._deep(payload)), encoding="utf-8")
     html_path = rep.write_report(parts, ctx.dist_dir or rep.DIST_DIR)
     staked = final[final["stake"] > 0]
+    alert_data = full_slate_alert_data(ctx, games, wave, final, guards, gate, tickets, src)
     return {"mode": "full_slate", "wave_id": wave["wave_id"], "games": len(wave_ids), "offers": int(len(offers)),
             "gate": gate["status"], "guarded": [g for g in guards.loc[guards["guarded"], "event_id"]],
             "questionable": [w for ws in guards["warnings"] for w in ws],
@@ -377,7 +398,50 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
             "props_skipped_guarded": sorted(pre_guarded & set(wave_ids)),
             "slate_room_pct": round(room, 4), "sample": not live, "html": str(html_path),
             "credits_remaining": meta.get("credits_remaining"), "dropped_books": meta.get("dropped_books"),
-            "unmatched_players": len(meta.get("unmatched_players") or []), "feed_errors": feed.errors}
+            "unmatched_players": len(meta.get("unmatched_players") or []), "feed_errors": feed.errors,
+            "alert_data": alert_data}
+
+
+def _clean_val(v):
+    try:
+        return None if v is None or (not isinstance(v, (list, dict, str)) and pd.isna(v)) else v
+    except (TypeError, ValueError):
+        return v
+
+
+def full_slate_alert_data(ctx: RunContext, games: pd.DataFrame, wave: dict, final: pd.DataFrame,
+                          guards: pd.DataFrame, gate: dict, tickets: pd.DataFrame, odds_source: str) -> dict:
+    """Everything the Telegram ``full_slate`` alert shows (plain JSON-able dict)."""
+    from nba_quant.pricing.ontario_pricer import BOOK_DISPLAY
+    labels = {str(r.event_id): f"{r.away} @ {r.home}" for r in games.itertuples(index=False)}
+    plays = []
+    staked = final[pd.to_numeric(final["stake"], errors="coerce") > 0] if len(final) else final
+    for r in staked.to_dict(orient="records"):
+        r = {k: _clean_val(v) for k, v in r.items()}
+        try:
+            label = lg._entry_label({**r, "player": r.get("player") or ""})
+        except (TypeError, ValueError, KeyError):
+            label = f"{r.get('market')} {r.get('selection')}"
+        plays.append({"label": label, "game": r.get("game_label") or labels.get(str(r.get("event_id")), ""),
+                      "book": BOOK_DISPLAY.get(r.get("best_book"), r.get("best_book")),
+                      "american": r.get("best_american"), "edge": r.get("edge"), "stake": r.get("stake"),
+                      "kelly_frac": r.get("kelly_frac"), "market_type": r.get("market_type")})
+    plays.sort(key=lambda p: -(p["edge"] if p["edge"] is not None else -1e9))
+    wave_ids = {str(e) for e in wave["event_ids"]}
+    wg = guards[guards["event_id"].astype(str).isin(wave_ids)] if guards is not None and len(guards)         else pd.DataFrame(columns=["event_id", "guarded", "reason", "warnings"])
+    g = wg[wg["guarded"].astype(bool)]
+    return {"date": ctx.day.strftime("%Y-%m-%d"), "wave_id": wave["wave_id"],
+            "first_tip_et": pd.Timestamp(wave["first_tip"]).tz_convert(ET).strftime("%I:%M %p ET").lstrip("0"),
+            "games": len(wave["event_ids"]),
+            "gate": {"status": gate.get("status"),
+                     "checks": [{k: c.get(k) for k in ("name", "status", "detail")} for c in gate.get("checks") or []]},
+            "guarded": [{"game": labels.get(str(r["event_id"]), str(r["event_id"])), "reason": r.get("reason", "")}
+                        for r in g.to_dict(orient="records")],
+            "questionable": [w for ws in wg["warnings"] for w in (ws or [])],
+            "plays": plays[:tg.TOP_PLAYS * 2], "staked": len(plays),
+            "stake_total": round(float(sum(p["stake"] or 0 for p in plays)), 2),
+            "bankroll": float(ctx.cfg.bankroll), "kelly_mult": float(ctx.cfg.kelly_mult),
+            "parlays": int(len(tickets)) if tickets is not None else 0, "odds_source": odds_source}
 
 
 def run_closing_snapshot(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
@@ -446,8 +510,58 @@ def run_grade_clv(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
 RUNNERS = {"full_slate": run_full_slate, "closing_snapshot": run_closing_snapshot, "grade_clv": run_grade_clv}
 
 
-def dispatch(ctx: RunContext, mode: str, wave_id: str | None = None, *, games: pd.DataFrame | None = None) -> list[dict]:
-    """Run ``mode`` for one wave (or every due wave when ``mode == 'auto'`` / no wave given)."""
+def _alert_kw(ctx: RunContext, dry_blocks: list[str]) -> dict:
+    if ctx.telegram is None:
+        ctx.telegram = tg.load_settings()
+    return dict(settings=ctx.telegram, dry_run=ctx.dry_run_alerts, session=ctx.telegram_session,
+                sleep=ctx.alert_sleep, dry_blocks=dry_blocks)
+
+
+def send_alerts(ctx: RunContext, state: DispatchState, res: dict, waves: pd.DataFrame,
+                dry_blocks: list[str]) -> dict | None:
+    """Telegram alert for a finished run (``full_slate`` per wave, ``grade_clv`` once per date)."""
+    alert_data = res.pop("alert_data", None)
+    if not ctx.alerts:
+        return None
+    try:
+        kw = _alert_kw(ctx, dry_blocks)
+        if res["mode"] == "full_slate" and alert_data is not None:
+            key = run_key(ctx.day, res["wave_id"], "full_slate")
+            msgs = tg.format_full_slate(alert_data, ctx.telegram.dashboard_url)
+            return tg.deliver(key, "full_slate", msgs, state=state, **kw)
+        if res["mode"] == "grade_clv":
+            left = [w for w in waves["wave_id"] if not state.done(ctx.day, w, "grade_clv")]
+            if left:
+                return {"alert": "waiting", "note": f"daily recap after {', '.join(left)} grade"}
+            key = run_key(ctx.day, "slate", "grade_clv")
+            data = tg.grade_recap_data(lg.load_ledger(ctx.ledger_path), ctx.day.strftime("%Y-%m-%d"),
+                                       bankroll=ctx.cfg.bankroll, live_target=lg.LIVE_CLV_MIN_GRADED)
+            data["waves"] = list(waves["wave_id"])
+            msgs = tg.format_grade_recap(data, ctx.telegram.dashboard_url)
+            return tg.deliver(key, "grade_clv", msgs, state=state, **kw)
+    except Exception as e:  # noqa: BLE001 - alerts never fail a pipeline run
+        logger.error("alert for %s %s failed: %s", res.get("wave_id"), res.get("mode"), type(e).__name__)
+        return {"alert": "error", "error": type(e).__name__}
+    return None
+
+
+def dispatch(ctx: RunContext, mode: str, wave_id: str | None = None, *, games: pd.DataFrame | None = None,
+             dry_blocks: list[str] | None = None) -> list[dict]:
+    """Run ``mode`` for one wave (or every due wave when ``mode == 'auto'`` / no wave given).
+
+    ``dry_blocks`` collects ``--dry-run-alerts`` output; when it is omitted the
+    dry-run file is written here."""
+    own_dry = dry_blocks is None
+    dry_blocks = [] if own_dry else dry_blocks
+    try:
+        return _dispatch(ctx, mode, wave_id, games=games, dry_blocks=dry_blocks)
+    finally:
+        if own_dry and ctx.alerts and ctx.dry_run_alerts:
+            tg.write_dry_run(dry_blocks, Path(ctx.state_path).parent / tg.DRY_RUN_FILE)
+
+
+def _dispatch(ctx: RunContext, mode: str, wave_id: str | None, *, games: pd.DataFrame | None,
+              dry_blocks: list[str]) -> list[dict]:
     games = games if games is not None else fetch_schedule(ctx.day, fixture_dir=ctx.fixtures, client=ctx.espn_client)
     if games.empty:
         return [{"status": "skipped", "note": f"no games on {ctx.day.date()}"}]
@@ -482,9 +596,73 @@ def dispatch(ctx: RunContext, mode: str, wave_id: str | None = None, *, games: p
             res["status"] = "ok"
             res["outside_window"] = bool(outside)
             state.mark(ctx.day, wid, m, status="ok", at=ctx.now,
-                       summary={k: v for k, v in res.items() if k not in ("html",)})
+                       summary={k: v for k, v in res.items() if k not in ("html", "alert_data")})
+            alert = send_alerts(ctx, state, res, waves, dry_blocks)
+            if alert is not None:
+                res["alert"] = alert
             results.append(res)
+        if ctx.alerts and not ctx.dry_run_alerts:
+            kw = {k: v for k, v in _alert_kw(ctx, dry_blocks).items() if k not in ("dry_run", "dry_blocks")}
+            for r in tg.retry_failed(state, prefix=ctx.day.strftime("%Y-%m-%d") + "|", **kw):
+                results.append({"status": "alert_retry", **r})
     return results
+
+
+def pending_runs(ctx: RunContext, games: pd.DataFrame | None, prev_games: pd.DataFrame | None = None) -> list[str]:
+    """``date|wave|mode`` keys ``dispatch_auto`` would run now (cheap: schedule + state only, no odds)."""
+    state = DispatchState(ctx.state_path)
+    out = []
+    prev_day = (ctx.day - pd.Timedelta(days=1)).normalize()
+    for day, g, modes in ((prev_day, prev_games, ("grade_clv",)), (ctx.day, games, MODES)):
+        if g is None or not len(g):
+            continue
+        _, waves = group_waves(g)
+        for wid, m in due_runs(waves, ctx.now, modes=modes):
+            if ctx.force or not state.done(day, wid, m):
+                out.append(run_key(day, wid, m))
+    return out
+
+
+def _safe_schedule(day, ctx: RunContext) -> pd.DataFrame | None:
+    try:
+        return fetch_schedule(day, fixture_dir=ctx.fixtures, client=ctx.espn_client)
+    except Exception as e:  # noqa: BLE001
+        logger.info("schedule for %s unavailable (%s)", pd.Timestamp(day).date(), type(e).__name__)
+        return None
+
+
+def github_output(**kv) -> None:
+    """Append ``key=value`` lines to ``$GITHUB_OUTPUT`` when running in GitHub Actions."""
+    path = os.environ.get("GITHUB_OUTPUT")
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as fh:
+        for k, v in kv.items():
+            fh.write(f"{k}={str(v).lower() if isinstance(v, bool) else v}\n")
+
+
+def dispatch_auto(ctx: RunContext, *, games: pd.DataFrame | None = None, dry_blocks: list[str] | None = None,
+                  prev_games: pd.DataFrame | None = None) -> list[dict]:
+    """Cron entry point: the previous ET date's outstanding ``grade_clv`` runs
+    (the morning recap for late waves), then whatever is due today."""
+    out = []
+    prev = replace(ctx, day=(ctx.day - pd.Timedelta(days=1)).normalize())
+    try:
+        pg = prev_games if prev_games is not None else fetch_schedule(prev.day, fixture_dir=prev.fixtures,
+                                                                       client=prev.espn_client)
+    except Exception as e:  # noqa: BLE001 - yesterday's schedule is best effort
+        logger.info("previous-day schedule unavailable (%s); skipping morning grade_clv", type(e).__name__)
+        pg = None
+    if pg is not None and len(pg):
+        _, pw = group_waves(pg)
+        st = DispatchState(prev.state_path)
+        if any(not st.done(prev.day, w, "grade_clv") for w in pw["wave_id"]):
+            out += [{"date": prev.day.strftime("%Y-%m-%d"), **r}
+                    for r in dispatch(prev, "auto", games=pg, dry_blocks=dry_blocks)
+                    if r.get("mode") == "grade_clv" or r.get("status") == "alert_retry"]
+    out += [{"date": ctx.day.strftime("%Y-%m-%d"), **r}
+            for r in dispatch(ctx, "auto", games=games, dry_blocks=dry_blocks)]
+    return out
 
 
 # --------------------------------------------------------------------------- #
@@ -520,7 +698,14 @@ def main(argv=None) -> int:
     ap.add_argument("--dist", type=Path, default=None)
     ap.add_argument("--ledger", type=Path, default=lg.LEDGER_PATH)
     ap.add_argument("--state", type=Path, default=STATE_PATH)
+    ap.add_argument("--dry-run-alerts", action="store_true",
+                    help="build + validate the Telegram payloads and print them instead of sending")
+    ap.add_argument("--no-alerts", action="store_true", help="do not send Telegram alerts")
+    ap.add_argument("--check-only", action="store_true",
+                    help="auto mode: print the runs that are due (schedule + state only, no odds), "
+                         "write due=true|false to $GITHUB_OUTPUT and exit")
     args = ap.parse_args(argv)
+    tg.utf8_stdout()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     now = pd.Timestamp(args.now) if args.now else pd.Timestamp.now(tz="UTC")
@@ -531,14 +716,31 @@ def main(argv=None) -> int:
     ctx = RunContext(day=day.normalize(), now=now, mock_odds=args.mock_odds, fixtures=args.fixtures,
                      ledger_path=args.ledger, state_path=args.state,
                      payload_path=Path(args.state).parent / PAYLOAD_PATH.name, dist_dir=args.dist, n_sims=args.n_sims,
-                     force=args.force)
+                     force=args.force, alerts=not args.no_alerts, dry_run_alerts=args.dry_run_alerts)
+    if args.check_only:
+        due = pending_runs(ctx, _safe_schedule(ctx.day, ctx),
+                           _safe_schedule(ctx.day - pd.Timedelta(days=1), ctx))
+        print(json.dumps({"due": bool(due), "runs": due, "now": pd.Timestamp(now).isoformat()}))
+        github_output(due=bool(due))
+        return 0
     games = fetch_schedule(ctx.day, fixture_dir=ctx.fixtures)
     if args.list:
         g, w = group_waves(games)
         _print_waves(ctx.day, g, w)
         return 0
-    for r in dispatch(ctx, args.mode, args.wave, games=games):
+    dry_blocks: list[str] = []
+    try:
+        if args.mode == "auto" and not args.wave and not args.date:
+            results = dispatch_auto(ctx, games=games, dry_blocks=dry_blocks)
+        else:
+            results = dispatch(ctx, args.mode, args.wave, games=games, dry_blocks=dry_blocks)
+    finally:
+        if ctx.alerts and ctx.dry_run_alerts:
+            path = tg.write_dry_run(dry_blocks, Path(args.state).parent / tg.DRY_RUN_FILE)
+            print(f"dry-run alerts: {len(dry_blocks)} alert(s) written to {path}")
+    for r in results:
         print(json.dumps(r, default=str))
+    github_output(ran=any(r.get("status") == "ok" for r in results))
     return 0
 
 

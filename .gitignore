@@ -37,3 +37,8 @@ models/*.joblib
 # Phase 4 runtime state (ledger, dispatch log, cached odds live under data/raw/)
 data/state/
 data/ledger/
+
+# Phase 5: Cloudflare Worker tooling
+.wrangler/
+node_modules/
+.dev.vars

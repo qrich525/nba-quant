@@ -22,6 +22,8 @@ PATTERNS: dict[str, re.Pattern] = {
     "slack_token": re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}\b"),
     "openai_or_anthropic_key": re.compile(r"\bsk-(?:ant-)?[A-Za-z0-9_-]{24,}\b"),
     "google_api_key": re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
+    "telegram_bot_token": re.compile(r"\b\d{8,10}:AA[0-9A-Za-z_-]{30,}\b"),
+    "bearer_literal": re.compile(r"(?i)\bBearer\s+[A-Za-z0-9_-]{30,}\b"),
     "assigned_secret": re.compile(
         r"(?i)\b(?:api[_-]?key|secret|password|passwd|token|auth)\b\s*[:=]\s*['\"][^'\"\s]{12,}['\"]"),
 }
