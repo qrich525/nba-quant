@@ -131,7 +131,7 @@ jobs:
 
       - name: Worker unit tests (node)
         if: steps.gate.outputs.go == 'true'
-        run: node --test cloudflare/
+        run: node --test cloudflare/worker.test.mjs
 
       - name: Refresh ESPN game logs and features
         if: steps.gate.outputs.go == 'true'

@@ -79,7 +79,7 @@ python -m nba_quant.secrets_check
 python -m nba_quant.pipeline.wave_scheduler --date 2026-11-27 --wave wave_1900 --mode full_slate --mock-odds data/raw/fixtures/2026-11-27 --fixtures data/raw/fixtures/2026-11-27 --dry-run-alerts
 ```
 
-`node --test cloudflare/` runs the Worker tests (CI runs them too).
+`node --test cloudflare/worker.test.mjs` runs the Worker tests (CI runs them too).
 
 ## How a tick flows
 

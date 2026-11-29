@@ -417,9 +417,22 @@ def test_worker_config_and_dispatch_payload():
         assert not re.search(r"github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{20,}", text)
 
 
-@pytest.mark.skipif(shutil.which("node") is None, reason="Node.js not installed (CI runs node --test cloudflare/)")
+def worker_test_files() -> list[str]:
+    """Explicit test files: newer Node (22+) treats a bare directory as a module path, not a test root."""
+    return sorted(str(p) for p in CF.glob("*.test.mjs"))
+
+
+def test_workflow_runs_explicit_worker_test_files():
+    run = next(s["run"] for s in workflow()["jobs"]["pipeline"]["steps"] if s["name"] == "Worker unit tests (node)")
+    assert worker_test_files(), "no cloudflare/*.test.mjs files"
+    assert run.split() == ["node", "--test"] + [f"cloudflare/{Path(p).name}" for p in worker_test_files()]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node.js not installed (CI runs the Worker tests)")
 def test_worker_node_unit_tests():
-    r = subprocess.run(["node", "--test", str(CF)], capture_output=True, text=True, timeout=120)
+    files = worker_test_files()
+    assert files, "no cloudflare/*.test.mjs files"
+    r = subprocess.run(["node", "--test", *files], capture_output=True, text=True, timeout=120, cwd=str(CF))
     assert r.returncode == 0, r.stdout + r.stderr
 
 
