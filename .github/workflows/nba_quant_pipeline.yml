@@ -64,13 +64,13 @@ jobs:
       HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: main
           fetch-depth: 1
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
           cache: 'pip'
@@ -96,7 +96,7 @@ jobs:
       # A unique key per run with a prefix restore-key always restores the newest copy.
       - name: Restore pipeline cache
         id: cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             data/raw/espn_*.parquet
@@ -158,7 +158,7 @@ jobs:
 
       - name: Upload dry-run alert payloads
         if: always() && env.DRY_RUN_ALERTS == 'true' && steps.run.outcome != 'skipped'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: dry-run-alerts-${{ github.run_id }}
           path: data/state/last_dry_run_alert.txt
@@ -180,14 +180,16 @@ jobs:
           if git diff --cached --quiet; then echo "state unchanged"; exit 0; fi
           git commit -m "chore(state): ${MODE} run ${GITHUB_RUN_ID} [skip ci]"
           for i in 1 2 3 4; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            # main may have moved while the job ran: rebase the state commit onto it first.
+            # --autostash: the run rebuilt the tracked dist/index.html, which is not committed here.
+            git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
             sleep $((i * 5))
           done
           echo "::error::could not push state"; exit 1
 
       - name: Save pipeline cache
         if: always() && steps.gate.outputs.go == 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
             data/raw/espn_*.parquet

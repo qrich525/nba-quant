@@ -359,7 +359,11 @@ def test_workflow_steps_order_and_commands():
     job = wf["jobs"]["pipeline"]
     steps = job["steps"]
     uses = [s.get("uses", "") for s in steps]
-    assert uses[0] == "actions/checkout@v4"
+    assert uses[0] == "actions/checkout@v6"
+    # Node 24-native action majors (no Node 20 deprecation warnings); wrangler-action stays on v3
+    pinned = {u.rsplit("@", 1)[0]: u.rsplit("@", 1)[1] for u in uses if u}
+    assert pinned == {"actions/checkout": "v6", "actions/setup-python": "v6", "actions/cache/restore": "v5",
+                      "actions/cache/save": "v5", "actions/upload-artifact": "v6", "cloudflare/wrangler-action": "v3"}
     py = next(s for s in steps if s.get("uses", "").startswith("actions/setup-python@"))
     assert py["with"]["python-version"] == "3.11" and py["with"]["cache"] == "pip"
     names = [s["name"] for s in steps]
@@ -378,6 +382,9 @@ def test_workflow_steps_order_and_commands():
     commit = steps[idx("Commit ledger")]["run"]
     assert "[skip ci]" in commit and "data/ledger" in commit and "data/state/dispatched_runs.json" in commit
     assert "git push origin HEAD:main" in commit
+    # rebase onto a main that moved during the run, before every push attempt
+    assert commit.index("git pull --rebase --autostash origin main") < commit.index("git push origin HEAD:main")
+    assert "git pull --rebase --autostash origin main && git push origin HEAD:main" in commit
     deploy = steps[idx("Deploy dist/")]
     assert deploy["uses"] == "cloudflare/wrangler-action@v3"
     assert deploy["with"]["apiToken"] == "${{ secrets.CLOUDFLARE_API_TOKEN }}"
