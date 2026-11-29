@@ -352,7 +352,10 @@ def test_workflow_triggers_and_inputs():
 
 def test_workflow_steps_order_and_commands():
     wf = workflow()
-    assert wf["concurrency"]["cancel-in-progress"] is False and wf["permissions"]["contents"] == "write"
+    # workflow-level guardrail: overlapping cron ticks queue instead of colliding or cancelling a live run
+    assert wf["concurrency"] == {"group": "nba-quant-pipeline", "cancel-in-progress": False}
+    assert all("concurrency" not in j for j in wf["jobs"].values())       # no job-level override
+    assert wf["permissions"]["contents"] == "write"
     job = wf["jobs"]["pipeline"]
     steps = job["steps"]
     uses = [s.get("uses", "") for s in steps]
