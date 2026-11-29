@@ -1,0 +1,86 @@
+{
+ "runs": {
+  "2026-11-28|wave_1700|grade_clv": {
+   "date": "2026-11-28",
+   "wave_id": "wave_1700",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-11-29T16:09:28.789757+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_1700",
+    "graded": 0,
+    "grades": {},
+    "not_final": [],
+    "mean_clv_prob": null,
+    "live_counts": {
+     "n": 0,
+     "open": 0,
+     "closed": 0,
+     "graded": 0
+    },
+    "status": "ok",
+    "outside_window": false
+   }
+  },
+  "2026-11-28|wave_1800|grade_clv": {
+   "date": "2026-11-28",
+   "wave_id": "wave_1800",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-11-29T16:09:28.789757+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_1800",
+    "graded": 0,
+    "grades": {},
+    "not_final": [],
+    "mean_clv_prob": null,
+    "live_counts": {
+     "n": 0,
+     "open": 0,
+     "closed": 0,
+     "graded": 0
+    },
+    "status": "ok",
+    "outside_window": false
+   }
+  },
+  "2026-11-28|wave_2000|grade_clv": {
+   "date": "2026-11-28",
+   "wave_id": "wave_2000",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-11-29T16:09:28.789757+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_2000",
+    "graded": 0,
+    "grades": {},
+    "not_final": [],
+    "mean_clv_prob": null,
+    "live_counts": {
+     "n": 0,
+     "open": 0,
+     "closed": 0,
+     "graded": 0
+    },
+    "status": "ok",
+    "outside_window": false
+   }
+  }
+ },
+ "alerts": {
+  "2026-11-28|slate|grade_clv": {
+   "status": "sent",
+   "kind": "grade_clv",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-11-29T16:09:31+00:00",
+   "updated_at": "2026-11-29T16:09:31+00:00"
+  }
+ }
+}
