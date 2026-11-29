@@ -329,6 +329,23 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-11-29|wave_1800|closing_snapshot": {
+   "date": "2026-11-29",
+   "wave_id": "wave_1800",
+   "mode": "closing_snapshot",
+   "status": "ok",
+   "dispatched_at": "2026-11-29T22:52:25.712470+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "closing_snapshot",
+    "wave_id": "wave_1800",
+    "closed": 0,
+    "no_quote": 0,
+    "note": "no open ledger entries in this wave; no odds pulled",
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
