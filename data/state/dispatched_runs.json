@@ -71,6 +71,78 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-11-29|wave_1530|full_slate": {
+   "date": "2026-11-29",
+   "wave_id": "wave_1530",
+   "mode": "full_slate",
+   "status": "ok",
+   "dispatched_at": "2026-11-29T19:52:32.745081+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "full_slate",
+    "wave_id": "wave_1530",
+    "games": 3,
+    "offers": 1668,
+    "gate": "WARN",
+    "guarded": [
+     "401910055",
+     "401910058",
+     "401910060"
+    ],
+    "questionable": [
+     "Anthony Black (ORL) QUESTIONABLE",
+     "Josh Hart (NYK) QUESTIONABLE",
+     "Immanuel Quickley (TOR) QUESTIONABLE",
+     "Ja'Kobe Walter (TOR) QUESTIONABLE",
+     "Rudy Gobert (MIN) QUESTIONABLE",
+     "Zach LaVine (SAC) QUESTIONABLE"
+    ],
+    "staked": 11,
+    "stake_total": 150.0,
+    "parlays": 2,
+    "ledger_new": 11,
+    "ledger_dup": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.15,
+    "sample": false,
+    "credits_remaining": 848,
+    "dropped_books": [
+     "betanysports",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
@@ -81,6 +153,14 @@
    "attempts": 1,
    "sent_at": "2026-11-29T16:09:31+00:00",
    "updated_at": "2026-11-29T16:09:31+00:00"
+  },
+  "2026-11-29|wave_1530|full_slate": {
+   "status": "sent",
+   "kind": "full_slate",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-11-29T19:52:53+00:00",
+   "updated_at": "2026-11-29T19:52:53+00:00"
   }
  }
 }
