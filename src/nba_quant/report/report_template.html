@@ -37,6 +37,7 @@ header.top .sub{color:var(--muted);font-size:13px;margin-top:2px}
 .badge.sample{background:#7c3aed;color:#fff;font-weight:700;letter-spacing:.02em}
 .badge.guard{background:#b45309;color:#fff;font-weight:600;white-space:normal}
 .guards{margin:6px 0}
+.inj-badges{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}
 .board tr.guarded td{background:rgba(180,83,9,.12)}
 .btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
 .btn:hover{border-color:var(--accent)}
@@ -444,14 +445,14 @@ function renderBacktest(){
       P.by_stat.map(s=>[esc(s.stat), s.proj_mae.toFixed(3), s.baseline_mae.toFixed(3), s.brier_recent.toFixed(3), pct(s.ece_recent,2), s.brier_grid.toFixed(3), pct(s.ece_grid,2), `${pct(s.obs_over)} / ${pct(s.mean_p_over)}`]));
   renderCharts();
   const C = D.clv, S = C.summary||{};
-  $("clv-cap").innerHTML = (C.sample?`<b style="color:#7c3aed">SAMPLE ledger:</b> real past games, real model probabilities and real results, with sample entry and closing prices (closing prices move randomly, so this CLV is noise). `:"")+
+  $("clv-cap").innerHTML = (C.note?`<b>${esc(C.note)}</b> `:"")+(C.sample?`<b style="color:#7c3aed">SAMPLE ledger:</b> real past games, real model probabilities and real results, with sample entry and closing prices (closing prices move randomly, so this CLV is noise). `:"")+
     `CLV = entry decimal × closing no-vig p − 1. Expected CLV = stake × CLV; realized P&L uses the actual result.`;
   kpis($("clv-kpis"), [["Bets tracked", S.n||0], ["Mean CLV", fin(S.mean_clv_pct)?`<span class="${cls(S.mean_clv_pct)}">${spct(S.mean_clv_pct,2)}</span>`:"n/a"],
     ["Beat the close", fin(S.beat_close_rate)?pct(S.beat_close_rate):"n/a"], ["Expected CLV", fin(S.expected_clv)?`<span class="${cls(S.expected_clv)}">${usd(S.expected_clv)}</span>`:"n/a"],
     ["Realized P&L", fin(S.realized_pnl)?`<span class="${cls(S.realized_pnl)}">${usd(S.realized_pnl)}</span>`:"n/a", fin(S.roi)?`ROI ${spct(S.roi,1)} on ${usd(S.total_staked)}`:""]]);
   table($("clv-table"), [{h:"Date", f:r=>esc(r.date)}, {h:"Bet", f:r=>esc(r.label)}, {h:"Book", f:r=>esc(r.book)},
     {h:"Entry price", num:true, f:r=>esc(oddsTxt(r.dec))}, {h:"Entry implied", num:true, f:r=>esc(r.entry_imp.toFixed(3))},
-    {h:"Closing no-vig", num:true, f:r=>esc(r.close_nv.toFixed(3))}, {h:"CLV", num:true, f:r=>`<span class="${cls(r.clv)}">${esc(spct(r.clv,2))}</span>`},
+    {h:"Closing no-vig", num:true, f:r=>esc(r.close_nv.toFixed(3))}, {h:"CLV (no-vig pts)", num:true, f:r=>fin(r.clv_pts)?`<span class="${cls(r.clv_pts)}">${esc((r.clv_pts*100).toFixed(2))}</span>`:"–"}, {h:"CLV", num:true, f:r=>`<span class="${cls(r.clv)}">${esc(spct(r.clv,2))}</span>`},
     {h:"Beat close", f:r=>r.beat?'<span class="pill good">yes</span>':'<span class="pill bad">no</span>'}, {h:"Stake", num:true, f:r=>esc(usd(r.stake))},
     {h:"Result", f:r=>r.result===1?'<span class="pill good">W</span>':r.result===0?'<span class="pill bad">L</span>':'<span class="pill">–</span>'},
     {h:"Exp. CLV", num:true, f:r=>`<span class="${cls(r.exp)}">${esc(usd(r.exp))}</span>`}, {h:"P&L", num:true, f:r=>`<span class="${cls(r.pnl)}">${esc(usd(r.pnl))}</span>`},

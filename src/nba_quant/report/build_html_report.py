@@ -130,8 +130,12 @@ def _market_total(priced: pd.DataFrame, eid) -> float | None:
     return _f(t["line"].iloc[0]) if len(t) else None
 
 
-def board_payload(games: pd.DataFrame, priced: pd.DataFrame, guards: pd.DataFrame | None) -> list[dict]:
+def board_payload(games: pd.DataFrame, priced: pd.DataFrame, guards: pd.DataFrame | None,
+                  injuries: pd.DataFrame | None = None) -> list[dict]:
     greason = guards.set_index("event_id")["reason"].to_dict() if guards is not None and len(guards) else {}
+    gwarn = guards.set_index("event_id")["warnings"].to_dict() \
+        if guards is not None and len(guards) and "warnings" in guards else {}
+    inj = injuries if injuries is not None and len(injuries) and {"team", "player", "status"} <= set(injuries) else None
     out = []
     for g in games.sort_values("event_id").itertuples(index=False):
         home_fav = g.p_home_win >= 0.5
@@ -148,6 +152,11 @@ def board_payload(games: pd.DataFrame, priced: pd.DataFrame, guards: pd.DataFram
             "Predicted Winner (Raw Win %)": f"{win} ({wp:.1%})",
             "Model Spread": f"{spread_team} -{abs(g.pred_spread):.1f}",
             "Rest": rest, "Lineup Guard": greason.get(g.event_id, ""),
+            "warnings": list(gwarn.get(g.event_id) or []),
+            "injury_badges": [] if inj is None else [
+                {"team": r["team"], "player": r["player"], "status": str(r["status"]).upper()}
+                for r in inj[inj["team"].isin([g.away, g.home])].to_dict(orient="records")
+                if str(r["status"]).upper() != "AVAILABLE"],
             "pred_total": float(g.pred_total), "market_total": mt, "p_home_win": float(g.p_home_win),
             "pred_home_pts": float(g.pred_home_pts), "pred_away_pts": float(g.pred_away_pts),
             "pred_pace": float(g.pred_pace),
@@ -231,7 +240,7 @@ def backtest_payload(summary: dict | None) -> dict:
     }
 
 
-def clv_payload(ledger: pd.DataFrame | None, sample: bool) -> dict:
+def clv_payload(ledger: pd.DataFrame | None, sample: bool, info: dict | None = None) -> dict:
     t = clv_mod.clv_table(ledger)
     rows = []
     for r in t.to_dict(orient="records"):
@@ -239,10 +248,17 @@ def clv_payload(ledger: pd.DataFrame | None, sample: bool) -> dict:
                      "book": BOOK_DISPLAY.get(r["book"], r["book"]), "dec": _f(r["entry_decimal"]),
                      "entry_imp": _f(r["entry_implied"]), "entry_nv": _f(r["entry_novig_p"]),
                      "close_nv": _f(r["close_novig_p"]), "clv": _f(r["clv_pct"]), "beat": bool(r["beat_close"]),
+                     "clv_pts": _f(float(r["close_novig_p"]) - float(r["entry_novig_p"])),
                      "stake": _f(r["stake"]), "result": _f(r["result"]), "exp": _f(r["expected_clv"]),
                      "pnl": _f(r["realized_pnl"]), "cum_exp": _f(r["cum_expected_clv"]),
                      "cum_pnl": _f(r["cum_realized_pnl"])})
-    return {"rows": rows, "summary": clv_mod.clv_summary(t), "sample": sample}
+    summ = clv_mod.clv_summary(t)
+    if len(t):
+        summ["mean_clv_pts"] = float((t["close_novig_p"].astype(float) - t["entry_novig_p"].astype(float)).mean())
+    info = info or {}
+    return {"rows": rows, "summary": summ, "sample": sample,
+            "source": info.get("source", "demo" if sample else "supplied"),
+            "note": info.get("note"), "live_counts": info.get("live_counts")}
 
 
 def parlay_payload(tickets: pd.DataFrame, legs: pd.DataFrame) -> dict:
@@ -262,9 +278,16 @@ def build_payload(*, slate, priced: pd.DataFrame, gate: dict, guards: pd.DataFra
                   key_players: pd.DataFrame | None, injuries: pd.DataFrame | None, tickets: pd.DataFrame,
                   legs: pd.DataFrame, backtest: dict | None, ledger: pd.DataFrame | None,
                   odds_meta: dict, cfg: PricingConfig = PricingConfig(), now: datetime | None = None,
-                  source_label: str = "Live") -> dict:
+                  source_label: str = "Live", feed_meta: dict | None = None, clv_info: dict | None = None,
+                  run_info: dict | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     sample = bool(odds_meta.get("sample"))
+    if feed_meta is not None:
+        inj_label = ("live (" + str(feed_meta.get("sources", {}).get("injuries", "?")) + ")") \
+            if feed_meta.get("injuries_live") else ("fixture" if injuries is not None else "unavailable")
+    else:
+        inj_label = "SAMPLE fixture" if sample else ("supplied" if injuries is not None else "none")
+    clv_sample = sample if clv_info is None else clv_info.get("source") == "demo"
     guards_list = []
     if guards is not None and len(guards):
         for r in guards.to_dict(orient="records"):
@@ -281,7 +304,9 @@ def build_payload(*, slate, priced: pd.DataFrame, gate: dict, guards: pd.DataFra
             "sample": sample, "sample_label": odds_meta.get("label") if sample else None,
             "n_games": int(len(slate.games)), "n_players": int(len(slate.players)), "n_sims": int(slate.n_sims),
             "n_offers": odds_meta.get("n_offers"),
-            "injury_feed": "SAMPLE fixture" if sample else ("supplied" if injuries is not None else "none"),
+            "injury_feed": inj_label, "live": bool(odds_meta.get("live")) and not sample,
+            "odds_label": odds_meta.get("label"), "credits_remaining": odds_meta.get("credits_remaining"),
+            "feeds": feed_meta, "run": run_info,
         },
         "constants": {
             "min_edge_mainline": cfg.min_edge_mainline, "min_edge_prop": cfg.min_edge_prop,
@@ -304,10 +329,10 @@ def build_payload(*, slate, priced: pd.DataFrame, gate: dict, guards: pd.DataFra
             .to_dict(orient="records")
             if r["team"] in set(slate.games["home"]) | set(slate.games["away"])],
         "injuries": [] if injuries is None else injuries.to_dict(orient="records"),
-        "board": board_payload(slate.games, priced, guards),
+        "board": board_payload(slate.games, priced, guards, injuries),
         "singles": singles_payload(priced, slate.players),
         "backtest": backtest_payload(backtest),
-        "clv": clv_payload(ledger, sample),
+        "clv": clv_payload(ledger, clv_sample, clv_info),
         "parlays": parlay_payload(tickets, legs),
     }
 
@@ -325,19 +350,38 @@ def _table(head: list[str], rows: list[list[str]], cls: str = "") -> str:
     return f'<div class="tbl-wrap"><table class="tbl {cls}"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
 
 
-def gate_banner_html(gate: dict, sample: bool) -> str:
+def gate_banner_html(gate: dict, sample: bool, sample_label: str | None = None) -> str:
     st = gate.get("status", "FAIL")
     icon = {"PASS": "✅", "WARN": "⚠️", "FAIL": "⛔"}.get(st, "⛔")
     msg = {"PASS": "Slate cleared for staking.", "WARN": "Stakes allowed: review the warnings below.",
            "FAIL": "Do not bet this slate: every stake is $0.00."}.get(st, "")
     items = "".join(f'<li><span class="pill {c["status"].lower()}">{_e(c["status"])}</span> '
                     f'<b>{_e(c["name"].replace("_", " "))}</b>: {_e(c["detail"])}</li>' for c in gate.get("checks", []))
-    sample_note = ('<div class="sample-note">SAMPLE DATA: Ontario prices, the injury report and expected lineups are '
-                   'generated fixtures on top of real model projections. Nothing here is a live price.</div>'
-                   if sample else "")
+    if sample and sample_label and "Recorded" in sample_label:
+        sample_note = ('<div class="sample-note">SAMPLE DATA (offline / fixture mode): Ontario prices and the injury '
+                       'report are replayed from recorded fixtures on top of real model projections. Nothing here '
+                       'is a live price.</div>')
+    elif sample:
+        sample_note = ('<div class="sample-note">SAMPLE DATA: Ontario prices, the injury report and expected lineups '
+                       'are generated fixtures on top of real model projections. Nothing here is a live price.</div>')
+    else:
+        sample_note = ""
     return (f'<section class="gate gate-{st.lower()}" id="gate-banner"><div class="gate-head">'
             f'<span class="gate-status">{icon} Risk Gate: {_e(st)}</span><span class="gate-msg">{_e(msg)}</span></div>'
             f'<ul class="gate-checks">{items}</ul>{sample_note}</section>')
+
+
+_INJ_PILL = {"OUT": "bad", "DOUBTFUL": "bad", "QUESTIONABLE": "warn", "PROBABLE": "", "AVAILABLE": "good"}
+
+
+def _guard_cell(r: dict) -> str:
+    head = (f'<span class="badge guard">{_e(r["Lineup Guard"])}</span>' if r["Lineup Guard"] else
+            ('<span class="pill warn">WARN</span>' if r.get("warnings") else '<span class="pill good">clear</span>'))
+    warn = "".join(f' <span class="pill warn" title="key starter questionable">⚠ {_e(w)}</span>'
+                   for w in r.get("warnings") or [])
+    inj = "".join(f' <span class="pill {_INJ_PILL.get(b["status"], "")}" title="injury report">'
+                  f'{_e(b["team"])} {_e(b["player"])}: {_e(b["status"])}</span>' for b in r.get("injury_badges") or [])
+    return head + warn + (f'<div class="inj-badges">{inj}</div>' if inj else "")
 
 
 def board_table_html(board: list[dict], guards: list[dict]) -> str:
@@ -345,9 +389,7 @@ def board_table_html(board: list[dict], guards: list[dict]) -> str:
         return '<p class="empty">No games on this slate.</p>'
     rows = []
     for r in board:
-        rows.append([_e(r[c]) if c != "Lineup Guard" else
-                     (f'<span class="badge guard">{_e(r[c])}</span>' if r[c] else '<span class="pill good">clear</span>')
-                     for c in BOARD_COLS])
+        rows.append([_e(r[c]) if c != "Lineup Guard" else _guard_cell(r) for c in BOARD_COLS])
     badges = "".join(f'<span class="badge guard">{_e(g["reason"])} · {_e(g["game"])}</span>' for g in guards)
     lead = (f'<div class="badges guards">{badges}</div><div class="cap">Guarded games: a high-minutes / high-usage '
             f'regular starter is OUT, DOUBTFUL or missing from the expected lineup, so the team and usage projections '
@@ -410,10 +452,12 @@ def render_html(payload: dict, template: Path = TEMPLATE) -> str:
         "__SLATE_DATE__": _e(meta["slate_date"]),
         "__UPDATED_ET__": _e(meta["generated_et"] or ""),
         "__SOURCE__": _e(meta["source"]),
-        "__SAMPLE_BADGE__": '<span class="badge sample">SAMPLE ODDS</span>' if meta["sample"] else "",
+        "__SAMPLE_BADGE__": '<span class="badge sample">SAMPLE ODDS</span>' if meta["sample"] else
+        ('<span class="badge live" style="background:#15803d;color:#fff;font-weight:700">LIVE FEEDS</span>'
+         if meta.get("live") else ""),
         "__TAB_GAMES__": _e(TAB_LABELS["games"]), "__TAB_PROPS__": _e(TAB_LABELS["props"]),
         "__TAB_BACKTEST__": _e(TAB_LABELS["backtest"]), "__TAB_PARLAYS__": _e(TAB_LABELS["parlays"]),
-        "__GATE_BANNER__": gate_banner_html(payload["gate"], meta["sample"]),
+        "__GATE_BANNER__": gate_banner_html(payload["gate"], meta["sample"], meta.get("sample_label")),
         "__BOARD_TABLE__": board_table_html(payload["board"], payload["guards"]),
         "__GAME_EDGES__": static_edges_html(payload["singles"], "mainline"),
         "__PROP_EDGES__": static_edges_html(payload["singles"], "prop"),

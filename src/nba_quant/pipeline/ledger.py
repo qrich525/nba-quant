@@ -1,0 +1,395 @@
+"""Predictions ledger: entry odds at ``full_slate``, closing odds at ``closing_snapshot``,
+results and realized CLV at ``grade_clv``.
+
+Stored as JSON lines at ``data/ledger/predictions_ledger.jsonl`` (one staked
+single per line; rewritten atomically). Each entry has a stable ``entry_id``
+(slate date, event, market, player, selection, line), so a forced re-run of
+``full_slate`` never logs the same bet twice and never overwrites the entry
+price that was actually available.
+
+CLV (per the Phase 4 spec)::
+
+    clv_prob = close_novig_p - entry_novig_p      # no-vig probability points at the entry line
+    clv_pct  = entry_decimal * close_novig_p - 1  # EV of the ticket at the closing fair price (Phase 3)
+
+The closing benchmark follows Phase 3: Pinnacle's no-vig price when Pinnacle
+quotes the entry line, else the median no-vig price of 2+ Ontario books, else
+a single Ontario book (flagged). When the line has moved and nobody quotes the
+entry line any more, the closing fair price at the new market line is moved
+to the entry line with a normal approximation (``close_method =
+"line_shift_normal"``; sigma from the Phase 2 team model for spreads / totals,
+``~1.1 * sqrt(line)`` for props).
+
+Grading: moneyline / spread / total from the final score, props from the
+player's box-score line (``PRA = PTS + REB + AST``, ``FG3M`` for threes). A
+prop on a player who did not play is ``VOID`` (refunded, result 0.5), as
+Ontario books settle it.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.stats import norm
+
+from nba_quant import DATA_DIR
+from nba_quant.pricing.ontario_pricer import (MARKET_SELECTIONS, ON_BOOKS, PROP_MARKET_STAT, SHARP_BOOK,
+                                              PricingConfig, _market_line, _same_line, american_to_decimal,
+                                              consensus_benchmark)
+from nba_quant.pricing.risk_gate import norm_name
+
+LEDGER_DIR = DATA_DIR / "ledger"
+LEDGER_PATH = LEDGER_DIR / "predictions_ledger.jsonl"
+LIVE_CLV_MIN_GRADED = 10           # below this the CLV tab keeps the Phase 3 demo ledger
+
+ENTRY_COLS = ["entry_id", "slate_date", "wave_id", "placed_at", "event_id", "game_label", "market", "market_type",
+              "player", "team", "selection", "line", "book", "entry_american", "entry_decimal", "entry_novig_p",
+              "entry_novig_source", "model_p_raw", "model_p", "edge", "stake", "odds_source", "status",
+              "close_at", "close_line", "close_novig_p", "close_novig_source", "close_method", "close_best_american",
+              "clv_prob", "clv_pct", "result", "grade", "actual", "final_score", "graded_at"]
+DEFAULT_SIGMA = {"spreads": 12.0, "totals": 17.0}
+WIN, LOSS, PUSH, VOID = "WIN", "LOSS", "PUSH", "VOID"
+RESULT = {WIN: 1.0, LOSS: 0.0, PUSH: 0.5, VOID: 0.5}
+
+
+# --------------------------------------------------------------------------- #
+# Storage
+# --------------------------------------------------------------------------- #
+def entry_id(slate_date, event_id, market, player, selection, line) -> str:
+    ln = "" if line is None or (isinstance(line, float) and math.isnan(line)) else f"{float(line):g}"
+    raw = "|".join([str(slate_date), str(event_id), str(market), norm_name(player or ""), str(selection), ln])
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
+
+
+def empty_ledger() -> pd.DataFrame:
+    return pd.DataFrame(columns=ENTRY_COLS)
+
+
+def load_ledger(path: Path = LEDGER_PATH) -> pd.DataFrame:
+    p = Path(path)
+    if not p.exists():
+        return empty_ledger()
+    rows = [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
+    df = pd.DataFrame(rows)
+    for c in ENTRY_COLS:
+        if c not in df:
+            df[c] = None
+    return df[ENTRY_COLS + [c for c in df.columns if c not in ENTRY_COLS]]
+
+
+def _jsonable(v):
+    if v is None:
+        return None
+    if isinstance(v, (np.bool_, bool)):
+        return bool(v)
+    if isinstance(v, (np.integer,)):
+        return int(v)
+    if isinstance(v, (float, np.floating)):
+        return float(v) if math.isfinite(float(v)) else None
+    if isinstance(v, (pd.Timestamp, datetime)):
+        return pd.Timestamp(v).isoformat()
+    try:
+        if pd.isna(v):
+            return None
+    except (TypeError, ValueError):
+        pass
+    return v
+
+
+def save_ledger(df: pd.DataFrame, path: Path = LEDGER_PATH) -> Path:
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    with tmp.open("w", encoding="utf-8") as fh:
+        for rec in df.to_dict(orient="records"):
+            fh.write(json.dumps({k: _jsonable(v) for k, v in rec.items()}, ensure_ascii=False) + "\n")
+    os.replace(tmp, p)
+    return p
+
+
+# --------------------------------------------------------------------------- #
+# full_slate: log entries
+# --------------------------------------------------------------------------- #
+def committed_stake(ledger: pd.DataFrame, slate_date: str, exclude_wave: str | None = None) -> float:
+    if ledger is None or ledger.empty:
+        return 0.0
+    m = ledger["slate_date"].astype(str) == str(slate_date)
+    if exclude_wave is not None:
+        m &= ledger["wave_id"].astype(str) != str(exclude_wave)
+    return float(pd.to_numeric(ledger.loc[m, "stake"], errors="coerce").fillna(0).sum())
+
+
+def log_entries(ledger: pd.DataFrame, priced: pd.DataFrame, *, slate_date: str, wave_id: str,
+                event_ids, placed_at: datetime, odds_source: str) -> tuple[pd.DataFrame, int, int]:
+    """Append every staked single in ``event_ids``. Returns (ledger, n_new, n_already_logged)."""
+    ledger = empty_ledger() if ledger is None else ledger
+    have = set(ledger["entry_id"].astype(str)) if len(ledger) else set()
+    ev = set(map(str, event_ids))
+    new, dup = [], 0
+    staked = priced[(pd.to_numeric(priced["stake"], errors="coerce") > 0) & priced["event_id"].astype(str).isin(ev)] \
+        if len(priced) else priced
+    for r in staked.to_dict(orient="records"):
+        eid = entry_id(slate_date, r["event_id"], r["market"], r.get("player"), r["selection"], r.get("line"))
+        if eid in have:
+            dup += 1
+            continue
+        have.add(eid)
+        new.append({
+            "entry_id": eid, "slate_date": str(slate_date), "wave_id": wave_id,
+            "placed_at": pd.Timestamp(placed_at).isoformat(), "event_id": str(r["event_id"]),
+            "game_label": r.get("game_label") or "", "market": r["market"], "market_type": r.get("market_type"),
+            "player": r.get("player") or "", "team": r.get("team") or "", "selection": r["selection"],
+            "line": _jsonable(r.get("line")), "book": r.get("best_book"),
+            "entry_american": _jsonable(r.get("best_american")), "entry_decimal": _jsonable(r.get("best_decimal")),
+            "entry_novig_p": _jsonable(r.get("novig_p")), "entry_novig_source": r.get("novig_source"),
+            "model_p_raw": _jsonable(r.get("model_p_raw")), "model_p": _jsonable(r.get("model_p")),
+            "edge": _jsonable(r.get("edge")), "stake": _jsonable(r.get("stake")), "odds_source": odds_source,
+            "status": "open",
+        })
+    if new:
+        add = pd.DataFrame(new)
+        for c in ENTRY_COLS:
+            if c not in add:
+                add[c] = None
+        ledger = add[ENTRY_COLS] if ledger.empty else pd.concat([ledger, add[ENTRY_COLS]], ignore_index=True)
+    return ledger, len(new), dup
+
+
+# --------------------------------------------------------------------------- #
+# closing_snapshot
+# --------------------------------------------------------------------------- #
+def _first_sel(market: str) -> str:
+    return MARKET_SELECTIONS[market][0]
+
+
+def _threshold(market: str, line: float) -> float:
+    """Value the underlying must exceed for the first selection (home / over) to win."""
+    return -float(line) if market == "spreads" else float(line)
+
+
+def shift_prob_normal(p_first_close: float, market: str, line_close: float, line_entry: float,
+                      sigma: float) -> float:
+    """First-selection fair probability at ``line_entry`` given its value at ``line_close``."""
+    p = float(np.clip(p_first_close, 1e-4, 1 - 1e-4))
+    t_c, t_e = _threshold(market, line_close), _threshold(market, line_entry)
+    mu = t_c + sigma * norm.ppf(p)
+    return float(norm.cdf((mu - t_e) / sigma))
+
+
+def prop_sigma(line: float) -> float:
+    return max(1.0, 1.1 * math.sqrt(max(float(line), 0.5)))
+
+
+def closing_fair(offers: pd.DataFrame, event_id, market, player, line, selection, *,
+                 cfg: PricingConfig = PricingConfig(), sigma: dict | None = None) -> dict:
+    """Closing no-vig probability for one ledger selection at its entry line."""
+    sigma = {**DEFAULT_SIGMA, **(sigma or {})}
+    o = offers[(offers["event_id"].astype(str) == str(event_id)) & (offers["market"] == market)
+               & (offers["player"].fillna("").map(norm_name) == norm_name(player or ""))]
+    o = o[o["book"].isin(tuple(ON_BOOKS) + (SHARP_BOOK,))]
+    out = {"close_novig_p": None, "close_novig_source": "none", "close_method": None, "close_line": None,
+           "close_best_american": None}
+    if o.empty:
+        out["close_method"] = "no_close_quote"
+        return out
+    sels = MARKET_SELECTIONS[market]
+
+    def bench(at):
+        quotes: dict = {}
+        for r in at.itertuples(index=False):
+            quotes.setdefault(r.book, {})[r.selection] = float(r.american)
+        return consensus_benchmark(quotes, sels, method=cfg.novig_method, min_books=cfg.min_consensus_books)
+
+    at = o[[_same_line(x, line) for x in o["line"]]]
+    if len(at):
+        nv, src, _ = bench(at)
+        if np.isfinite(nv.get(selection, np.nan)):
+            best = at[(at["selection"] == selection) & at["book"].isin(ON_BOOKS)]
+            out.update(close_novig_p=float(nv[selection]), close_novig_source=src, close_method="exact_line",
+                       close_line=_jsonable(line),
+                       close_best_american=int(best.loc[best["american"].map(american_to_decimal).idxmax(), "american"])
+                       if len(best) else None)
+            return out
+    if market == "h2h":
+        out["close_method"] = "no_close_quote"
+        return out
+    mline = _market_line(o)
+    at = o[[_same_line(x, mline) for x in o["line"]]]
+    nv, src, _ = bench(at)
+    first = _first_sel(market)
+    if not np.isfinite(nv.get(first, np.nan)):
+        out["close_method"] = "no_close_quote"
+        return out
+    s = sigma.get(market) if market in ("spreads", "totals") else prop_sigma(line)
+    p_first = shift_prob_normal(nv[first], market, mline, line, s)
+    out.update(close_novig_p=p_first if selection == first else 1 - p_first, close_novig_source=src,
+               close_method="line_shift_normal", close_line=float(mline))
+    return out
+
+
+def close_entries(ledger: pd.DataFrame, close_offers: pd.DataFrame, *, event_ids, now: datetime,
+                  cfg: PricingConfig = PricingConfig(), sigma: dict | None = None) -> tuple[pd.DataFrame, int, int]:
+    """Fill closing no-vig probability and CLV for open entries in ``event_ids``.
+
+    Returns (ledger, n_closed, n_without_quote)."""
+    if ledger is None or ledger.empty:
+        return ledger, 0, 0
+    led = ledger.copy()
+    ev = set(map(str, event_ids))
+    n_ok = n_miss = 0
+    for i, r in led.iterrows():
+        if str(r["event_id"]) not in ev or r["status"] not in ("open", "closed"):
+            continue
+        line = r["line"] if r["line"] is not None and not (isinstance(r["line"], float) and math.isnan(r["line"])) else np.nan
+        cf = closing_fair(close_offers, r["event_id"], r["market"], r["player"], line, r["selection"],
+                          cfg=cfg, sigma=sigma)
+        for k, v in cf.items():
+            led.at[i, k] = v
+        led.at[i, "close_at"] = pd.Timestamp(now).isoformat()
+        if cf["close_novig_p"] is None:
+            n_miss += 1
+            continue
+        n_ok += 1
+        led.at[i, "status"] = "closed"
+        led.at[i, "clv_prob"] = float(cf["close_novig_p"]) - float(r["entry_novig_p"])
+        led.at[i, "clv_pct"] = float(r["entry_decimal"]) * float(cf["close_novig_p"]) - 1
+    return led, n_ok, n_miss
+
+
+# --------------------------------------------------------------------------- #
+# grade_clv
+# --------------------------------------------------------------------------- #
+def finals_from_summary(summary: dict, game: dict) -> dict:
+    """Final score and player lines from an ESPN summary (via the Phase 1 parser)."""
+    from nba_quant.ingest.espn_loader import parse_summary
+    comp = summary["header"]["competitions"][0]
+    status = (comp.get("status") or {}).get("type") or {}
+    completed = bool(status.get("completed"))
+    out = {"completed": completed, "status": status.get("name") or status.get("description"),
+           "home": None, "away": None, "home_pts": None, "away_pts": None, "players": {}}
+    if not completed:
+        return out
+    teams, players = parse_summary(summary, game)
+    for t in teams:
+        side = "home" if "vs." in t["MATCHUP"] else "away"
+        out[side] = t["TEAM_ABBREVIATION"]
+        out[f"{side}_pts"] = float(t["PTS"])
+    for p in players:
+        out["players"][norm_name(p["PLAYER_NAME"])] = {
+            "team": p["TEAM_ABBREVIATION"], "MIN": p["MIN"], "DNP": int(p["DNP"]),
+            "PTS": p["PTS"], "REB": p["REB"], "AST": p["AST"], "FG3M": p["FG3M"]}
+    return out
+
+
+def _cmp(actual: float, threshold: float) -> str:
+    if abs(actual - threshold) < 1e-9:
+        return PUSH
+    return WIN if actual > threshold else LOSS
+
+
+def grade_selection(market: str, selection: str, line, final: dict, player: str = "") -> tuple[str | None, float | None]:
+    """(grade, actual) for one selection; (None, None) when the game is not final."""
+    if not final or not final.get("completed"):
+        return None, None
+    hp, ap = final["home_pts"], final["away_pts"]
+    if market == "h2h":
+        margin = hp - ap
+        g = PUSH if margin == 0 else (WIN if (margin > 0) == (selection == "home") else LOSS)
+        return g, margin
+    if market == "spreads":
+        margin = hp - ap
+        # home covers when margin + home_line > 0; away line = -home_line
+        res = margin + float(line) if selection == "home" else -margin - float(line)
+        return _cmp(res, 0.0), margin
+    if market == "totals":
+        tot = hp + ap
+        g = _cmp(tot, float(line))
+        return (g if selection == "over" or g == PUSH else (WIN if g == LOSS else LOSS)), tot
+    if market in PROP_MARKET_STAT:
+        p = final["players"].get(norm_name(player))
+        if p is None or p["DNP"] or (p["MIN"] or 0) <= 0:
+            return VOID, None
+        stat = PROP_MARKET_STAT[market]
+        val = p["PTS"] + p["REB"] + p["AST"] if stat == "PRA" else p[stat]
+        g = _cmp(float(val), float(line))
+        return (g if selection == "over" or g == PUSH else (WIN if g == LOSS else LOSS)), float(val)
+    return None, None
+
+
+def grade_entries(ledger: pd.DataFrame, finals: dict[str, dict], *, now: datetime) -> tuple[pd.DataFrame, int]:
+    if ledger is None or ledger.empty:
+        return ledger, 0
+    led = ledger.copy()
+    n = 0
+    for i, r in led.iterrows():
+        if r["status"] == "graded":
+            continue
+        f = finals.get(str(r["event_id"]))
+        g, actual = grade_selection(r["market"], r["selection"], r["line"], f, r["player"])
+        if g is None:
+            continue
+        led.at[i, "grade"] = g
+        led.at[i, "result"] = RESULT[g]
+        led.at[i, "actual"] = actual
+        led.at[i, "final_score"] = f"{f['away']} {f['away_pts']:g} @ {f['home']} {f['home_pts']:g}"
+        led.at[i, "graded_at"] = pd.Timestamp(now).isoformat()
+        led.at[i, "status"] = "graded"
+        if r.get("close_novig_p") is not None and not pd.isna(r.get("close_novig_p")):
+            led.at[i, "clv_prob"] = float(r["close_novig_p"]) - float(r["entry_novig_p"])
+            led.at[i, "clv_pct"] = float(r["entry_decimal"]) * float(r["close_novig_p"]) - 1
+        n += 1
+    return led, n
+
+
+# --------------------------------------------------------------------------- #
+# Dashboard hand-off (Phase 3 CLV tab format)
+# --------------------------------------------------------------------------- #
+def _entry_label(r) -> str:
+    from nba_quant.pricing.ontario_pricer import MARKET_LABEL
+    mk = r["market"]
+    if r.get("player"):
+        return f"{r['player']} {str(r['selection']).title()} {float(r['line']):g} {MARKET_LABEL.get(mk, mk)}"
+    if mk == "h2h":
+        return f"{r.get('team') or r['selection']} ML"
+    if mk == "spreads":
+        ln = float(r["line"]) if r["selection"] == "home" else -float(r["line"])
+        return f"{r.get('team') or r['selection']} {ln:+g}"
+    return f"{str(r['selection']).title()} {float(r['line']):g}"
+
+
+def ledger_for_clv_tab(ledger: pd.DataFrame) -> pd.DataFrame:
+    """Entries with a closing price, in ``pricing.clv.LEDGER_COLS`` shape."""
+    if ledger is None or ledger.empty:
+        return pd.DataFrame()
+    t = ledger[pd.to_numeric(ledger["close_novig_p"], errors="coerce").notna()].copy()
+    if t.empty:
+        return pd.DataFrame()
+    return pd.DataFrame({
+        "placed_at": pd.to_datetime(t["placed_at"], utc=True).dt.tz_localize(None),
+        "event_id": t["event_id"].astype(str),
+        "label": [f"{_entry_label(r)} ({r['game_label']})" if r.get("game_label") else _entry_label(r)
+                  for r in t.to_dict(orient="records")],
+        "market": t["market"], "book": t["book"],
+        "entry_decimal": pd.to_numeric(t["entry_decimal"]), "entry_novig_p": pd.to_numeric(t["entry_novig_p"]),
+        "close_novig_p": pd.to_numeric(t["close_novig_p"]), "stake": pd.to_numeric(t["stake"]),
+        "result": pd.to_numeric(t["result"], errors="coerce"),
+    }).reset_index(drop=True)
+
+
+def ledger_counts(ledger: pd.DataFrame) -> dict:
+    if ledger is None or ledger.empty:
+        return {"n": 0, "open": 0, "closed": 0, "graded": 0}
+    st = ledger["status"].value_counts()
+    return {"n": int(len(ledger)), "open": int(st.get("open", 0)), "closed": int(st.get("closed", 0)),
+            "graded": int(st.get("graded", 0))}
+
+
+def now_utc() -> datetime:
+    return datetime.now(timezone.utc)

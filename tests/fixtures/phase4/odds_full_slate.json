@@ -1,0 +1,543 @@
+{
+ "fetched_at": "2026-11-27T23:10:00Z",
+ "mock": true,
+ "mainlines": [
+  {
+   "id": "oa401909326",
+   "sport_key": "basketball_nba",
+   "commence_time": "2026-11-28T00:00:00Z",
+   "home_team": "New York Knicks",
+   "away_team": "Miami Heat",
+   "bookmakers": [
+    {
+     "key": "pinnacle",
+     "title": "pinnacle",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "h2h",
+       "outcomes": [
+        {
+         "name": "New York Knicks",
+         "price": -180
+        },
+        {
+         "name": "Miami Heat",
+         "price": 165
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "fanduel",
+     "title": "fanduel",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "h2h",
+       "outcomes": [
+        {
+         "name": "New York Knicks",
+         "price": -190
+        },
+        {
+         "name": "Miami Heat",
+         "price": 160
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "draftkings",
+     "title": "draftkings",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "h2h",
+       "outcomes": [
+        {
+         "name": "New York Knicks",
+         "price": -185
+        },
+        {
+         "name": "Miami Heat",
+         "price": 155
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oa401909327",
+   "sport_key": "basketball_nba",
+   "commence_time": "2026-11-28T00:30:00Z",
+   "home_team": "Detroit Pistons",
+   "away_team": "Milwaukee Bucks",
+   "bookmakers": [
+    {
+     "key": "fanduel",
+     "title": "fanduel",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "h2h",
+       "outcomes": [
+        {
+         "name": "Detroit Pistons",
+         "price": -160
+        },
+        {
+         "name": "Milwaukee Bucks",
+         "price": 135
+        }
+       ]
+      },
+      {
+       "key": "spreads",
+       "outcomes": [
+        {
+         "name": "Detroit Pistons",
+         "price": -110,
+         "point": -4.5
+        },
+        {
+         "name": "Milwaukee Bucks",
+         "price": -110,
+         "point": 4.5
+        }
+       ]
+      },
+      {
+       "key": "totals",
+       "outcomes": [
+        {
+         "name": "Over",
+         "price": -110,
+         "point": 222.5
+        },
+        {
+         "name": "Under",
+         "price": -110,
+         "point": 222.5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "draftkings",
+     "title": "draftkings",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "h2h",
+       "outcomes": [
+        {
+         "name": "Detroit Pistons",
+         "price": -165
+        },
+        {
+         "name": "Milwaukee Bucks",
+         "price": 140
+        }
+       ]
+      },
+      {
+       "key": "spreads",
+       "outcomes": [
+        {
+         "name": "Detroit Pistons",
+         "price": -108,
+         "point": -4.5
+        },
+        {
+         "name": "Milwaukee Bucks",
+         "price": -112,
+         "point": 4.5
+        }
+       ]
+      },
+      {
+       "key": "totals",
+       "outcomes": [
+        {
+         "name": "Over",
+         "price": -112,
+         "point": 222.5
+        },
+        {
+         "name": "Under",
+         "price": -108,
+         "point": 222.5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "betmgm",
+     "title": "betmgm",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "h2h",
+       "outcomes": [
+        {
+         "name": "Detroit Pistons",
+         "price": -155
+        },
+        {
+         "name": "Milwaukee Bucks",
+         "price": 130
+        }
+       ]
+      },
+      {
+       "key": "spreads",
+       "outcomes": [
+        {
+         "name": "Detroit Pistons",
+         "price": -110,
+         "point": -4.5
+        },
+        {
+         "name": "Milwaukee Bucks",
+         "price": -110,
+         "point": 4.5
+        }
+       ]
+      },
+      {
+       "key": "totals",
+       "outcomes": [
+        {
+         "name": "Over",
+         "price": -110,
+         "point": 222.5
+        },
+        {
+         "name": "Under",
+         "price": -110,
+         "point": 222.5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "pinnacle",
+     "title": "pinnacle",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "spreads",
+       "outcomes": [
+        {
+         "name": "Detroit Pistons",
+         "price": -104,
+         "point": -4.5
+        },
+        {
+         "name": "Milwaukee Bucks",
+         "price": -106,
+         "point": 4.5
+        }
+       ]
+      },
+      {
+       "key": "totals",
+       "outcomes": [
+        {
+         "name": "Over",
+         "price": -105,
+         "point": 222.5
+        },
+        {
+         "name": "Under",
+         "price": -105,
+         "point": 222.5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "pointsbetus",
+     "title": "pointsbetus",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "h2h",
+       "outcomes": [
+        {
+         "name": "Detroit Pistons",
+         "price": -150
+        },
+        {
+         "name": "Milwaukee Bucks",
+         "price": 130
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "williamhill_us",
+     "title": "williamhill_us",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "h2h",
+       "outcomes": [
+        {
+         "name": "Detroit Pistons",
+         "price": -150
+        },
+        {
+         "name": "Milwaukee Bucks",
+         "price": 128
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oa401909331",
+   "sport_key": "basketball_nba",
+   "commence_time": "2026-11-28T01:30:00Z",
+   "home_team": "Minnesota Timberwolves",
+   "away_team": "Memphis Grizzlies",
+   "bookmakers": [
+    {
+     "key": "fanduel",
+     "title": "fanduel",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "h2h",
+       "outcomes": [
+        {
+         "name": "Minnesota Timberwolves",
+         "price": -200
+        },
+        {
+         "name": "Memphis Grizzlies",
+         "price": 170
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "draftkings",
+     "title": "draftkings",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "h2h",
+       "outcomes": [
+        {
+         "name": "Minnesota Timberwolves",
+         "price": -210
+        },
+        {
+         "name": "Memphis Grizzlies",
+         "price": 175
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "props": {
+  "oa401909327": {
+   "id": "oa401909327",
+   "sport_key": "basketball_nba",
+   "commence_time": "2026-11-28T00:30:00Z",
+   "home_team": "Detroit Pistons",
+   "away_team": "Milwaukee Bucks",
+   "bookmakers": [
+    {
+     "key": "fanduel",
+     "title": "fanduel",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "player_points",
+       "outcomes": [
+        {
+         "name": "Over",
+         "description": "Isaiah Joe",
+         "price": 110,
+         "point": 14.5
+        },
+        {
+         "name": "Under",
+         "description": "Isaiah Joe",
+         "price": -140,
+         "point": 14.5
+        }
+       ]
+      },
+      {
+       "key": "player_points",
+       "outcomes": [
+        {
+         "name": "Over",
+         "description": "Myles Turner",
+         "price": -115,
+         "point": 10.5
+        },
+        {
+         "name": "Under",
+         "description": "Myles Turner",
+         "price": -115,
+         "point": 10.5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "draftkings",
+     "title": "draftkings",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "player_points",
+       "outcomes": [
+        {
+         "name": "Over",
+         "description": "Isaiah Joe",
+         "price": 105,
+         "point": 14.5
+        },
+        {
+         "name": "Under",
+         "description": "Isaiah Joe",
+         "price": -135,
+         "point": 14.5
+        }
+       ]
+      },
+      {
+       "key": "player_points",
+       "outcomes": [
+        {
+         "name": "Over",
+         "description": "Myles Turner",
+         "price": -110,
+         "point": 10.5
+        },
+        {
+         "name": "Under",
+         "description": "Myles Turner",
+         "price": -120,
+         "point": 10.5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "betmgm",
+     "title": "betmgm",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "player_points",
+       "outcomes": [
+        {
+         "name": "Over",
+         "description": "Jaime Jaquez",
+         "price": -110,
+         "point": 17.5
+        },
+        {
+         "name": "Under",
+         "description": "Jaime Jaquez",
+         "price": -120,
+         "point": 17.5
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "oa401909331": {
+   "id": "oa401909331",
+   "sport_key": "basketball_nba",
+   "commence_time": "2026-11-28T01:30:00Z",
+   "home_team": "Minnesota Timberwolves",
+   "away_team": "Memphis Grizzlies",
+   "bookmakers": [
+    {
+     "key": "fanduel",
+     "title": "fanduel",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "player_points",
+       "outcomes": [
+        {
+         "name": "Over",
+         "description": "Ayo Dosunmu",
+         "price": -110,
+         "point": 20.5
+        },
+        {
+         "name": "Under",
+         "description": "Ayo Dosunmu",
+         "price": -120,
+         "point": 20.5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "draftkings",
+     "title": "draftkings",
+     "last_update": "2026-11-27T23:10:00Z",
+     "markets": [
+      {
+       "key": "player_points",
+       "outcomes": [
+        {
+         "name": "Over",
+         "description": "Ayo Dosunmu",
+         "price": -115,
+         "point": 20.5
+        },
+        {
+         "name": "Under",
+         "description": "Ayo Dosunmu",
+         "price": -115,
+         "point": 20.5
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "credits": [
+  {
+   "path": "sports/basketball_nba/odds",
+   "status": 200,
+   "remaining": 4980,
+   "used": 20,
+   "last": 6
+  }
+ ]
+}

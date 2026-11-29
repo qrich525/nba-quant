@@ -1,0 +1,142 @@
+{
+ "events": [
+  {
+   "id": "401909326",
+   "date": "2026-11-28T00:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 720.0,
+      "displayClock": "12:00",
+      "period": 4,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "neutralSite": false,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "18",
+        "abbreviation": "NY"
+       },
+       "score": "105"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA"
+       },
+       "score": "108"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401909327",
+   "date": "2026-11-28T00:30Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0.0",
+      "period": 4,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "neutralSite": false,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "8",
+        "abbreviation": "DET"
+       },
+       "score": "113"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "15",
+        "abbreviation": "MIL"
+       },
+       "score": "98"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401909331",
+   "date": "2026-11-28T01:30Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 720.0,
+      "displayClock": "12:00",
+      "period": 4,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "neutralSite": false,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "16",
+        "abbreviation": "MIN"
+       },
+       "score": "109"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "29",
+        "abbreviation": "MEM"
+       },
+       "score": "114"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

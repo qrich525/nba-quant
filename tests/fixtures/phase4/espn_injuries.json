@@ -1,0 +1,90 @@
+{
+ "timestamp": "2026-11-27T22:30Z",
+ "injuries": [
+  {
+   "displayName": "Miami Heat",
+   "injuries": [
+    {
+     "status": "Out",
+     "date": "2026-11-27T18:00Z",
+     "shortComment": "Adebayo (back) is out Friday.",
+     "athlete": {
+      "displayName": "Bam Adebayo"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "displayName": "Detroit Pistons",
+   "injuries": [
+    {
+     "status": "Day-To-Day",
+     "date": "2026-11-27T18:00Z",
+     "shortComment": "Thompson (ankle) is questionable for Friday.",
+     "athlete": {
+      "displayName": "Ausar Thompson"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "GTD"
+      }
+     }
+    },
+    {
+     "status": "Out",
+     "date": "2026-11-27T18:00Z",
+     "shortComment": "Smith (foot) is out.",
+     "athlete": {
+      "displayName": "Tolu Smith"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "displayName": "Milwaukee Bucks",
+   "injuries": [
+    {
+     "status": "Out",
+     "date": "2026-11-27T18:00Z",
+     "shortComment": "Antetokounmpo (calf) will miss a fifth straight game.",
+     "athlete": {
+      "displayName": "Giannis Antetokounmpo"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "displayName": "Minnesota Timberwolves",
+   "injuries": [
+    {
+     "status": "Day-To-Day",
+     "date": "2026-11-27T18:00Z",
+     "shortComment": "Gobert (knee) is probable for Friday.",
+     "athlete": {
+      "displayName": "Rudy Gobert"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "GTD"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

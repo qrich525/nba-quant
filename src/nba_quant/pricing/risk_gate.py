@@ -11,7 +11,9 @@ injury report, or is missing from a supplied expected-lineup feed, those
 projections are stale. Every market in that game (moneyline, spread, total
 and both teams' props) is then marked ``⚠️ GUARDED``, staked at $0.00 and
 kept out of parlays. A team with no lineup feed at all is not guarded on that
-basis alone; the gate reports the missing feed as a WARN.
+basis alone; the gate reports the missing feed as a WARN. A key starter listed
+``QUESTIONABLE`` adds a WARN note to the game card (``warnings``) without
+zeroing it, unless ``GateConfig.guard_questionable`` is set.
 
 **Gate checks.**
 
@@ -46,6 +48,7 @@ _RANK = {PASS: 0, WARN: 1, FAIL: 2}
 GUARD_LABEL = "⚠️ GUARDED"
 RISK_GATE_FAIL = "Risk Gate FAIL"
 GUARD_STATUSES = ("OUT", "DOUBTFUL")
+WARN_STATUSES = ("QUESTIONABLE",)
 
 
 @dataclass(frozen=True)
@@ -61,6 +64,8 @@ class GateConfig:
     usage_share_min: float = 0.22
     known_absence_games: int = 3         # missed the team's last N games -> already priced into form
     guard_statuses: tuple[str, ...] = GUARD_STATUSES
+    warn_statuses: tuple[str, ...] = WARN_STATUSES   # key starter listed -> WARN note on the game card
+    guard_questionable: bool = False                 # True: warn_statuses guard the game like OUT / DOUBTFUL
     # plausibility bounds for model outputs
     team_pts_bounds: tuple[float, float] = (60.0, 170.0)
     minutes_bounds: tuple[float, float] = (0.0, 48.0)
@@ -159,9 +164,11 @@ def lineup_guard(games: pd.DataFrame, key_players: pd.DataFrame, injuries: pd.Da
     inj = pd.DataFrame(columns=["team", "player", "status"]) if injuries is None else injuries.copy()
     inj["key"] = inj["player"].map(norm_name)
     inj["status"] = inj["status"].astype(str).str.upper().str.strip()
+    guard_st = tuple(gate.guard_statuses) + (tuple(gate.warn_statuses) if gate.guard_questionable else ())
+    warn_st = () if gate.guard_questionable else tuple(gate.warn_statuses)
     rows = []
     for g in games.itertuples(index=False):
-        reasons, details, no_feed = [], [], []
+        reasons, details, no_feed, warns = [], [], [], []
         for team in (g.away, g.home):
             kp = keys[keys["team"] == team]
             feed = None if lineups is None else lineups.get(team)
@@ -174,8 +181,10 @@ def lineup_guard(games: pd.DataFrame, key_players: pd.DataFrame, injuries: pd.Da
                 st = ti.loc[ti["key"] == k, "status"]
                 status = st.iloc[0] if len(st) else ""
                 why = None
-                if status in gate.guard_statuses:
+                if status in guard_st:
                     why = f"{p.player} ({team}) {status}"
+                elif status in warn_st:
+                    warns.append(f"{p.player} ({team}) {status}")
                 elif feed is not None and k not in expected:
                     why = f"{p.player} ({team}) missing from expected lineup"
                 if why:
@@ -185,8 +194,9 @@ def lineup_guard(games: pd.DataFrame, key_players: pd.DataFrame, injuries: pd.Da
                                     "starter_rate": round(p.starter_rate, 2)})
         rows.append({"event_id": g.event_id, "guarded": bool(reasons),
                      "reason": f"{GUARD_LABEL}: " + "; ".join(reasons) if reasons else "",
-                     "details": details, "teams_without_lineup_feed": no_feed})
-    return pd.DataFrame(rows, columns=["event_id", "guarded", "reason", "details", "teams_without_lineup_feed"])
+                     "details": details, "teams_without_lineup_feed": no_feed, "warnings": warns})
+    return pd.DataFrame(rows, columns=["event_id", "guarded", "reason", "details", "teams_without_lineup_feed",
+                                       "warnings"])
 
 
 def apply_guards(priced: pd.DataFrame, guards: pd.DataFrame | None) -> pd.DataFrame:
@@ -310,6 +320,10 @@ def evaluate_slate(priced: pd.DataFrame, *, cfg: PricingConfig = PricingConfig()
     notes = []
     if n_guard:
         notes.append(f"{n_guard} game(s) {GUARD_LABEL} ($0.00, no parlays)")
+    if guards is not None and len(guards) and "warnings" in guards:
+        wl = [w for ws in guards["warnings"] for w in (ws or [])]
+        if wl:
+            notes.append(f"key starter(s) QUESTIONABLE: {', '.join(wl)}")
     if not injuries_available:
         notes.append("injury report feed unavailable")
     if not lineups_available:

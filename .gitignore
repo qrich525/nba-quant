@@ -33,3 +33,7 @@ data/raw/
 
 # Fitted model artifacts (regenerate with python -m nba_quant.backtest.walk_forward)
 models/*.joblib
+
+# Phase 4 runtime state (ledger, dispatch log, cached odds live under data/raw/)
+data/state/
+data/ledger/
