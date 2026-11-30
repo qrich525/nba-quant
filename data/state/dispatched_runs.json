@@ -373,6 +373,76 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-11-29|wave_2030|full_slate": {
+   "date": "2026-11-29",
+   "wave_id": "wave_2030",
+   "mode": "full_slate",
+   "status": "ok",
+   "dispatched_at": "2026-11-30T00:52:04.278956+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "full_slate",
+    "wave_id": "wave_2030",
+    "games": 2,
+    "offers": 580,
+    "gate": "WARN",
+    "guarded": [
+     "401910055",
+     "401910056",
+     "401910058",
+     "401910060"
+    ],
+    "questionable": [
+     "Rudy Gobert (MIN) QUESTIONABLE"
+    ],
+    "staked": 0,
+    "stake_total": 0.0,
+    "parlays": 0,
+    "ledger_new": 0,
+    "ledger_dup": 0,
+    "props_skipped_guarded": [
+     "401910060"
+    ],
+    "slate_room_pct": 0.0,
+    "sample": false,
+    "credits_remaining": 764,
+    "dropped_books": [
+     "betanysports",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
@@ -407,6 +477,14 @@
    "attempts": 1,
    "sent_at": "2026-11-29T22:22:35+00:00",
    "updated_at": "2026-11-29T22:22:35+00:00"
+  },
+  "2026-11-29|wave_2030|full_slate": {
+   "status": "sent",
+   "kind": "full_slate",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-11-30T00:52:20+00:00",
+   "updated_at": "2026-11-30T00:52:20+00:00"
   }
  }
 }
