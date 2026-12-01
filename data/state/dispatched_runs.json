@@ -782,6 +782,23 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-11-30|wave_2200|closing_snapshot": {
+   "date": "2026-11-30",
+   "wave_id": "wave_2200",
+   "mode": "closing_snapshot",
+   "status": "ok",
+   "dispatched_at": "2026-12-01T02:52:41.381310+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "closing_snapshot",
+    "wave_id": "wave_2200",
+    "closed": 0,
+    "no_quote": 0,
+    "note": "no open ledger entries in this wave; no odds pulled",
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
