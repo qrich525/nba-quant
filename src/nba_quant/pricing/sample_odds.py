@@ -162,24 +162,31 @@ def generate_sample_injuries(slate, key_players: pd.DataFrame, *, seed: int = 11
         return kp["player"].iloc[k] if len(kp) > k else None
 
     picks = rng.permutation(len(games))
-    g_out, g_lineup, g_q, g_bench, g_nofeed = (games.iloc[i] for i in picks[:5])
-    p = key_of(g_out["home"])
-    if p:
-        rows.append({"team": g_out["home"], "player": p, "status": "OUT", "note": "SAMPLE: ankle"})
-        lineups[g_out["home"]] = [x for x in lineups[g_out["home"]] if x != p]
-    p = key_of(g_lineup["away"])
-    if p:     # not on the injury report, but missing from the expected lineup
-        lineups[g_lineup["away"]] = [x for x in lineups[g_lineup["away"]] if x != p]
-    p = key_of(g_q["home"])
-    if p:
-        rows.append({"team": g_q["home"], "player": p, "status": "QUESTIONABLE", "note": "SAMPLE: illness"})
-    bench = on_slate[(on_slate["team"] == g_bench["away"]) & ~on_slate["player"].isin(keys["player"])] \
-        .sort_values("proj_min")
-    if len(bench):
-        b = bench["player"].iloc[0]
-        rows.append({"team": g_bench["away"], "player": b, "status": "OUT", "note": "SAMPLE: rest"})
-        lineups[g_bench["away"]] = [x for x in lineups[g_bench["away"]] if x != b]
-    lineups.pop(g_nofeed["home"], None)
+    # Small slates (1-4 games) get only the first len(games) scenarios; the rest are skipped.
+    chosen = [games.iloc[i] for i in picks[:5]]
+    g_out, g_lineup, g_q, g_bench, g_nofeed = chosen + [None] * (5 - len(chosen))
+    if g_out is not None:
+        p = key_of(g_out["home"])
+        if p:
+            rows.append({"team": g_out["home"], "player": p, "status": "OUT", "note": "SAMPLE: ankle"})
+            lineups[g_out["home"]] = [x for x in lineups[g_out["home"]] if x != p]
+    if g_lineup is not None:
+        p = key_of(g_lineup["away"])
+        if p:     # not on the injury report, but missing from the expected lineup
+            lineups[g_lineup["away"]] = [x for x in lineups[g_lineup["away"]] if x != p]
+    if g_q is not None:
+        p = key_of(g_q["home"])
+        if p:
+            rows.append({"team": g_q["home"], "player": p, "status": "QUESTIONABLE", "note": "SAMPLE: illness"})
+    if g_bench is not None:
+        bench = on_slate[(on_slate["team"] == g_bench["away"]) & ~on_slate["player"].isin(keys["player"])] \
+            .sort_values("proj_min")
+        if len(bench):
+            b = bench["player"].iloc[0]
+            rows.append({"team": g_bench["away"], "player": b, "status": "OUT", "note": "SAMPLE: rest"})
+            lineups[g_bench["away"]] = [x for x in lineups[g_bench["away"]] if x != b]
+    if g_nofeed is not None:
+        lineups.pop(g_nofeed["home"], None)
     return pd.DataFrame(rows, columns=["team", "player", "status", "note"]), lineups
 
 

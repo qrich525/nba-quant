@@ -505,3 +505,50 @@ def test_sample_dry_run_end_to_end(tmp_path):
     guarded = pr[pr["guarded"]]
     assert (guarded["stake"] == 0).all()
     assert not set(parts["legs"]["event_id"] if len(parts["legs"]) else []) & set(guarded["event_id"])
+
+
+def _small_slate(n_games):
+    teams = ["AAA", "BBB", "CCC", "DDD", "EEE", "FFF", "GGG", "HHH", "III", "JJJ"][: 2 * n_games]
+    games = pd.DataFrame({"event_id": [f"G{i}" for i in range(n_games)],
+                          "home": teams[0::2], "away": teams[1::2]})
+    players = pd.DataFrame([{"team": t, "player": f"{t} {r}", "proj_min": m}
+                            for t in teams for r, m in (("Star", 35.0), ("Bench", 12.0))])
+    key_players = pd.DataFrame({"team": teams, "player": [f"{t} Star" for t in teams],
+                                "is_key": True, "usage_share": 0.3})
+    return SimpleNamespace(games=games, players=players), key_players
+
+
+@pytest.mark.parametrize("n_games", [1, 2, 3, 4, 5])
+def test_generate_sample_injuries_handles_small_slates(n_games):
+    from nba_quant.pricing import sample_odds as so
+    slate, kp = _small_slate(n_games)
+    injuries, lineups = so.generate_sample_injuries(slate, kp)
+    assert list(injuries.columns) == ["team", "player", "status", "note"]
+    assert set(injuries["team"]) <= set(slate.players["team"])
+    assert len(injuries) <= min(n_games, 3)
+    assert set(lineups) <= set(slate.players["team"])
+
+
+def test_build_sample_on_three_game_slate(tmp_path, monkeypatch):
+    from nba_quant import slate as slate_mod
+    tf_path = PROCESSED_DIR / "team_games_featured.parquet"
+    if not tf_path.exists():
+        pytest.skip("team_games_featured.parquet not built")
+    tf = pd.read_parquet(tf_path)
+    sched = slate_mod.load_schedule()
+    date = slate_mod.next_slate_date(sched, pd.to_datetime(tf["GAME_DATE"]).max())
+    if date is None:
+        pytest.skip("no unplayed games in the schedule")
+    played = set(tf["GAME_ID"].astype(str))
+    day = sched[(sched["GAME_DATE"] == date) & ~sched["GAME_ID"].isin(played)].sort_values("GAME_ID")
+    if len(day) < 3:
+        pytest.skip("next slate has fewer than 3 games")
+    trimmed = sched[~sched["GAME_ID"].isin(day["GAME_ID"].iloc[3:])]
+    orig = slate_mod.project_slate
+    monkeypatch.setattr(slate_mod, "project_slate",
+                        lambda *a, **kw: orig(date, team_featured=tf, schedule=trimmed, **kw))
+
+    parts = rep.build_sample(now=NOW, n_sims=400, write_fixtures=False)
+    assert len(parts["slate"].games) == 3
+    assert list(parts["injuries"].columns) == ["team", "player", "status", "note"]
+    assert "SAMPLE ODDS" in rep.write_report(parts, tmp_path).read_text(encoding="utf-8")
