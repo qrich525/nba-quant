@@ -16,6 +16,7 @@ graded on its own clock:
   ledger entries get ``close_novig_p`` and CLV.
 * ``grade_clv`` (3h after the wave's last tip, or the next morning): final
   ESPN box scores, WIN / LOSS / PUSH (VOID for a prop on a player who sat),
+  staked parlay tickets graded once every leg is final,
   realized CLV, and the Backtest & CLV tab switches to real tracked bets once
   10+ are graded (the Phase 3 demo ledger stays until then).
 * **Idempotency.** ``data/state/dispatched_runs.json`` records every successful
@@ -258,6 +259,11 @@ class RunContext:
     alert_sleep: Callable = time.sleep
 
 
+def parlay_ledger_path(ctx: RunContext) -> Path:
+    """Parlay tickets live next to the predictions ledger (``parlays_ledger.jsonl``)."""
+    return Path(ctx.ledger_path).parent / lg.PARLAY_LEDGER_PATH.name
+
+
 def _odds_snapshot(ctx: RunContext, games: pd.DataFrame, wave_id: str, run_type: str, prop_ids) -> dict:
     if ctx.mock_odds is not None:
         snap = oa.mock_snapshot(ctx.mock_odds, run_type=run_type, wave_id=wave_id,
@@ -375,6 +381,10 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
     led, n_new, n_dup = lg.log_entries(led, final, slate_date=date_s, wave_id=wave["wave_id"], event_ids=wave_ids,
                                        placed_at=ctx.now, odds_source=src)
     lg.save_ledger(led, ctx.ledger_path)
+    pled, n_par = lg.log_parlays(lg.load_parlays(parlay_ledger_path(ctx)), tickets, slate_date=date_s,
+                                 wave_id=wave["wave_id"], placed_at=ctx.now, odds_source=src)
+    if n_par:
+        lg.save_parlays(pled, parlay_ledger_path(ctx))
     clv_led, clv_info = clv_source(ctx, led)
     run_info = {"mode": "full_slate", "wave_id": wave["wave_id"], "wave_games": len(wave_ids),
                 "first_tip_et": pd.Timestamp(wave["first_tip"]).tz_convert(ET).strftime("%I:%M %p ET").lstrip("0"),
@@ -394,7 +404,7 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
             "gate": gate["status"], "guarded": [g for g in guards.loc[guards["guarded"], "event_id"]],
             "questionable": [w for ws in guards["warnings"] for w in ws],
             "staked": int(len(staked)), "stake_total": round(float(staked["stake"].sum()), 2),
-            "parlays": int(len(tickets)), "ledger_new": n_new, "ledger_dup": n_dup,
+            "parlays": int(len(tickets)), "ledger_new": n_new, "ledger_dup": n_dup, "parlays_logged": n_par,
             "props_skipped_guarded": sorted(pre_guarded & set(wave_ids)),
             "slate_room_pct": round(room, 4), "sample": not live, "html": str(html_path),
             "credits_remaining": meta.get("credits_remaining"), "dropped_books": meta.get("dropped_books"),
@@ -425,7 +435,8 @@ def full_slate_alert_data(ctx: RunContext, games: pd.DataFrame, wave: dict, fina
         plays.append({"label": label, "game": r.get("game_label") or labels.get(str(r.get("event_id")), ""),
                       "book": BOOK_DISPLAY.get(r.get("best_book"), r.get("best_book")),
                       "american": r.get("best_american"), "edge": r.get("edge"), "stake": r.get("stake"),
-                      "kelly_frac": r.get("kelly_frac"), "market_type": r.get("market_type")})
+                      "kelly_frac": r.get("kelly_frac"), "market_type": r.get("market_type"),
+                      "role": (r.get("role_status") or "") if r.get("market_type") == "prop" else ""})
     plays.sort(key=lambda p: -(p["edge"] if p["edge"] is not None else -1e9))
     wave_ids = {str(e) for e in wave["event_ids"]}
     wg = guards[guards["event_id"].astype(str).isin(wave_ids)] if guards is not None and len(guards)         else pd.DataFrame(columns=["event_id", "guarded", "reason", "warnings"])
@@ -441,7 +452,30 @@ def full_slate_alert_data(ctx: RunContext, games: pd.DataFrame, wave: dict, fina
             "plays": plays[:tg.TOP_PLAYS * 2], "staked": len(plays),
             "stake_total": round(float(sum(p["stake"] or 0 for p in plays)), 2),
             "bankroll": float(ctx.cfg.bankroll), "kelly_mult": float(ctx.cfg.kelly_mult),
-            "parlays": int(len(tickets)) if tickets is not None else 0, "odds_source": odds_source}
+            "parlays": int(len(tickets)) if tickets is not None else 0, "odds_source": odds_source,
+            "parlay_tickets": _alert_tickets(tickets)}
+
+
+def _alert_tickets(tickets: pd.DataFrame | None) -> list[dict]:
+    """Staked parlay tickets for the Telegram alert (plain JSON-able dicts)."""
+    from nba_quant.pricing.ontario_pricer import BOOK_DISPLAY, decimal_to_american
+    from nba_quant.report.build_html_report import team_tagged
+    out = []
+    if tickets is None or not len(tickets):
+        return out
+    for t in tickets.to_dict(orient="records"):
+        stake = _clean_val(t.get("stake")) or 0.0
+        if stake <= 0:
+            continue
+        try:
+            am = decimal_to_american(float(t["decimal"]))
+        except (TypeError, ValueError):
+            am = None
+        out.append({"n": int(t["n_legs"]), "book": BOOK_DISPLAY.get(t.get("book"), t.get("book")), "american": am,
+                    "decimal": _clean_val(t.get("decimal")), "ev": _clean_val(t.get("ev")), "stake": stake,
+                    "legs": [{"label": team_tagged(l.get("label"), l.get("player"), l.get("team")),
+                              "role_status": l.get("role_status") or ""} for l in t.get("legs") or []]})
+    return out
 
 
 def run_closing_snapshot(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
@@ -497,10 +531,22 @@ def run_grade_clv(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
     finals = fetch_finals(todo, games, fixture_dir=ctx.fixtures, client=ctx.espn_client) if todo else {}
     led, n = lg.grade_entries(led, finals, now=ctx.now)
     lg.save_ledger(led, ctx.ledger_path)
+    # parlay tickets: grade once every leg (possibly in other waves of the date) is final
+    pled = lg.load_parlays(parlay_ledger_path(ctx))
+    n_par = 0
+    if len(pled):
+        open_p = pled[(pled["status"] != "graded") & (pled["slate_date"].astype(str) == ctx.day.strftime("%Y-%m-%d"))]
+        date_ids = set(games["event_id"].astype(str))
+        need = sorted({str(e) for ids in open_p["event_ids"] for e in (ids or [])} & date_ids - set(finals))
+        if need:
+            finals = {**finals, **fetch_finals(need, games, fixture_dir=ctx.fixtures, client=ctx.espn_client)}
+        pled, n_par = lg.grade_parlays(pled, finals, now=ctx.now)
+        if n_par:
+            lg.save_parlays(pled, parlay_ledger_path(ctx))
     html = _rerender_clv(ctx, led)
     w = led[led["event_id"].astype(str).isin(wave_ids) & (led["status"] == "graded")]
     pending = [e for e in todo if not (finals.get(e) or {}).get("completed")]
-    return {"mode": "grade_clv", "wave_id": wave["wave_id"], "graded": n,
+    return {"mode": "grade_clv", "wave_id": wave["wave_id"], "graded": n, "parlays_graded": n_par,
             "grades": w["grade"].value_counts().to_dict(), "not_final": pending,
             "mean_clv_prob": round(float(pd.to_numeric(w["clv_prob"], errors="coerce").mean()), 4)
             if len(w) and pd.to_numeric(w["clv_prob"], errors="coerce").notna().any() else None,
@@ -535,7 +581,8 @@ def send_alerts(ctx: RunContext, state: DispatchState, res: dict, waves: pd.Data
                 return {"alert": "waiting", "note": f"daily recap after {', '.join(left)} grade"}
             key = run_key(ctx.day, "slate", "grade_clv")
             data = tg.grade_recap_data(lg.load_ledger(ctx.ledger_path), ctx.day.strftime("%Y-%m-%d"),
-                                       bankroll=ctx.cfg.bankroll, live_target=lg.LIVE_CLV_MIN_GRADED)
+                                       bankroll=ctx.cfg.bankroll, live_target=lg.LIVE_CLV_MIN_GRADED,
+                                       parlays=lg.load_parlays(parlay_ledger_path(ctx)))
             data["waves"] = list(waves["wave_id"])
             msgs = tg.format_grade_recap(data, ctx.telegram.dashboard_url)
             return tg.deliver(key, "grade_clv", msgs, state=state, **kw)

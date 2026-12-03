@@ -18,7 +18,9 @@ Sources, in order (each failure is logged and falls through; nothing raises):
 
 The output plugs straight into :func:`nba_quant.pricing.risk_gate.lineup_guard`:
 ``injuries`` (team, player, status, ...) and ``lineups`` (team -> starters).
-The Phase 3 rules are unchanged: a key starter ``OUT`` / ``DOUBTFUL`` who has
+:func:`today_starter` turns the confirmed starting five into each prop
+player's ``TODAY_STARTER`` flag (True / False, or None while the team's lineup
+is unconfirmed) for the role-split prop projections. The Phase 3 rules are unchanged: a key starter ``OUT`` / ``DOUBTFUL`` who has
 *not* already missed the team's last 3 games guards the whole game;
 ``QUESTIONABLE`` key starters add a WARN note to the game card.
 """
@@ -143,6 +145,29 @@ def nba_api_starters(teams: set[str], *, timeout: float = 10.0) -> dict[str, lis
 
 
 # --------------------------------------------------------------------------- #
+# TODAY_STARTER
+# --------------------------------------------------------------------------- #
+MAX_STARTING_LIST = 6        # longer lists are expected rotations, not a starting five
+
+
+def today_starter(lineups: dict[str, list[str]] | None, team: str, player: str) -> bool | None:
+    """True / False when ``team`` has a confirmed starting five, else None (unconfirmed).
+
+    Only a list of 5 (6 tolerates one duplicate spelling) names counts as a
+    starting lineup; a longer expected-rotation list leaves the flag None."""
+    from nba_quant.pricing.risk_gate import norm_name
+    names = (lineups or {}).get(team)
+    if not names or not 5 <= len(names) <= MAX_STARTING_LIST:
+        return None
+    return norm_name(player) in {norm_name(n) for n in names}
+
+
+def today_starter_flags(players: pd.DataFrame, lineups: dict[str, list[str]] | None) -> list[bool | None]:
+    """``TODAY_STARTER`` for every row of ``players`` (columns ``team``, ``player``)."""
+    return [today_starter(lineups, t, p) for t, p in zip(players["team"].astype(str), players["player"].astype(str))]
+
+
+# --------------------------------------------------------------------------- #
 # Feed loader
 # --------------------------------------------------------------------------- #
 @dataclass
@@ -166,6 +191,9 @@ class InjuryLineupFeed:
         k = norm_name(player)
         hit = self.injuries[(self.injuries["team"] == team) & (self.injuries["player"].map(norm_name) == k)]
         return hit["status"].iloc[0] if len(hit) else ""
+
+    def today_starter(self, team: str, player: str) -> bool | None:
+        return today_starter(self.lineups, team, player)
 
     def meta(self) -> dict:
         return {"injuries_live": self.injuries_live, "lineups_live": self.lineups_live, "sources": self.sources,

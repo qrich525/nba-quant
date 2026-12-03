@@ -6,9 +6,17 @@ Two alerts, both HTML (``parse_mode=HTML``) with a plain-text fallback:
   (🟢 PASS / 🟡 WARN / 🔴 FAIL with the failing checks), ``⚠️ GUARDED`` games,
   the top +EV straight plays (book, American odds, model edge %, recommended
   fractional-Kelly stake) and a link to the dashboard.
+  Prop picks carry the role-change tag (``⬆️ PROMOTED`` / ``⬇️ DEMOTED``) and
+  every staked parlay ticket is listed with its legs.
 * ``grade_clv`` (one per slate date, sent when the date's last wave is graded,
   usually the next morning): ``W-L-VOID`` record, net units / ROI, average
-  realized CLV % and live CLV-tracking progress (``X / 10 live bets``).
+  realized CLV % and live CLV-tracking progress (``X / 10 live bets``), then
+  *every* graded straight bet and graded parlay ticket.
+
+Pagination: long alerts are split between lines / cards (never inside one)
+into sequential messages headed ``Part 1/N``, ``Part 2/N``, ... Each part is
+under Telegram's 4096-character limit and its HTML is balanced on its own, so
+no graded play or parlay is ever dropped or truncated.
 
 Credentials come only from the environment (GitHub Secrets in CI) or the local
 git-ignored ``.env``: ``TELEGRAM_BOT_TOKEN``, ``TELEGRAM_CHAT_ID`` and optional
@@ -56,7 +64,7 @@ TELEGRAM_MAX_CHARS = 4096          # hard Telegram limit (UTF-16 code units)
 SPLIT_CHARS = 3800                 # split between blocks well before the hard limit
 BLOCK_MAX_CHARS = 3000             # one block (card) longer than this is cut to plain text
 TOP_PLAYS = 5
-MAX_RECAP_LINES = 15
+MAX_RECAP_LINES = None             # None = list every graded bet (paginated across parts)
 MAX_RETRIES = 4                    # per HTTP request
 MAX_SEND_ATTEMPTS = 5              # per alert, across scheduler ticks
 LIVE_CLV_TARGET = 10               # mirrors pipeline.ledger.LIVE_CLV_MIN_GRADED
@@ -182,9 +190,34 @@ def link(url: str, text: str) -> str:
     return f'<a href="{html.escape(url, quote=True)}">{esc(text)}</a>'
 
 
+def list_blocks(title: str, lines: Iterable[str], limit: int = BLOCK_MAX_CHARS) -> list[str]:
+    """A titled list as one or more blocks of whole lines, each under ``limit`` UTF-16 units.
+
+    Continuation blocks repeat the title with ``(cont.)``, so a long list is
+    paginated line by line instead of being cut by :func:`_fit_block`."""
+    cont = f"{title.split(chr(10))[0]} <i>(cont.)</i>"
+    blocks, cur = [], title
+    for ln in lines:
+        if tg_len(ln) > limit - tg_len(cont) - 2:          # a single absurd line: plain-text cut, never dropped
+            ln = esc(_cut_tg(to_plain(ln), limit // 2))
+        cand = f"{cur}\n{ln}"
+        if tg_len(cand) > limit:
+            blocks.append(cur)
+            cur = f"{cont}\n{ln}"
+        else:
+            cur = cand
+    blocks.append(cur)
+    return blocks
+
+
+def part_label(i: int, n: int) -> str:
+    return f"<i>Part {i}/{n}</i>"
+
+
 def pack_messages(blocks: Iterable[str], footer: str = "", limit: int = SPLIT_CHARS) -> list[str]:
     """Join blocks with blank lines into as few messages as fit under ``limit``;
-    a message never splits inside a block. The footer goes on the last message."""
+    a message never splits inside a block. The footer goes on the last message.
+    With more than one message every part is headed ``Part i/N``."""
     msgs, cur = [], ""
     for b in (_fit_block(b) for b in blocks if b):
         cand = f"{cur}\n\n{b}" if cur else b
@@ -203,7 +236,7 @@ def pack_messages(blocks: Iterable[str], footer: str = "", limit: int = SPLIT_CH
     if cur:
         msgs.append(cur)
     if len(msgs) > 1:
-        msgs = [m if i == 0 else f"<i>(cont. {i + 1}/{len(msgs)})</i>\n{m}" for i, m in enumerate(msgs)]
+        msgs = [f"{part_label(i + 1, len(msgs))}\n{m}" for i, m in enumerate(msgs)]
     return msgs
 
 
@@ -292,6 +325,14 @@ def guarded_block(guarded: list[dict], questionable: list[str] | None = None) ->
     return "\n".join(lines)
 
 
+ROLE_TAGS = ("⬆️ PROMOTED", "⬇️ DEMOTED")
+
+
+def role_tag(role) -> str:
+    """`` · ⬆️ PROMOTED`` / `` · ⬇️ DEMOTED`` for role-change prop picks, else empty."""
+    return f" · <b>{esc(role)}</b>" if role in ROLE_TAGS else ""
+
+
 def play_card(p: dict, i: int, kelly_mult=0.25, bankroll: float | None = None) -> str:
     """Numbered card; the % is the final stake as a share of bankroll (after the
     single-bet and slate caps), so it can sit below the raw Kelly fraction."""
@@ -299,7 +340,7 @@ def play_card(p: dict, i: int, kelly_mult=0.25, bankroll: float | None = None) -
     br = _num(bankroll)
     frac = stake / br if br else _num(p.get("kelly_frac"))
     pct = f" ({frac * 100:.2f}% · {_kelly_label(kelly_mult)})" if frac else f" ({_kelly_label(kelly_mult)})"
-    head = f"{_keycap(i)} <b>{esc(p.get('label'))}</b>"
+    head = f"{_keycap(i)} <b>{esc(p.get('label'))}</b>{role_tag(p.get('role'))}"
     if p.get("game"):
         head += f" · {esc(p.get('game'))}"
     return (f"{head}\n"
@@ -337,16 +378,29 @@ def format_full_slate(data: dict, dashboard_url: str = DEFAULT_DASHBOARD_URL, to
     if data.get("parlays"):
         summary += f" · {int(data['parlays'])} parlay ticket(s) on the dashboard"
     blocks.append(summary)
+    tickets = [t for t in data.get("parlay_tickets") or [] if (_num(t.get("stake")) or 0) > 0]
+    if tickets:
+        blocks.append(f"<b>🎟️ PARLAY TICKETS</b> ({len(tickets)} staked)\n{DIVIDER}")
+        blocks.extend(parlay_card(t, i) for i, t in enumerate(tickets, 1))
     footer = f"📊 {link(dashboard_url, 'Open the NBA Quant dashboard')}"
     return pack_messages(blocks, footer)
+
+
+def parlay_card(t: dict, i: int) -> str:
+    head = (f"{_keycap(i)} <b>{int(t.get('n') or len(t.get('legs') or []))}-leg</b> · {esc(t.get('book'))} "
+            f"<b>{esc(fmt_american(t.get('american')))}</b> · EV <b>{esc(fmt_pct(t.get('ev')))}</b> · "
+            f"Stake <b>{esc(fmt_money(t.get('stake')))}</b>")
+    legs = [f"   • {esc(l.get('label'))}{role_tag(l.get('role_status'))}" for l in t.get("legs") or []]
+    return "\n".join([head, *legs])
 
 
 # --------------------------------------------------------------------------- #
 # grade_clv daily recap
 # --------------------------------------------------------------------------- #
 def grade_recap_data(ledger, day: str, *, bankroll: float = 1000.0, unit_pct: float = 0.01,
-                     live_target: int = LIVE_CLV_TARGET) -> dict:
-    """Pure summary of ``day``'s graded ledger entries (a ``pipeline.ledger`` DataFrame)."""
+                     live_target: int = LIVE_CLV_TARGET, parlays=None) -> dict:
+    """Pure summary of ``day``'s graded ledger entries (a ``pipeline.ledger`` DataFrame) and,
+    when given, its graded parlay tickets (``pipeline.ledger`` parlay ledger)."""
     import pandas as pd
     led = ledger if ledger is not None else pd.DataFrame()
     day = str(day)[:10]
@@ -378,7 +432,20 @@ def grade_recap_data(ledger, day: str, *, bankroll: float = 1000.0, unit_pct: fl
     live_graded = 0
     if len(led) and "odds_source" in led:
         live_graded = int(((led["odds_source"] == "live") & (led["status"] == "graded")).sum())
+    parlay_bets = []
+    if parlays is not None and len(parlays):
+        pg = parlays[(parlays["slate_date"].astype(str) == day) & (parlays["status"] == "graded")]
+        for r in pg.to_dict(orient="records"):
+            dec = _num(r.get("decimal"))
+            am = None if not dec or dec <= 1 else (round((dec - 1) * 100) if dec >= 2 else round(-100 / (dec - 1)))
+            parlay_bets.append({"n_legs": int(r.get("n_legs") or len(r.get("legs") or [])), "book": r.get("book"),
+                                "american": am, "grade": r.get("grade"), "stake": _num(r.get("stake")) or 0.0,
+                                "pnl": _num(r.get("pnl")) or 0.0,
+                                "legs": [{"label": l.get("label"), "grade": l.get("grade")} for l in r.get("legs") or []]})
+    p_pnl = round(sum(b["pnl"] for b in parlay_bets), 2)
+    p_risk = round(sum(b["stake"] for b in parlay_bets if b["grade"] != "VOID"), 2)
     return {"date": day, "record": rec, "n_graded": int(len(g)), "risked": round(risked, 2), "pnl": round(pnl, 2),
+            "parlays": parlay_bets, "parlay_pnl": p_pnl, "parlay_risked": p_risk,
             "roi": (pnl / risked) if risked else None, "units": (pnl / unit) if unit else None, "unit_size": unit,
             "avg_clv_pct": float(clv.mean()) if len(clv) else None, "n_clv": int(len(clv)),
             "live_graded": live_graded, "live_target": int(live_target), "bets": bets,
@@ -411,21 +478,37 @@ def format_grade_recap(data: dict, dashboard_url: str = DEFAULT_DASHBOARD_URL,
     else:
         stats.append(f"🔒 Live CLV tracking: <b>{lg_} / {tgt} live bets</b> graded "
                      f"({tgt - lg_} to go before the CLV tab switches to real bets)")
+    parlays = data.get("parlays") or []
+    if parlays:
+        pw = sum(b.get("grade") == "WIN" for b in parlays)
+        pl_ = sum(b.get("grade") == "LOSS" for b in parlays)
+        pv = sum(b.get("grade") in ("VOID", "PUSH") for b in parlays)
+        stats.append(f"🎟️ Parlays: <b>{pw}-{pl_}-{pv}</b> · Net <b>{esc(fmt_money(data.get('parlay_pnl'), sign=True))}</b>"
+                     f" on {esc(fmt_money(data.get('parlay_risked')))} risked")
     blocks = [header, "\n".join(stats)]
     bets = data.get("bets") or []
     if bets:
-        lines = [f"<b>🗂️ GRADED BETS</b>\n{DIVIDER}"]
-        for b in bets[:max_lines]:
+        shown = bets if max_lines is None else bets[:max_lines]
+        lines = []
+        for b in shown:
             clv = _num(b.get("clv_pct"))
             clv_s = f" · CLV {fmt_pct(clv, 1)}" if clv is not None else ""
             lines.append(f"{GRADE_ICON.get(b.get('grade'), '•')} {esc(b.get('label'))} "
                          f"{esc(fmt_american(b.get('american')))} · {esc(fmt_money(b.get('stake')))} → "
                          f"<b>{esc(fmt_money(b.get('pnl'), sign=True))}</b>{esc(clv_s)}")
-        if len(bets) > max_lines:
-            lines.append(f"<i>… and {len(bets) - max_lines} more on the dashboard</i>")
-        blocks.append("\n".join(lines))
+        if len(bets) > len(shown):
+            lines.append(f"<i>… and {len(bets) - len(shown)} more on the dashboard</i>")
+        blocks.extend(list_blocks(f"<b>🗂️ GRADED BETS ({len(bets)})</b>\n{DIVIDER}", lines))
     else:
         blocks.append("<i>No bets were graded for this slate.</i>")
+    if parlays:
+        blocks.append(f"<b>🎟️ GRADED PARLAYS ({len(parlays)})</b>\n{DIVIDER}")
+        for b in parlays:
+            head = (f"{GRADE_ICON.get(b.get('grade'), '•')} <b>{int(b.get('n_legs') or 0)}-leg</b> · "
+                    f"{esc(b.get('book'))} {esc(fmt_american(b.get('american')))} · "
+                    f"{esc(fmt_money(b.get('stake')))} → <b>{esc(fmt_money(b.get('pnl'), sign=True))}</b>")
+            legs = [f"   {GRADE_ICON.get(l.get('grade'), '•')} {esc(l.get('label'))}" for l in b.get("legs") or []]
+            blocks.extend(list_blocks(head, legs))
     return pack_messages(blocks, f"📊 {link(dashboard_url, 'Open the NBA Quant dashboard')}")
 
 

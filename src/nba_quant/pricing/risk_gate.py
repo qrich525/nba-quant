@@ -216,6 +216,26 @@ def apply_guards(priced: pd.DataFrame, guards: pd.DataFrame | None) -> pd.DataFr
     return out
 
 
+ROLE_HOLD_FLAG = "⚠️ ROLE UNCONFIRMED"
+
+
+def apply_role_hold(priced: pd.DataFrame) -> pd.DataFrame:
+    """Hold props on players whose role is unconfirmed (``role_status`` ROLE UNCONFIRMED) at $0.00
+    and keep them out of parlays until the starting lineup is confirmed."""
+    out = priced.copy()
+    role = out["role_status"].fillna("").astype(str) if "role_status" in out else pd.Series("", index=out.index)
+    hold = role.eq(ROLE_HOLD_FLAG)
+    if "market_type" in out:
+        hold &= out["market_type"].eq("prop")
+    out["role_hold"] = hold
+    if hold.any():
+        out.loc[hold, ["stake", "kelly_frac"]] = 0.0
+        out.loc[hold, "risk_flag"] = ROLE_HOLD_FLAG
+        if "approved" in out:
+            out.loc[hold, "approved"] = False
+    return out
+
+
 # --------------------------------------------------------------------------- #
 # Gate
 # --------------------------------------------------------------------------- #
@@ -344,7 +364,7 @@ def finalize_slate(priced: pd.DataFrame, *, cfg: PricingConfig = PricingConfig()
                    gate: GateConfig = GateConfig(), guards: pd.DataFrame | None = None,
                    **evaluate_kwargs) -> tuple[pd.DataFrame, dict]:
     """Guards -> slate cap -> gate. A FAIL zeroes every stake."""
-    out = apply_guards(priced, guards)
+    out = apply_guards(apply_role_hold(priced), guards)
     out = apply_slate_cap(out, cfg)
     result = evaluate_slate(out, cfg=cfg, gate=gate, guards=guards, **evaluate_kwargs)
     if result["status"] == FAIL and len(out):

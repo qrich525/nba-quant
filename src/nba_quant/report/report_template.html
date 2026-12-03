@@ -309,6 +309,7 @@ function recalc(r){
   x.flag = edgeFlag(x.edge, x.edgePts, minE);
   x.risk = isLiquid(r.src) ? "" : (r.src==="single_book" ? "Unverified Single Book" : "No Sharp/Consensus Market");
   if(r.guard) x.risk = r.guard;
+  else if(r.type==="prop" && r.role==="⚠️ ROLE UNCONFIRMED") x.risk = "⚠️ ROLE UNCONFIRMED";   // held at $0 until the lineup posts
   let f = (x.flag==="actionable" && !x.risk) ? kellyFrac(r.p, x.dec, state.kelly, K.max_stake) : 0;
   if(GATE_FAIL && f>0){ f=0; x.risk="Risk Gate FAIL"; }
   x.stake = floor2(f*state.bankroll); x.pre = x.stake; x.capped=false;
@@ -355,12 +356,15 @@ function ladderBars(x){
 const flagPill = f => f==="actionable" ? `<span class="pill good">actionable</span>` : f==="stale_line_or_injury_check" ? `<span class="pill warn">stale / injury check</span>` : f==="no_market" ? `<span class="pill">no market</span>` : `<span class="pill">below min</span>`;
 const riskPill = s => !s ? `<span class="pill good">pass</span>` : s.indexOf("GUARDED")>=0 ? `<span class="pill guard" title="${esc(s)}">⚠️ GUARDED</span>` : `<span class="pill ${s==="Slate Exposure Cap"?"warn":"bad"}">${esc(s)}</span>`;
 const srcPill = (s,n) => s==="pinnacle" ? `<span class="pill info">Pinnacle</span>` : s==="on_consensus" ? `<span class="pill good">ON consensus (${n})</span>` : s==="single_book" ? `<span class="pill warn">single book</span>` : `<span class="pill">none</span>`;
+const ROLE_CLS = {"⬆️ PROMOTED":"good", "⬇️ DEMOTED":"bad", "⚠️ ROLE UNCONFIRMED":"warn", "REGULAR":""};
+const rolePill = (r, why) => r ? `<span class="pill role ${ROLE_CLS[r]||""}" title="${esc(why||r)}">${esc(r)}</span>` : "";
 const priceCell = x => x.book ? `${esc(BOOK_NAME[x.book])} <b>${esc(am(x.am))}</b> <span class="note">${x.dec.toFixed(2)}</span>` : `<span class="note">none of your books</span>`;
 
 function visible(rows){ return rows.filter(x=> state.showAll || x.flag==="actionable").sort((a,b)=>(fin(b.edge)?b.edge:-1e9)-(fin(a.edge)?a.edge:-1e9)); }
 function edgeCols(kind){
   const c = [{h:"Game", f:x=>esc(x.r.game)}, {h:"Pick", f:x=>`<b>${esc(x.r.label)}</b>`}];
-  if(kind==="prop") c.push({h:"Proj min", num:true, f:x=>esc(fin(x.r.pmin)?x.r.pmin.toFixed(1):"")},
+  if(kind==="prop") c.push({h:"Role", title:"Tonight's role vs. last game: PROMOTED / DEMOTED / ROLE UNCONFIRMED (held at $0 until the lineup posts) / REGULAR", f:x=>rolePill(x.r.role, x.r.role_reason)},
+                           {h:"Proj min", num:true, f:x=>esc(fin(x.r.pmin)?x.r.pmin.toFixed(1):"")},
                            {h:"Proj", num:true, title:"Projected mean", f:x=>esc(fin(x.r.proj)?x.r.proj.toFixed(1):"")},
                            {h:"Sim p10 / p50 / p90", num:true, f:x=>esc((x.r.q||[]).map(v=>fin(v)?g(v):"–").join(" / "))},
                            {h:"MC Over", num:true, title:"10,000-trial Monte Carlo P(over), raw", f:x=>esc(fin(x.r.p_over)?x.r.p_over.toFixed(3):"")},

@@ -10,6 +10,10 @@ computed only from games played before tip-off:
 * player rows are the team's recent rotation (anyone who played in the team's
   last ``rotation_games`` games), with ``STARTER`` taken from the player's
   most recent game. That doubles as the default expected lineup.
+* :func:`apply_role_context` then conditions each player on tonight's role:
+  ``TODAY_STARTER`` from the confirmed starting five, a ``ROLE_STATUS`` badge
+  (PROMOTED / DEMOTED / ROLE UNCONFIRMED / REGULAR) and, where the role is
+  known, a re-projection and re-simulation from the starter or bench baseline.
 
     python -m nba_quant.slate                  # print the next slate's projections
 """
@@ -26,7 +30,7 @@ import pandas as pd
 from nba_quant import PROCESSED_DIR, RAW_DIR
 from nba_quant.features.schedule_fatigue import add_schedule_fatigue_features
 from nba_quant.models import MODELS_DIR
-from nba_quant.models.prop_model import PROP_STATS, PropModel, build_player_features
+from nba_quant.models.prop_model import PROP_STATS, ROLE_REGULAR, PropModel, assign_role_status, build_player_features
 from nba_quant.models.team_model import TeamModel, build_game_frame, build_team_pregame_features
 
 FATIGUE_DERIVED = ["IS_HOME", "OPPONENT_ABBR", "REST_DAYS", "IS_B2B", "IS_3_IN_4", "IS_4_IN_6",
@@ -43,6 +47,9 @@ class Slate:
     team_model: TeamModel
     sims: dict = field(default_factory=dict)   # stat -> (n_players, n_sims)
     n_sims: int = 10_000
+    feats: pd.DataFrame | None = None   # model features, row-aligned with ``players`` (role re-projection)
+    prop_model: PropModel | None = None
+    seed: int = 0
 
     # ---- probabilities at arbitrary lines ---------------------------------
     def _game(self, event_id) -> pd.Series:
@@ -201,14 +208,89 @@ def project_slate(date=None, *, team_featured: pd.DataFrame | None = None,
         "proj_min": proj["PROJ_MIN"].round(2), "gp": feats["GP_PLAYER"].astype(int),
     })
     players["opp"] = [away_of[e] if t == home_of[e] else home_of[e] for e, t in zip(players["event_id"], players["team"])]
-    for s in PROP_STATS:
-        players[f"proj_{s.lower()}"] = proj[f"PROJ_{s}"].round(2)
-        players[f"avg10_{s.lower()}"] = feats[f"AVG10_{s}"].round(2) if f"AVG10_{s}" in feats else np.nan
-        q = np.quantile(sims[s], SIM_QUANTILES, axis=1)
-        for qq, v in zip(SIM_QUANTILES, q):
-            players[f"sim_{s.lower()}_p{int(qq * 100)}"] = v
+    _fill_projection_cols(players, proj, sims, feats)
+    for col, src in ROLE_COLS.items():
+        players[col] = feats[src].to_numpy() if src in feats else np.nan
+    players["today_starter"] = None
+    players["role_status"] = ROLE_REGULAR
+    players["role_reason"] = ""
+    players["role_basis"] = ""
     return Slate(date=date, games=gm.sort_values("event_id").reset_index(drop=True), players=players,
-                 team_model=team_model, sims=sims, n_sims=n_sims)
+                 team_model=team_model, sims=sims, n_sims=n_sims, feats=feats, prop_model=prop_model, seed=seed)
+
+
+# slate.players column -> feature column (role-split baselines, see models.prop_model)
+ROLE_COLS = {"last_started": "LAST_GAME_STARTED", "starter_rate_l5": "STARTER_RATE_L5",
+             "starter_rate_l10": "STARTER_RATE_L10", "min_last": "MIN_LAST",
+             "min_starter": "MIN_STARTER", "min_bench": "MIN_BENCH", "n_starter": "N_STARTER",
+             "n_bench": "N_BENCH", "usg_starter": "USG_STARTER", "usg_bench": "USG_BENCH"}
+
+
+def _fill_projection_cols(players: pd.DataFrame, proj: pd.DataFrame, sims: dict, feats: pd.DataFrame,
+                          rows=None) -> None:
+    """Write proj_* / avg10_* / sim quantile columns (all rows, or only ``rows``)."""
+    rows = np.arange(len(players)) if rows is None else np.asarray(rows)
+    if len(rows) == 0:
+        return
+    idx = players.index[rows]
+    players.loc[idx, "proj_min"] = proj["PROJ_MIN"].to_numpy()[rows].round(2)
+    for s in PROP_STATS:
+        players.loc[idx, f"proj_{s.lower()}"] = proj[f"PROJ_{s}"].to_numpy()[rows].round(2)
+        players.loc[idx, f"avg10_{s.lower()}"] = feats[f"AVG10_{s}"].to_numpy()[rows].round(2) \
+            if f"AVG10_{s}" in feats else np.nan
+        q = np.quantile(sims[s][rows], SIM_QUANTILES, axis=1)
+        for qq, v in zip(SIM_QUANTILES, q):
+            players.loc[idx, f"sim_{s.lower()}_p{int(qq * 100)}"] = v
+
+
+def apply_role_context(slate: Slate, lineups: dict[str, list[str]] | None, injuries: pd.DataFrame | None = None,
+                       key_players: pd.DataFrame | None = None) -> Slate:
+    """Condition tonight's prop projections on each player's role (in place; returns ``slate``).
+
+    ``TODAY_STARTER`` comes from the confirmed starting five in ``lineups``
+    (None while a team's lineup is unconfirmed); ``ROLE_STATUS`` / ``ROLE_BASIS``
+    from :func:`nba_quant.models.prop_model.assign_role_status`. Rows with a
+    role basis are re-projected from that role's baseline and re-simulated, so
+    their Monte Carlo over / under probabilities price the role they will
+    actually play. A slate without model features (test fakes) only gets the
+    badge columns."""
+    from nba_quant.feeds.injuries_lineups import today_starter_flags
+    pl = slate.players
+    if pl is None or not len(pl):
+        return slate
+    pl["today_starter"] = pd.Series(today_starter_flags(pl, lineups), index=pl.index, dtype=object)
+    feats = getattr(slate, "feats", None)
+    frame = pd.DataFrame({"team": pl["team"].to_numpy(), "player": pl["player"].to_numpy(),
+                          "TODAY_STARTER": pl["today_starter"].to_numpy()})
+    for col, src in ROLE_COLS.items():
+        if feats is not None and src in feats:
+            frame[src] = feats[src].to_numpy()
+        elif col in pl:
+            frame[src] = pl[col].to_numpy()
+    roles = assign_role_status(frame, key_players, injuries)
+    pl["role_status"] = roles["ROLE_STATUS"].to_numpy()
+    pl["role_reason"] = roles["ROLE_REASON"].to_numpy()
+    pl["role_basis"] = roles["ROLE_BASIS"].to_numpy()
+    model = getattr(slate, "prop_model", None)
+    rows = np.flatnonzero(pl["role_basis"].astype(str).ne("").to_numpy())
+    if feats is None or model is None or not len(rows) or not getattr(slate, "sims", None):
+        return slate
+    f2 = feats.copy()
+    f2["ROLE_BASIS"] = pl["role_basis"].to_numpy()
+    known = pl["today_starter"].map(lambda v: v is not None).to_numpy()
+    f2.loc[known, "STARTER"] = pl.loc[known, "today_starter"].astype(bool).astype(int).to_numpy()
+    sub = f2.iloc[rows].reset_index(drop=True)
+    proj = model.project(sub)
+    sims = model.simulate(sub, n_sims=slate.n_sims, seed=int(getattr(slate, "seed", 0)) + 1, proj=proj)
+    for s, arr in sims.items():
+        if s in slate.sims:
+            slate.sims[s][rows] = arr.astype(slate.sims[s].dtype)
+    full_proj = pd.DataFrame(index=range(len(pl)), columns=proj.columns, dtype="float64")
+    full_proj.iloc[rows] = proj.to_numpy()
+    full_sims = {s: slate.sims[s] for s in PROP_STATS}
+    _fill_projection_cols(pl, full_proj, full_sims, feats, rows)
+    pl.loc[pl.index[known], "starter"] = f2.loc[known, "STARTER"].to_numpy()
+    return slate
 
 
 def model_probs_for_offers(slate: Slate, offers: pd.DataFrame) -> pd.DataFrame:
@@ -219,10 +301,12 @@ def model_probs_for_offers(slate: Slate, offers: pd.DataFrame) -> pd.DataFrame:
     keys = keys.drop_duplicates()
     pl = slate.players.set_index(["event_id", "player"])["row"]
     games = slate.games.set_index("event_id")
+    roles = slate.players["role_status"] if "role_status" in slate.players else None
     out = []
     for r in keys.itertuples(index=False):
         p = np.nan
         team = ""
+        role = ""
         if r.event_id in games.index:
             g = games.loc[r.event_id]
             if r.market == "h2h":
@@ -240,10 +324,11 @@ def model_probs_for_offers(slate: Slate, offers: pd.DataFrame) -> pd.DataFrame:
                 o, u = slate.prop_probs(row, PROP_MARKET_STAT[r.market], r.line)
                 p = o if r.selection == "over" else u
                 team = slate.players.at[row, "team"]
+                role = "" if roles is None else str(roles.iloc[row] or "")
             if r.market in ("h2h", "spreads"):
                 team = g["home"] if r.selection == "home" else g["away"]
         out.append({"event_id": r.event_id, "market": r.market, "player": r.player, "line": r.line,
-                    "selection": r.selection, "model_p_raw": p, "team": team,
+                    "selection": r.selection, "model_p_raw": p, "team": team, "role_status": role,
                     "game_label": games.at[r.event_id, "game_label"] if r.event_id in games.index else ""})
     return pd.DataFrame(out)
 

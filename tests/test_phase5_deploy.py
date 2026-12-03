@@ -131,8 +131,7 @@ def test_truncation_keeps_every_message_under_telegram_limit():
     for i, m in enumerate(msgs):
         assert tg.tg_len(m) <= tg.SPLIT_CHARS + 40 < tg.TELEGRAM_MAX_CHARS
         assert tg.html_ok(m)
-        if i:
-            assert m.startswith(f"<i>(cont. {i + 1}/{len(msgs)})</i>")
+        assert m.startswith(f"<i>Part {i + 1}/{len(msgs)}</i>")
     assert "nba-quant.pages.dev" in msgs[-1] and "nba-quant.pages.dev" not in msgs[0]
     # no card is ever split between two messages
     assert sum(m.count("📖") for m in msgs) == 300

@@ -24,6 +24,12 @@ Grading: moneyline / spread / total from the final score, props from the
 player's box-score line (``PRA = PTS + REB + AST``, ``FG3M`` for threes). A
 prop on a player who did not play is ``VOID`` (refunded, result 0.5), as
 Ontario books settle it.
+
+Parlay tickets (Phase 3 ``build_parlays`` output with a stake) are tracked
+in ``data/ledger/parlays_ledger.jsonl``: logged at ``full_slate``, graded at
+``grade_clv`` once every leg is final. Any losing leg loses the ticket; a
+pushed / voided leg drops out (the ticket pays the remaining legs); a ticket
+whose every leg pushes or voids is ``VOID`` (refunded).
 """
 
 from __future__ import annotations
@@ -47,6 +53,7 @@ from nba_quant.pricing.risk_gate import norm_name
 
 LEDGER_DIR = DATA_DIR / "ledger"
 LEDGER_PATH = LEDGER_DIR / "predictions_ledger.jsonl"
+PARLAY_LEDGER_PATH = LEDGER_DIR / "parlays_ledger.jsonl"
 LIVE_CLV_MIN_GRADED = 10           # below this the CLV tab keeps the Phase 3 demo ledger
 
 ENTRY_COLS = ["entry_id", "slate_date", "wave_id", "placed_at", "event_id", "game_label", "market", "market_type",
@@ -393,3 +400,111 @@ def ledger_counts(ledger: pd.DataFrame) -> dict:
 
 def now_utc() -> datetime:
     return datetime.now(timezone.utc)
+
+
+# --------------------------------------------------------------------------- #
+# Parlay tickets
+# --------------------------------------------------------------------------- #
+PARLAY_COLS = ["parlay_id", "slate_date", "wave_id", "placed_at", "n_legs", "legs", "event_ids", "book",
+               "decimal", "joint_prob", "ev", "stake", "odds_source", "status", "grade", "result", "pnl",
+               "graded_at"]
+
+
+def parlay_id(slate_date, book, legs) -> str:
+    keys = sorted(entry_id(slate_date, l.get("event_id"), l.get("market"), l.get("player"), l.get("selection"),
+                           l.get("line")) for l in legs)
+    return hashlib.sha1("|".join([str(slate_date), str(book), *keys]).encode("utf-8")).hexdigest()[:16]
+
+
+def empty_parlays() -> pd.DataFrame:
+    return pd.DataFrame(columns=PARLAY_COLS)
+
+
+def load_parlays(path: Path = PARLAY_LEDGER_PATH) -> pd.DataFrame:
+    p = Path(path)
+    if not p.exists():
+        return empty_parlays()
+    df = pd.DataFrame([json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()])
+    for c in PARLAY_COLS:
+        if c not in df:
+            df[c] = None
+    return df[PARLAY_COLS]
+
+
+def save_parlays(df: pd.DataFrame, path: Path = PARLAY_LEDGER_PATH) -> Path:
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    with tmp.open("w", encoding="utf-8") as fh:
+        for rec in df.to_dict(orient="records"):
+            out = {k: (v if isinstance(v, (list, dict)) else _jsonable(v)) for k, v in rec.items()}
+            fh.write(json.dumps(out, ensure_ascii=False, default=str) + "\n")
+    os.replace(tmp, p)
+    return p
+
+
+def log_parlays(pled: pd.DataFrame, tickets: pd.DataFrame, *, slate_date: str, wave_id: str, placed_at: datetime,
+                odds_source: str) -> tuple[pd.DataFrame, int]:
+    """Append every staked ticket (deduplicated by ``parlay_id``). Returns (ledger, n_new)."""
+    pled = empty_parlays() if pled is None else pled
+    if tickets is None or not len(tickets):
+        return pled, 0
+    have = set(pled["parlay_id"].astype(str)) if len(pled) else set()
+    new = []
+    for t in tickets.to_dict(orient="records"):
+        if not (_jsonable(t.get("stake")) or 0) > 0:
+            continue
+        legs = [{k: _jsonable(v) for k, v in l.items()} for l in t["legs"]]
+        pid = parlay_id(slate_date, t["book"], legs)
+        if pid in have:
+            continue
+        have.add(pid)
+        new.append({"parlay_id": pid, "slate_date": str(slate_date), "wave_id": wave_id,
+                    "placed_at": pd.Timestamp(placed_at).isoformat(), "n_legs": int(t["n_legs"]), "legs": legs,
+                    "event_ids": [str(e) for e in t["event_ids"]], "book": t["book"],
+                    "decimal": _jsonable(t["decimal"]), "joint_prob": _jsonable(t["joint_prob"]),
+                    "ev": _jsonable(t["ev"]), "stake": _jsonable(t["stake"]), "odds_source": odds_source,
+                    "status": "open"})
+    if new:
+        add = pd.DataFrame(new).reindex(columns=PARLAY_COLS)
+        pled = add if pled.empty else pd.concat([pled, add], ignore_index=True)
+    return pled, len(new)
+
+
+def grade_parlays(pled: pd.DataFrame, finals: dict[str, dict], *, now: datetime) -> tuple[pd.DataFrame, int]:
+    """Grade open tickets whose every leg is final."""
+    if pled is None or pled.empty:
+        return pled, 0
+    out = pled.copy().reset_index(drop=True)
+    legs_col = list(out["legs"])
+    n = 0
+    for i, r in out.iterrows():
+        if r["status"] == "graded":
+            continue
+        legs, grades = [dict(l) for l in r["legs"]], []
+        for l in legs:
+            g, actual = grade_selection(l.get("market"), l.get("selection"), l.get("line"),
+                                        finals.get(str(l.get("event_id"))), l.get("player") or "")
+            l["grade"], l["actual"] = g, actual
+            grades.append(g)
+        if any(g is None for g in grades):
+            continue
+        stake = float(r["stake"] or 0.0)
+        if LOSS in grades:
+            grade, dec = LOSS, 0.0
+        elif all(g in (PUSH, VOID) for g in grades):
+            grade, dec = VOID, 1.0
+        else:
+            grade = WIN
+            dec = float(np.prod([float(l.get("decimal") or 1.0) for l, g in zip(legs, grades) if g == WIN]))
+            if len(legs) == sum(g == WIN for g in grades):
+                dec = float(r["decimal"])          # the ticket's quoted price when every leg wins
+        legs_col[i] = legs
+        out.at[i, "grade"] = grade
+        out.at[i, "result"] = RESULT[grade]
+        out.at[i, "pnl"] = round(stake * (dec - 1.0), 2) if grade != LOSS else -stake
+        out.at[i, "graded_at"] = pd.Timestamp(now).isoformat()
+        out.at[i, "status"] = "graded"
+        n += 1
+    out["legs"] = legs_col
+    return out, n

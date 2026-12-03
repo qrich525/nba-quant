@@ -20,6 +20,24 @@ For each player-game:
 DNP rows are dropped and rows with a null PLAYER_ID are logged and skipped
 (they cannot be tracked across games).
 
+Role-split baselines. Every row also carries strictly pre-game *starter* and
+*bench* baselines: rolling minutes (``MIN_STARTER`` / ``MIN_BENCH``), usage
+per 36 (``USG_STARTER`` / ``USG_BENCH``, usage = FGA + 0.44 FTA + TOV), per-36
+stat rates (``R36_<STAT>_STARTER`` / ``_BENCH``) and the number of prior games
+in that role (``N_STARTER`` / ``N_BENCH``), each over the player's last
+``ROLE_WINDOW`` games in the role. With fewer than ``ROLE_MIN_GAMES`` games in a
+role the baseline is shrunk (empirical Bayes) toward a role prior: the
+prior-date league mean minutes for that role (per position when the data has a
+``POSITION`` column) and the player's own all-games rates scaled by the league
+role / overall rate ratio. When tonight's role is known (``ROLE_BASIS`` =
+``STARTER`` or ``BENCH``, set from the confirmed lineup by
+:func:`nba_quant.slate.apply_role_context`), :meth:`PropModel.project` projects
+from that role's baseline instead of the all-games minutes model and last-10
+form, so a spot start no longer inflates a bench player's line and a promoted
+bench player is projected on starter minutes. :func:`assign_role_status` gives
+each player a deterministic ``ROLE_STATUS`` badge (PROMOTED / DEMOTED /
+ROLE UNCONFIRMED / REGULAR).
+
     python -m nba_quant.models.prop_model            # fit on all data, save models/prop_model.joblib
 """
 
@@ -47,6 +65,14 @@ PROP_STATS = [*BASE_STATS, "PRA"]
 DEF_EXPONENT = {"PTS": 1.0, "FG3M": 1.0, "AST": 0.5, "REB": 0.0}
 # Per-minute league rates used only on the very first date (before any history exists).
 LEAGUE_RATE_PRIOR = {"PTS": 0.47, "REB": 0.19, "AST": 0.11, "FG3M": 0.055}
+# Role-split baselines (starter vs bench)
+ROLES = {"STARTER": 1, "BENCH": 0}
+ROLE_WINDOW = 10                    # last N games in the role
+ROLE_MIN_GAMES = 3                  # fewer games in a role -> shrink toward the role prior
+ROLE_MIN_PRIOR = {"STARTER": 30.0, "BENCH": 17.0}   # first-date league role minutes (no history yet)
+STAR_MIN = 28.0                     # a teammate at or above this rolling MPG is a "star" for role changes
+ROLE_PROMOTED, ROLE_DEMOTED = "⬆️ PROMOTED", "⬇️ DEMOTED"
+ROLE_UNCONFIRMED, ROLE_REGULAR = "⚠️ ROLE UNCONFIRMED", "REGULAR"
 RATE_HALFLIFE = 8.0
 RATE_PRIOR_MINUTES = 80.0
 MAX_MINUTES = 48.0
@@ -76,6 +102,8 @@ def clean_player_games(player_df: pd.DataFrame) -> pd.DataFrame:
         logger.warning("Skipping %d active rows with blank minutes/stats", int(bad.sum()))
     df = df[~bad]
     df["STARTER"] = pd.to_numeric(df.get("STARTER", 0), errors="coerce").fillna(0).astype(int)
+    for c in ("FGA", "FTA", "TOV"):          # usage inputs; optional in older data
+        df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0.0) if c in df.columns else 0.0
     df["GAME_DATE"] = pd.to_datetime(df["GAME_DATE"]).astype("datetime64[ns]")
     return df.sort_values(["PLAYER_ID", "GAME_DATE", "GAME_ID"], kind="mergesort").reset_index(drop=True)
 
@@ -87,6 +115,66 @@ def _prior_date_ratio(dates: pd.Series, num: pd.Series, den: pd.Series) -> pd.Se
     cum = daily.cumsum().shift(1)
     ratio = cum["n"] / cum["m"].where(cum["m"] > 0)
     return pd.Series(dates.map(ratio).to_numpy(dtype="float64"), index=dates.index)
+
+
+def _prior_role_after(df: pd.DataFrame, values: pd.DataFrame, mask: pd.Series, key: str) -> pd.DataFrame:
+    """For every row, ``values`` as of the player's most recent *earlier* row where ``mask`` holds."""
+    full = pd.DataFrame(np.nan, index=df.index, columns=values.columns)
+    full.loc[values.index] = values.to_numpy(dtype="float64")
+    full[~mask.to_numpy()] = np.nan
+    shifted = full.groupby(df[key], sort=False).shift(1)
+    return shifted.groupby(df[key], sort=False).ffill()
+
+
+def add_role_baselines(df: pd.DataFrame, key: str = "PLAYER_ID") -> pd.DataFrame:
+    """Strictly pre-game starter / bench baselines (see the module docstring). ``df`` must be
+    sorted by player then date (as :func:`clean_player_games` leaves it) and carry ``RATE_*``."""
+    df["STARTED"] = df["STARTER"]
+    df["LAST_GAME_STARTED"] = df.groupby(key, sort=False)["STARTER"].shift(1)
+    df["STARTER_RATE_L5"] = _lagged(df, "STARTER", key, window=5)
+    df["USG"] = df["FGA"] + 0.44 * df["FTA"] + df["TOV"]
+    pos = df["POSITION"].fillna("").astype(str) if "POSITION" in df.columns else pd.Series("", index=df.index)
+    all_min = df.groupby(key, sort=False)["MIN"].transform(lambda x: x.shift(1).cumsum())
+    all_usg = df.groupby(key, sort=False)["USG"].transform(lambda x: x.shift(1).cumsum())
+    usg36_all = (36.0 * all_usg / all_min.where(all_min > 0)).fillna(0.0)
+    for role, flag in ROLES.items():
+        m = df["STARTER"] == flag
+        mf = m.astype("float64")
+        # role prior: prior-date league mean minutes (per position when known) and rate ratios
+        lg_min = pd.Series(np.nan, index=df.index)
+        for _, idx in df.groupby(pos, sort=False).groups.items():
+            sub = df.loc[idx]
+            lg_min.loc[idx] = _prior_date_ratio(sub["GAME_DATE"], sub["MIN"] * mf.loc[idx], mf.loc[idx])
+        lg_min = lg_min.fillna(_prior_date_ratio(df["GAME_DATE"], df["MIN"] * mf, mf)).fillna(ROLE_MIN_PRIOR[role])
+        sub = df[m]
+        g = sub.groupby(key, sort=False)
+        cols = ["MIN", "USG", *BASE_STATS]
+        roll = pd.DataFrame({c: g[c].rolling(ROLE_WINDOW, min_periods=1).sum().reset_index(level=0, drop=True)
+                             for c in cols}, index=sub.index)
+        roll["CNT"] = g["MIN"].rolling(ROLE_WINDOW, min_periods=1).count().reset_index(level=0, drop=True)
+        prev = _prior_role_after(df, roll.reindex(sub.index), m, key)
+        n = df.groupby(key, sort=False)["STARTER"].transform(lambda x, f=flag: (x == f).astype(int).shift(1).cumsum())
+        n = n.fillna(0).astype(int)
+        df[f"N_{role}"] = n
+        w_n = np.minimum(n, ROLE_MIN_GAMES).astype("float64")         # EB weight: n / max(n, 3)
+        k = np.maximum(ROLE_MIN_GAMES - n, 0).astype("float64")
+        denom = np.maximum(n, ROLE_MIN_GAMES).astype("float64")
+        cnt = prev["CNT"].fillna(0.0)
+        own_min = (prev["MIN"] / cnt.where(cnt > 0)).fillna(0.0)
+        own_tot_min = prev["MIN"].fillna(0.0)
+        # below ROLE_MIN_GAMES the n role games get weight n/3 and the prior the rest
+        shrink = np.where(n >= ROLE_MIN_GAMES, 1.0, w_n / denom)
+        df[f"MIN_{role}"] = np.where(n >= ROLE_MIN_GAMES, own_min,
+                                     (own_min * n + lg_min * k) / denom)
+        own_usg = (36.0 * prev["USG"] / own_tot_min.where(own_tot_min > 0)).fillna(0.0)
+        df[f"USG_{role}"] = shrink * own_usg + (1.0 - shrink) * usg36_all
+        for s in BASE_STATS:
+            lg_role = _prior_date_ratio(df["GAME_DATE"], df[s] * mf, df["MIN"] * mf)
+            ratio = (lg_role / df[f"LG_RATE_{s}"]).replace([np.inf, -np.inf], np.nan).fillna(1.0).clip(0.6, 1.6)
+            prior36 = 36.0 * df[f"RATE_{s}"] * ratio
+            own36 = (36.0 * prev[s] / own_tot_min.where(own_tot_min > 0)).fillna(0.0)
+            df[f"R36_{s}_{role}"] = shrink * own36 + (1.0 - shrink) * prior36
+    return df
 
 
 def build_player_features(player_df: pd.DataFrame, team_df: pd.DataFrame | None = None, *,
@@ -114,6 +202,7 @@ def build_player_features(player_df: pd.DataFrame, team_df: pd.DataFrame | None 
         df[f"RATE_{s}"] = (ewm_s * n_eff + RATE_PRIOR_MINUTES * lg) / (ewm_min * n_eff + RATE_PRIOR_MINUTES)
         df[f"AVG10_{s}"] = _lagged(df, s, key, window=10)
     df["AVG10_PRA"] = df[["AVG10_PTS", "AVG10_REB", "AVG10_AST"]].sum(axis=1, min_count=3)
+    df = add_role_baselines(df, key)
 
     # Team / opponent context from the (leakage-free) team pre-game features.
     if team_feats is None:
@@ -218,6 +307,21 @@ class PropModel:
             avg = feats[f"AVG10_{s}"].to_numpy("float64")
             w = self.form_weight.get(s, 1.0)
             out[f"PROJ_{s}"] = np.maximum(np.where(np.isfinite(avg), avg + w * (mu - avg), mu), 0.0)
+        if "ROLE_BASIS" in feats.columns:
+            # tonight's role is known: project from that role's baseline (no all-games form blend,
+            # which would carry a spot start's minutes into a bench night and vice versa)
+            basis = feats["ROLE_BASIS"].fillna("").astype(str)
+            for role in ROLES:
+                m = (basis == role).to_numpy()
+                if not m.any() or f"MIN_{role}" not in feats.columns:
+                    continue
+                f = feats.loc[m]
+                pmin = np.clip(f[f"MIN_{role}"].to_numpy("float64"), 0, MAX_MINUTES)
+                out.loc[m, "PROJ_MIN"] = pmin
+                for s in BASE_STATS:
+                    adj = f["PACE_FACTOR"].to_numpy("float64") * f["DEF_FACTOR"].to_numpy("float64") ** DEF_EXPONENT[s]
+                    rate = f[f"R36_{s}_{role}"].to_numpy("float64") / 36.0 * adj * self.rate_bias.get(s, 1.0)
+                    out.loc[m, f"PROJ_{s}"] = np.maximum(pmin * rate, 0.0)
         out["PROJ_PRA"] = out[["PROJ_PTS", "PROJ_REB", "PROJ_AST"]].sum(axis=1)
         return out
 
@@ -260,6 +364,117 @@ class PropModel:
     @staticmethod
     def load(path: Path | str = MODELS_DIR / "prop_model.joblib") -> "PropModel":
         return joblib.load(path)
+
+
+def _norm(name) -> str:
+    from nba_quant.pricing.risk_gate import norm_name
+    return norm_name(name)
+
+
+def assign_role_status(players: pd.DataFrame, key_players: pd.DataFrame | None = None,
+                       injuries: pd.DataFrame | None = None, star_min: float = STAR_MIN) -> pd.DataFrame:
+    """Deterministic ``ROLE_STATUS`` badge and ``ROLE_BASIS`` for each projected player.
+
+    ``players`` needs ``team``, ``player``, ``LAST_GAME_STARTED``, ``TODAY_STARTER``
+    (True / False / None = unconfirmed), ``STARTER_RATE_L5``, ``STARTER_RATE_L10``,
+    ``MIN_LAST`` and ``MIN_BENCH``. ``key_players`` is
+    :func:`nba_quant.pricing.risk_gate.identify_key_players` output (``avg_min``,
+    ``missed_last``, ``starter_rate``); ``injuries`` the normalized injury report.
+
+    Rules, first match wins:
+
+    1. ``LAST_GAME_STARTED`` False and ``TODAY_STARTER`` True -> PROMOTED;
+       ``LAST_GAME_STARTED`` True and ``TODAY_STARTER`` False -> DEMOTED.
+    2. A >= ``star_min`` MPG starter on the team who played its last game is
+       newly OUT -> the team's primary backup (highest bench-baseline minutes
+       among last game's reserves, not starting tonight) is PROMOTED.
+    3. A >= ``star_min`` MPG starter who missed the team's last game is back
+       (not OUT / DOUBTFUL / QUESTIONABLE) -> the reserve who started in his
+       place (started last game with a < 50% recent starter rate; else the
+       reserve whose last-game minutes most exceeded his bench baseline) is
+       DEMOTED, unless the lineup confirms he starts again.
+    4. Recent starter / bench churn (0 < last-5 starter rate < 1) with
+       ``TODAY_STARTER`` unconfirmed -> ROLE UNCONFIRMED (stake held at $0).
+    5. Otherwise REGULAR.
+
+    ``ROLE_BASIS``: ``STARTER`` / ``BENCH`` from a confirmed lineup, ``BENCH`` for
+    rule-3 demotions, else empty (all-games model)."""
+    out = players.copy()
+    n = len(out)
+    today = [None if v is None or (isinstance(v, float) and np.isnan(v)) else bool(v)
+             for v in (out["TODAY_STARTER"] if "TODAY_STARTER" in out else [None] * n)]
+    last = pd.to_numeric(out.get("LAST_GAME_STARTED"), errors="coerce").fillna(0).astype(int).to_numpy() \
+        if "LAST_GAME_STARTED" in out else np.zeros(n, int)
+    rate5 = pd.to_numeric(out.get("STARTER_RATE_L5"), errors="coerce").to_numpy("float64") \
+        if "STARTER_RATE_L5" in out else np.full(n, np.nan)
+    rate10 = pd.to_numeric(out.get("STARTER_RATE_L10"), errors="coerce").fillna(0).to_numpy("float64") \
+        if "STARTER_RATE_L10" in out else np.zeros(n)
+    min_last = pd.to_numeric(out.get("MIN_LAST"), errors="coerce").fillna(0).to_numpy("float64") \
+        if "MIN_LAST" in out else np.zeros(n)
+    min_bench = pd.to_numeric(out.get("MIN_BENCH"), errors="coerce").fillna(0).to_numpy("float64") \
+        if "MIN_BENCH" in out else np.zeros(n)
+    status = [""] * n
+    why = [""] * n
+    for i in range(n):
+        if today[i] is True and last[i] == 0:
+            status[i], why[i] = ROLE_PROMOTED, "bench last game, confirmed starter tonight"
+        elif today[i] is False and last[i] == 1:
+            status[i], why[i] = ROLE_DEMOTED, "started last game, not in tonight's starting five"
+
+    # star absences / returns
+    inj = {}
+    if injuries is not None and len(injuries) and {"team", "player", "status"} <= set(injuries.columns):
+        for r in injuries.itertuples(index=False):
+            inj[(r.team, _norm(r.player))] = str(r.status).upper().strip()
+    stars = pd.DataFrame()
+    if key_players is not None and len(key_players) and "avg_min" in key_players:
+        stars = key_players[(pd.to_numeric(key_players["avg_min"], errors="coerce") >= star_min)
+                            & (pd.to_numeric(key_players.get("starter_rate", 1.0), errors="coerce") >= 0.5)]
+    teams = out["team"].astype(str).to_numpy() if "team" in out else np.array([""] * n)
+    for team in sorted(set(teams)):
+        idx = np.flatnonzero(teams == team)
+        ts = stars[stars["team"] == team] if len(stars) else stars
+        new_out, back = [], []
+        for s in ts.itertuples(index=False):
+            st = inj.get((team, _norm(s.player)), "")
+            missed = int(getattr(s, "missed_last", 0) or 0)
+            if missed == 0 and st == "OUT":
+                new_out.append(s.player)
+            elif missed >= 1 and st not in ("OUT", "DOUBTFUL", "QUESTIONABLE"):
+                back.append(s.player)
+        star_keys = {_norm(p) for p in ts["player"]} if len(ts) else set()
+        cand = [i for i in idx if _norm(out["player"].iloc[i]) not in star_keys]
+        if new_out:
+            bench = [i for i in cand if last[i] == 0 and today[i] is not True and not status[i]]
+            for i in sorted(bench, key=lambda j: (-min_bench[j], str(out["player"].iloc[j])))[:len(new_out)]:
+                status[i], why[i] = ROLE_PROMOTED, f"primary backup with {', '.join(new_out)} OUT"
+        if back:
+            spot = [i for i in cand if last[i] == 1 and rate10[i] < 0.5 and today[i] is not True and not status[i]]
+            if not spot:
+                spot = [i for i in cand if last[i] == 0 and today[i] is not True and not status[i]
+                        and min_last[i] - min_bench[i] > 0]
+                spot = sorted(spot, key=lambda j: (-(min_last[j] - min_bench[j]), str(out["player"].iloc[j])))
+            else:
+                spot = sorted(spot, key=lambda j: (rate10[j], str(out["player"].iloc[j])))
+            for i in spot[:len(back)]:
+                status[i], why[i] = ROLE_DEMOTED, f"back to reserve minutes with {', '.join(back)} returning"
+    basis = []
+    for i in range(n):
+        if not status[i]:
+            churn = np.isfinite(rate5[i]) and 0.0 < rate5[i] < 1.0
+            status[i] = ROLE_UNCONFIRMED if churn and today[i] is None else ROLE_REGULAR
+            if status[i] == ROLE_UNCONFIRMED:
+                why[i] = "recent starter / bench churn and tonight's lineup is not confirmed"
+        if today[i] is True:
+            basis.append("STARTER")
+        elif today[i] is False or (status[i] == ROLE_DEMOTED and today[i] is None):
+            basis.append("BENCH")
+        else:
+            basis.append("")
+    out["ROLE_STATUS"] = status
+    out["ROLE_REASON"] = why
+    out["ROLE_BASIS"] = basis
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -7,12 +7,14 @@ tabs:
 
 1. Matchups & Game Edges: raw projection board, actionable moneyline / spread
    / total edges, Ontario book-by-book odds matrix.
-2. Player Props & Monte Carlo: projected minutes, 10,000-trial Over / Under
+2. Player Props & Monte Carlo: role badge (⬆️ PROMOTED / ⬇️ DEMOTED /
+   ⚠️ ROLE UNCONFIRMED / REGULAR), projected minutes, 10,000-trial Over / Under
    probabilities, Model p vs No-vig p, best price, edge and Kelly stake.
 3. Backtest & CLV Diagnostics: Phase 2 walk-forward metrics
    (``outputs/backtest_summary.json``) and the CLV tracker.
 4. Parlays, Round Robins & Profit Lock: top 2- and 3-leg +EV tickets (no
-   guarded games), a round robin builder and a hedge / profit-lock calculator.
+   guarded games; player legs tagged with the team, e.g. ``[BOS]``), a round
+   robin builder and a hedge / profit-lock calculator.
 
 The browser re-runs the sizing logic of :mod:`nba_quant.pricing.ontario_pricer`
 when you change books or bankroll; with the defaults (all nine Ontario books,
@@ -198,6 +200,7 @@ def singles_payload(priced: pd.DataFrame, players: pd.DataFrame) -> list[dict]:
             "risk": r.get("risk_flag") or "", "stake": _f(r.get("stake")) or 0.0,
             "book": r.get("best_book"), "am": r.get("best_american"), "dec": _f(r.get("best_decimal")),
             "guard": r.get("guard_reason") or "",
+            "role": (r.get("role_status") or "") if r["market_type"] == "prop" else "",
         }
         if r["market_type"] == "prop":
             stat = PROP_MARKET_STAT[r["market"]].lower()
@@ -210,6 +213,12 @@ def singles_payload(priced: pd.DataFrame, players: pd.DataFrame) -> list[dict]:
                 rec.update(pmin=_f(p["proj_min"]), proj=_f(p[f"proj_{stat}"]), avg10=_f(p.get(f"avg10_{stat}")),
                            q=[_f(p[f"sim_{stat}_p10"]), _f(p[f"sim_{stat}_p50"]), _f(p[f"sim_{stat}_p90"])],
                            starter=int(p["starter"]))
+                if not rec["role"] and p.get("role_status"):
+                    rec["role"] = str(p.get("role_status"))
+                rec["role_reason"] = str(p.get("role_reason") or "") if "role_reason" in p else ""
+                ts = p.get("today_starter") if "today_starter" in p else None
+                rec["today_starter"] = None if ts is None or (isinstance(ts, float) and math.isnan(ts)) else bool(ts)
+                rec["role_basis"] = str(p.get("role_basis") or "") if "role_basis" in p else ""
         out.append(rec)
     return out
 
@@ -261,15 +270,25 @@ def clv_payload(ledger: pd.DataFrame | None, sample: bool, info: dict | None = N
             "note": info.get("note"), "live_counts": info.get("live_counts")}
 
 
+def team_tagged(label: str, player: str | None, team: str | None) -> str:
+    """Insert the team tag after the player's name: ``Baylor Scheierman [BOS] Over 8.5 Points``."""
+    label, player, team = str(label or ""), str(player or "").strip(), str(team or "").strip().upper()
+    if not player or not team or f"[{team}]" in label or not label.startswith(player):
+        return label
+    return f"{player} [{team}]{label[len(player):]}"
+
+
 def parlay_payload(tickets: pd.DataFrame, legs: pd.DataFrame) -> dict:
     tk = []
     for r in (tickets.to_dict(orient="records") if tickets is not None and len(tickets) else []):
+        tlegs = [{**l, "label": team_tagged(l.get("label"), l.get("player"), l.get("team"))} for l in r["legs"]]
         tk.append({"n": int(r["n_legs"]), "book": r["book"], "book_display": r["book_display"],
                    "dec": _f(r["decimal"]), "joint": _f(r["joint_prob"]), "ev": _f(r["ev"]),
-                   "frac": _f(r["kelly_frac"]), "stake": _f(r["stake"]), "legs": r["legs"]})
+                   "frac": _f(r["kelly_frac"]), "stake": _f(r["stake"]), "legs": tlegs})
     rr = []
     for r in (legs.to_dict(orient="records") if legs is not None and len(legs) else []):
-        rr.append({"label": r["leg_label"], "eid": r["event_id"], "p": _f(r["model_p"]), "edge": _f(r["edge"]),
+        rr.append({"label": team_tagged(r["leg_label"], r.get("player"), r.get("team")), "eid": r["event_id"],
+                   "p": _f(r["model_p"]), "edge": _f(r["edge"]),
                    "prices": {d["book"]: d["decimal"] for d in r["ladder"] if d["book"] in ON_BOOKS}})
     return {"tickets": tk, "rr_candidates": rr, "n_eligible": len(rr)}
 
@@ -397,11 +416,23 @@ def board_table_html(board: list[dict], guards: list[dict]) -> str:
     return lead + _table(BOARD_COLS, rows, "board")
 
 
+ROLE_PILL = {"⬆️ PROMOTED": "good", "⬇️ DEMOTED": "bad", "⚠️ ROLE UNCONFIRMED": "warn", "REGULAR": ""}
+
+
+def role_badge_html(role: str | None, reason: str | None = None) -> str:
+    """Badge for the props table (empty for non-props)."""
+    if not role:
+        return ""
+    return (f'<span class="pill role {ROLE_PILL.get(role, "")}" title="{_e(reason or role)}">'
+            f'{_e(role)}</span>')
+
+
 def _edge_rows(singles: list[dict], kind: str) -> list[list[str]]:
     rows = []
     for s in sorted((x for x in singles if x["type"] == kind and x["flag"] == "actionable"),
                     key=lambda x: -(x["edge"] or 0)):
-        rows.append([_e(s["game"]), f'<b>{_e(s["label"])}</b>', f'{s["p"]:.3f}' if s["p"] is not None else "",
+        badge = f' {role_badge_html(s.get("role"), s.get("role_reason"))}' if kind == "prop" and s.get("role") else ""
+        rows.append([_e(s["game"]), f'<b>{_e(s["label"])}</b>{badge}', f'{s["p"]:.3f}' if s["p"] is not None else "",
                      f'{s["nv"]:.3f}' if s["nv"] is not None else "",
                      _e(f'{BOOK_DISPLAY.get(s["book"], s["book"])} {_am(s["am"])}'),
                      f'{s["edge"] * 100:+.1f}%' if s["edge"] is not None else "",
@@ -435,6 +466,23 @@ def static_clv_html(clv: dict) -> str:
     return _table(["Date", "Bet", "Entry implied", "Closing no-vig", "CLV", "Cum. expected CLV", "Cum. realized P&L"], rows)
 
 
+def static_props_html(singles: list[dict]) -> str:
+    """Server-rendered Player Props & Monte Carlo table, role badge included."""
+    rows = []
+    for s in sorted((x for x in singles if x["type"] == "prop" and x["flag"] == "actionable"),
+                    key=lambda x: -(x["edge"] or 0)):
+        rows.append([_e(s["game"]), f'<b>{_e(s["label"])}</b>', role_badge_html(s.get("role"), s.get("role_reason")),
+                     f'{s["pmin"]:.1f}' if s.get("pmin") is not None else "",
+                     f'{s["p"]:.3f}' if s["p"] is not None else "", f'{s["nv"]:.3f}' if s["nv"] is not None else "",
+                     _e(f'{BOOK_DISPLAY.get(s["book"], s["book"])} {_am(s["am"])}'),
+                     f'{s["edge"] * 100:+.1f}%' if s["edge"] is not None else "",
+                     _e(s["risk"] or "pass"), f'<b>${s["stake"]:,.2f}</b>'])
+    if not rows:
+        return '<div class="empty">No actionable edges at the configured floors.</div>'
+    return _table(["Game", "Pick", "Role", "Proj min", "Model p", "No-vig p", "Best Price", "Edge", "Risk gate",
+                   "Stake"], rows)
+
+
 def static_parlays_html(p: dict) -> str:
     if not p["tickets"]:
         return f'<div class="empty">No 2- or 3-leg ticket clears {par.PARLAY_MIN_EV:.0%} EV ({p["n_eligible"]} eligible legs).</div>'
@@ -460,7 +508,7 @@ def render_html(payload: dict, template: Path = TEMPLATE) -> str:
         "__GATE_BANNER__": gate_banner_html(payload["gate"], meta["sample"], meta.get("sample_label")),
         "__BOARD_TABLE__": board_table_html(payload["board"], payload["guards"]),
         "__GAME_EDGES__": static_edges_html(payload["singles"], "mainline"),
-        "__PROP_EDGES__": static_edges_html(payload["singles"], "prop"),
+        "__PROP_EDGES__": static_props_html(payload["singles"]),
         "__BACKTEST_STATIC__": static_backtest_html(payload["backtest"]),
         "__CLV_STATIC__": static_clv_html(payload["clv"]),
         "__PARLAYS_STATIC__": static_parlays_html(payload["parlays"]),
@@ -483,8 +531,10 @@ def price_and_gate(slate, offers: pd.DataFrame, odds_meta: dict, *, key_players:
                    injuries: pd.DataFrame | None, lineups: dict | None, cfg: PricingConfig = PricingConfig(),
                    gate_cfg: rg.GateConfig = rg.GateConfig(), now: datetime | None = None):
     """Offers -> priced singles, guards, gate result, parlays (all stakes final)."""
-    from nba_quant.slate import model_probs_for_offers
+    from nba_quant.slate import apply_role_context, model_probs_for_offers
     now = now or datetime.now(timezone.utc)
+    # tonight's roles (confirmed starting five + star absences / returns) before pricing props
+    apply_role_context(slate, lineups, injuries, key_players)
     mp = model_probs_for_offers(slate, offers)
     priced = price_offers(offers, mp, cfg)
     guards = rg.lineup_guard(slate.games, key_players, injuries, lineups, gate_cfg)

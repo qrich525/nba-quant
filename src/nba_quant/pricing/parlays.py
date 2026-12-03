@@ -33,9 +33,12 @@ TOP_PER_SIZE = 8
 
 
 def leg_label(r) -> str:
+    """``Baylor Scheierman [BOS] Over 8.5 Points`` for props (team tag when known), else the side."""
     mk = r["market"]
     if r.get("player"):
-        return f"{r['player']} {r['selection'].title()} {r['line']:g} {MARKET_LABEL.get(mk, mk)}"
+        team = str(r.get("team") or "").strip().upper()
+        tag = f" [{team}]" if team else ""
+        return f"{r['player']}{tag} {r['selection'].title()} {r['line']:g} {MARKET_LABEL.get(mk, mk)}"
     team = r.get("team") or r["selection"]
     if mk == "h2h":
         return f"{team} ML"
@@ -50,7 +53,8 @@ def eligible_legs(priced: pd.DataFrame, min_leg_edge: float = PARLAY_MIN_LEG_EDG
         return pd.DataFrame()
     p = priced
     guarded = p["guarded"].astype(bool) if "guarded" in p else pd.Series(False, index=p.index)
-    ok = (p["novig_source"].isin(LIQUID_SOURCES) & ~guarded & p["edge_flag"].ne(FLAG_STALE)
+    held = p["role_hold"].fillna(False).astype(bool) if "role_hold" in p else pd.Series(False, index=p.index)
+    ok = (p["novig_source"].isin(LIQUID_SOURCES) & ~guarded & ~held & p["edge_flag"].ne(FLAG_STALE)
           & p["edge"].ge(min_leg_edge - 1e-9) & p["model_p"].notna() & p["best_decimal"].notna())
     legs = p[ok].sort_values("edge", ascending=False).drop_duplicates("event_id")   # one leg per game
     legs = legs.copy()
@@ -84,7 +88,10 @@ def build_parlays(priced: pd.DataFrame, cfg: PricingConfig = PricingConfig(), *,
                           "decimal": dec, "joint_prob": joint, "ev": ev,
                           "event_ids": [l["event_id"] for l in ls],
                           "legs": [{"label": l["leg_label"], "event_id": l["event_id"], "prob": l["model_p"],
-                                    "edge": l["edge"],
+                                    "edge": l["edge"], "market": l["market"], "selection": l["selection"],
+                                    "line": None if l.get("line") is None or pd.isna(l.get("line")) else float(l["line"]),
+                                    "player": l.get("player") or "", "team": l.get("team") or "",
+                                    "game_label": l.get("game_label") or "", "role_status": l.get("role_status") or "",
                                     "decimal": next(d["decimal"] for d in l["ladder"] if d["book"] == book)}
                                    for l in ls]})
         cands.sort(key=lambda t: -t["ev"])
