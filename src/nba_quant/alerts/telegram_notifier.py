@@ -343,9 +343,39 @@ def play_card(p: dict, i: int, kelly_mult=0.25, bankroll: float | None = None) -
     head = f"{_keycap(i)} <b>{esc(p.get('label'))}</b>{role_tag(p.get('role'))}"
     if p.get("game"):
         head += f" · {esc(p.get('game'))}"
-    return (f"{head}\n"
+    card = (f"{head}\n"
             f"   📖 {esc(p.get('book'))} <b>{esc(fmt_american(p.get('american')))}</b> · "
             f"Edge <b>{esc(fmt_pct(p.get('edge')))}</b> · Stake <b>{esc(fmt_money(stake))}</b>{esc(pct)}")
+    line = confluence_line(p)
+    return f"{card}\n{line}" if line else card
+
+
+LOW_CONFLUENCE_TIERS = ("⚠️ LOW CONFLUENCE", "⛔ BLOCKED")
+
+
+def confluence_line(p: dict) -> str:
+    """``   🧭 <b>4.5/5 🔥</b> · ✅ Pinnacle · ✅ Lineup · ...`` (empty when the pick was not scored)."""
+    b = p.get("confluence_badge")
+    if not b:
+        return ""
+    s = p.get("confluence_summary") or ""
+    return f"   🧭 <b>{esc(b)}</b>" + (f" · {esc(s)}" if s else "")
+
+
+def confluence_sort_key(p: dict):
+    """Confluence score descending, then edge descending."""
+    c = _num(p.get("confluence_score"))
+    return (-(c if c is not None else -1.0), -(_num(p.get("edge")) or -1e9))
+
+
+def alert_eligible(p: dict) -> bool:
+    """Staked and not LOW CONFLUENCE / BLOCKED (those stay watch-only on the dashboard)."""
+    if (_num(p.get("stake")) or 0) <= 0:
+        return False
+    if p.get("confluence_tier") in LOW_CONFLUENCE_TIERS:
+        return False
+    c = _num(p.get("confluence_score"))
+    return not (p.get("confluence_tier") and c is not None and c < 3.0)
 
 
 def format_full_slate(data: dict, dashboard_url: str = DEFAULT_DASHBOARD_URL, top_n: int = TOP_PLAYS) -> list[str]:
@@ -360,16 +390,17 @@ def format_full_slate(data: dict, dashboard_url: str = DEFAULT_DASHBOARD_URL, to
         header += f"\n{src}"
     blocks = [header, gate_block(data.get("gate") or {}),
               guarded_block(data.get("guarded") or [], data.get("questionable") or [])]
-    plays = sorted((p for p in data.get("plays") or [] if (_num(p.get("stake")) or 0) > 0),
-                   key=lambda p: -(_num(p.get("edge")) or -1e9))
+    plays = sorted((p for p in data.get("plays") or [] if alert_eligible(p)), key=confluence_sort_key)
     n_staked = int(data.get("staked") if data.get("staked") is not None else len(plays))
     blocks.append(f"<b>🎯 TOP +EV PLAYS</b> ({min(top_n, len(plays))} of {n_staked} staked)\n{DIVIDER}")
     if plays:
         blocks.extend(play_card(p, i, data.get("kelly_mult", 0.25), data.get("bankroll"))
                       for i, p in enumerate(plays[:top_n], 1))
     else:
+        held = int(data.get("watch_only") or 0)
         why = "risk gate FAIL: every stake is $0" if str((data.get("gate") or {}).get("status")).upper() == "FAIL" \
-            else "no straight bet cleared the edge floor"
+            else (f"{held} edge(s) held watch-only by the confluence gate" if held
+                  else "no straight bet cleared the edge floor")
         blocks.append(f"<i>No staked plays ({esc(why)}).</i>")
     bankroll = _num(data.get("bankroll")) or 0.0
     total = _num(data.get("stake_total")) or 0.0

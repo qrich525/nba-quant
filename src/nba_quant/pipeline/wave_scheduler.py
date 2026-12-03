@@ -59,6 +59,7 @@ from nba_quant.feeds.injuries_lineups import InjuryLineupFeed, load_injuries_lin
 from nba_quant.ingest.espn_loader import EspnClient, normalize_abbr
 from nba_quant.pipeline import ledger as lg
 from nba_quant.pricing.ontario_pricer import PricingConfig
+from nba_quant.pricing.confluence import ConfluenceConfig
 
 logger = logging.getLogger(__name__)
 
@@ -242,6 +243,7 @@ class RunContext:
     dist_dir: Path | None = None
     odds_cache_dir: Path = oa.ODDS_CACHE_DIR
     cfg: PricingConfig = field(default_factory=PricingConfig)
+    confluence: ConfluenceConfig = field(default_factory=ConfluenceConfig)   # pre-alert confirmation gate
     n_sims: int = 10_000
     force: bool = False
     # injectable for tests (default: Phase 2 slate projection / key players from processed data)
@@ -376,7 +378,7 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
     cfg = replace(ctx.cfg, max_slate_exposure=room)
     final, guards, gate, tickets, legs = rep.price_and_gate(slate, offers, odds_meta, key_players=kp,
                                                            injuries=feed.injuries, lineups=feed.lineups,
-                                                           cfg=cfg, now=ctx.now)
+                                                           cfg=cfg, now=ctx.now, confluence_cfg=ctx.confluence)
     src = "live" if live else ("mock" if meta.get("mock") else "fixture")
     led, n_new, n_dup = lg.log_entries(led, final, slate_date=date_s, wave_id=wave["wave_id"], event_ids=wave_ids,
                                        placed_at=ctx.now, odds_source=src)
@@ -436,8 +438,12 @@ def full_slate_alert_data(ctx: RunContext, games: pd.DataFrame, wave: dict, fina
                       "book": BOOK_DISPLAY.get(r.get("best_book"), r.get("best_book")),
                       "american": r.get("best_american"), "edge": r.get("edge"), "stake": r.get("stake"),
                       "kelly_frac": r.get("kelly_frac"), "market_type": r.get("market_type"),
-                      "role": (r.get("role_status") or "") if r.get("market_type") == "prop" else ""})
-    plays.sort(key=lambda p: -(p["edge"] if p["edge"] is not None else -1e9))
+                      "role": (r.get("role_status") or "") if r.get("market_type") == "prop" else "",
+                      "confluence_score": r.get("confluence_score"), "confluence_tier": r.get("confluence_tier"),
+                      "confluence_badge": r.get("confluence_badge"),
+                      "confluence_summary": r.get("confluence_summary")})
+    plays = [p for p in plays if tg.alert_eligible(p)]
+    plays.sort(key=tg.confluence_sort_key)
     wave_ids = {str(e) for e in wave["event_ids"]}
     wg = guards[guards["event_id"].astype(str).isin(wave_ids)] if guards is not None and len(guards)         else pd.DataFrame(columns=["event_id", "guarded", "reason", "warnings"])
     g = wg[wg["guarded"].astype(bool)]
@@ -449,11 +455,19 @@ def full_slate_alert_data(ctx: RunContext, games: pd.DataFrame, wave: dict, fina
             "guarded": [{"game": labels.get(str(r["event_id"]), str(r["event_id"])), "reason": r.get("reason", "")}
                         for r in g.to_dict(orient="records")],
             "questionable": [w for ws in wg["warnings"] for w in (ws or [])],
-            "plays": plays[:tg.TOP_PLAYS * 2], "staked": len(plays),
+            "plays": plays[:tg.TOP_PLAYS * 2], "staked": len(plays), "watch_only": _watch_only(final),
             "stake_total": round(float(sum(p["stake"] or 0 for p in plays)), 2),
             "bankroll": float(ctx.cfg.bankroll), "kelly_mult": float(ctx.cfg.kelly_mult),
             "parlays": int(len(tickets)) if tickets is not None else 0, "odds_source": odds_source,
             "parlay_tickets": _alert_tickets(tickets)}
+
+
+def _watch_only(final: pd.DataFrame | None) -> int:
+    """Edges the confluence gate zeroed (LOW CONFLUENCE / BLOCKED) that would otherwise have been staked."""
+    if final is None or not len(final) or "stake_pre_confluence" not in final:
+        return 0
+    pre = pd.to_numeric(final["stake_pre_confluence"], errors="coerce").fillna(0.0)
+    return int(((pre > 0) & final["confluence_tier"].isin(tg.LOW_CONFLUENCE_TIERS)).sum())
 
 
 def _alert_tickets(tickets: pd.DataFrame | None) -> list[dict]:

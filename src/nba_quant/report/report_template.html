@@ -310,6 +310,7 @@ function recalc(r){
   x.risk = isLiquid(r.src) ? "" : (r.src==="single_book" ? "Unverified Single Book" : "No Sharp/Consensus Market");
   if(r.guard) x.risk = r.guard;
   else if(r.type==="prop" && r.role==="⚠️ ROLE UNCONFIRMED") x.risk = "⚠️ ROLE UNCONFIRMED";   // held at $0 until the lineup posts
+  else if(r.ctier && (r.cblock || !(fin(r.cscore) && r.cscore>=3-TOL))) x.risk = r.cblock ? "⛔ CONFLUENCE BLOCK" : "⚠️ LOW CONFLUENCE";   // confluence gate: watch-only at $0
   let f = (x.flag==="actionable" && !x.risk) ? kellyFrac(r.p, x.dec, state.kelly, K.max_stake) : 0;
   if(GATE_FAIL && f>0){ f=0; x.risk="Risk Gate FAIL"; }
   x.stake = floor2(f*state.bankroll); x.pre = x.stake; x.capped=false;
@@ -360,9 +361,13 @@ const ROLE_CLS = {"⬆️ PROMOTED":"good", "⬇️ DEMOTED":"bad", "⚠️ ROLE
 const rolePill = (r, why) => r ? `<span class="pill role ${ROLE_CLS[r]||""}" title="${esc(why||r)}">${esc(r)}</span>` : "";
 const priceCell = x => x.book ? `${esc(BOOK_NAME[x.book])} <b>${esc(am(x.am))}</b> <span class="note">${x.dec.toFixed(2)}</span>` : `<span class="note">none of your books</span>`;
 
-function visible(rows){ return rows.filter(x=> state.showAll || x.flag==="actionable").sort((a,b)=>(fin(b.edge)?b.edge:-1e9)-(fin(a.edge)?a.edge:-1e9)); }
+const confScore = x => fin(x.r.cscore) ? x.r.cscore : -1;
+function visible(rows){ return rows.filter(x=> state.showAll || x.flag==="actionable").sort((a,b)=>(confScore(b)-confScore(a)) || ((fin(b.edge)?b.edge:-1e9)-(fin(a.edge)?a.edge:-1e9))); }
+const CONF_CLS = {"🔥 HIGH CONFLUENCE":"good", "✅ CONFIRMED":"info", "⚠️ LOW CONFLUENCE":"warn", "⛔ BLOCKED":"bad"};
+const confCell = r => !r.cbadge ? "" : `<span class="pill conf ${CONF_CLS[r.ctier]||""}" title="${esc(r.ctier+"\n"+(r.cchecks||[]).map(c=>`${c.icon} ${c.label} (${c.points>=0?"+":""}${c.points.toFixed(1)}): ${c.detail}`).join("\n"))}">${esc(r.cbadge)}</span>`+((r.ctier==="⚠️ LOW CONFLUENCE"||r.ctier==="⛔ BLOCKED")?' <span class="pill warn">watch only</span>':"")+`<div class="note conf-sum">${esc(r.csum||"")}</div>`;
 function edgeCols(kind){
-  const c = [{h:"Game", f:x=>esc(x.r.game)}, {h:"Pick", f:x=>`<b>${esc(x.r.label)}</b>`}];
+  const c = [{h:"Game", f:x=>esc(x.r.game)}, {h:"Pick", f:x=>`<b>${esc(x.r.label)}</b>`},
+             {h:"Confluence", title:"5-pillar pre-alert checklist: Sharp anchor · Lineup · Role · Rest/Matchup · Role depth. >= 4.0 HIGH, 3.0-3.5 CONFIRMED, < 3.0 watch-only at $0. Hover for detail.", f:x=>confCell(x.r)}];
   if(kind==="prop") c.push({h:"Role", title:"Tonight's role vs. last game: PROMOTED / DEMOTED / ROLE UNCONFIRMED (held at $0 until the lineup posts) / REGULAR", f:x=>rolePill(x.r.role, x.r.role_reason)},
                            {h:"Proj min", num:true, f:x=>esc(fin(x.r.pmin)?x.r.pmin.toFixed(1):"")},
                            {h:"Proj", num:true, title:"Projected mean", f:x=>esc(fin(x.r.proj)?x.r.proj.toFixed(1):"")},

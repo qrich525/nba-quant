@@ -22,6 +22,7 @@ from nba_quant import PROJECT_ROOT
 from nba_quant.alerts import telegram_notifier as tg
 from nba_quant.pipeline import ledger as lg
 from nba_quant.pipeline import wave_scheduler as ws
+from nba_quant.pricing.confluence import ConfluenceConfig
 from test_phase4_pipeline import DAY, FIX, et, make_ctx  # noqa: E402  (shared Phase 4 fakes)
 
 WORKFLOW = PROJECT_ROOT / ".github" / "workflows" / "nba_quant_pipeline.yml"
@@ -265,7 +266,8 @@ def test_scheduler_dry_run_alerts_writes_payload_file(tmp_path):
     assert "2026-11-27|wave_1900|full_slate" in txt and "validation: OK" in txt
     assert "MIA @ NYK" in txt and "Bam Adebayo (MIA) OUT" in txt                   # guarded game
     assert "Ausar Thompson (DET) QUESTIONABLE" in txt and "🟡 WARN" in txt
-    assert "TOP +EV PLAYS" in txt and "Stake" in txt and "nba-quant.pages.dev" in txt
+    # the fake slate's edges all score < 3.0 / 5 (or hit a hard block), so the confluence gate keeps them off
+    assert "TOP +EV PLAYS" in txt and "held watch-only by the confluence gate" in txt and "nba-quant.pages.dev" in txt
     assert "MEM @ MIN" not in txt                                                   # other wave's game
     state = json.loads(ctx.state_path.read_text(encoding="utf-8"))
     assert state["alerts"]["2026-11-27|wave_1900|full_slate"]["status"] == "dry_run"
@@ -288,7 +290,8 @@ def test_scheduler_alert_dedupe_survives_forced_reruns(tmp_path):
 
 def test_grade_recap_waits_for_the_last_wave(tmp_path):
     sess = FakeTelegram()
-    ctx = alert_ctx(tmp_path, et(18, 20), telegram_session=sess)
+    # recap plumbing needs staked bets: the confluence gate only scores here
+    ctx = alert_ctx(tmp_path, et(18, 20), telegram_session=sess, confluence=ConfluenceConfig(enabled=False))
     ws.dispatch(ctx, "full_slate", "wave_1900")
     ws.dispatch(replace(ctx, now=et(18, 50).to_pydatetime()), "closing_snapshot", "wave_1900")
     morning = replace(ctx, now=et(9, 0, day=28).to_pydatetime())

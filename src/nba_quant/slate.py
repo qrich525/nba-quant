@@ -185,6 +185,14 @@ def project_slate(date=None, *, team_featured: pd.DataFrame | None = None,
         "pred_spread": pred["PRED_SPREAD_MARGIN"].to_numpy(), "pred_total": pred["PRED_TOTAL_PTS"].to_numpy(),
         "p_home_win": pred["P_HOME_WIN"].to_numpy(),
     })
+    # confluence context: schedule density, altitude, pre-game opponent-adjusted DRTG / pace, sample size
+    for side, pre in (("home", "H_"), ("away", "A_")):
+        for col, src in (("3in4", "IS_3_IN_4"), ("4in6", "IS_4_IN_6"), ("alt_away", "IS_ALTITUDE_AWAY"),
+                         ("drtg", "PRE_ADJ_DRTG_EWM"), ("pace", "PRE_ADJ_PACE_EWM"), ("gp", "GP_SEASON")):
+            gm[f"{side}_{col}"] = frame[pre + src].to_numpy() if pre + src in frame else np.nan
+    gm["lg_rtg"] = frame["LG_RTG_PRE"].to_numpy() if "LG_RTG_PRE" in frame else np.nan
+    gm["lg_pace"] = frame["LG_PACE_PRE"].to_numpy() if "LG_PACE_PRE" in frame else np.nan
+    gm["min_season_gp"] = frame["MIN_SEASON_GP"].to_numpy() if "MIN_SEASON_GP" in frame else np.nan
     cup = games.set_index("GAME_ID")["IS_NBA_CUP"]
     gm["is_cup"] = gm["event_id"].map(cup).fillna(0).astype(int)
     gm["game_label"] = gm["away"] + " @ " + gm["home"]
@@ -211,6 +219,18 @@ def project_slate(date=None, *, team_featured: pd.DataFrame | None = None,
     _fill_projection_cols(players, proj, sims, feats)
     for col, src in ROLE_COLS.items():
         players[col] = feats[src].to_numpy() if src in feats else np.nan
+    # per-36 form for the confluence gate: last-10 average vs the shrunk EWM rate
+    min_l10 = pd.to_numeric(feats["MIN_L10"], errors="coerce").to_numpy("float64") if "MIN_L10" in feats \
+        else np.full(len(feats), np.nan)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        for s in PROP_STATS:
+            parts = ["PTS", "REB", "AST"] if s == "PRA" else [s]
+            if all(f"AVG10_{p}" in feats for p in parts):
+                avg = sum(pd.to_numeric(feats[f"AVG10_{p}"], errors="coerce").to_numpy("float64") for p in parts)
+                players[f"r36_l10_{s.lower()}"] = np.where(min_l10 > 0, avg / min_l10 * 36.0, np.nan)
+            if all(f"RATE_{p}" in feats for p in parts):
+                players[f"r36_ewm_{s.lower()}"] = 36.0 * sum(
+                    pd.to_numeric(feats[f"RATE_{p}"], errors="coerce").to_numpy("float64") for p in parts)
     players["today_starter"] = None
     players["role_status"] = ROLE_REGULAR
     players["role_reason"] = ""

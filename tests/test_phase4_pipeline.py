@@ -23,6 +23,7 @@ from nba_quant.feeds import odds_api as oa
 from nba_quant.pipeline import ledger as lg
 from nba_quant.pipeline import wave_scheduler as ws
 from nba_quant.pricing import risk_gate as rg
+from nba_quant.pricing.confluence import ConfluenceConfig
 from nba_quant.pricing.ontario_pricer import PricingConfig
 from nba_quant.report import build_html_report as rep
 
@@ -503,7 +504,9 @@ def test_entry_ids_dedupe_forced_reruns():
 # End to end: full_slate -> closing_snapshot -> grade_clv (+ idempotency)
 # --------------------------------------------------------------------------- #
 def test_wave_pipeline_end_to_end_with_dedup_and_force(tmp_path):
-    ctx = make_ctx(tmp_path, et(18, 20))
+    # ledger / CLV / grading plumbing: the confluence gate only scores here (it is exercised end to end in
+    # tests/test_confluence.py, where it holds these fake-slate picks at $0)
+    ctx = make_ctx(tmp_path, et(18, 20), confluence=ConfluenceConfig(enabled=False))
     r = ws.dispatch(ctx, "full_slate", "wave_1900")[0]
     assert r["status"] == "ok" and r["sample"] and r["gate"] == rg.WARN and not r["outside_window"]
     assert r["guarded"] == ["401909326"]                          # Bam Adebayo OUT (new absence)

@@ -41,6 +41,7 @@ import pandas as pd
 from nba_quant import PROCESSED_DIR, PROJECT_ROOT
 from nba_quant.models import OUTPUTS_DIR
 from nba_quant.pricing import clv as clv_mod
+from nba_quant.pricing import confluence as cf
 from nba_quant.pricing import parlays as par
 from nba_quant.pricing import risk_gate as rg
 from nba_quant.pricing.ontario_pricer import (BOOK_DISPLAY, LIQUID_SOURCES, MAINLINE_MARKETS, MARKET_LABEL,
@@ -201,6 +202,11 @@ def singles_payload(priced: pd.DataFrame, players: pd.DataFrame) -> list[dict]:
             "book": r.get("best_book"), "am": r.get("best_american"), "dec": _f(r.get("best_decimal")),
             "guard": r.get("guard_reason") or "",
             "role": (r.get("role_status") or "") if r["market_type"] == "prop" else "",
+            "cscore": _f(r.get("confluence_score")), "ctier": r.get("confluence_tier") or "",
+            "cbadge": r.get("confluence_badge") or "", "csum": r.get("confluence_summary") or "",
+            "cblock": bool(r.get("confluence_block")) if r.get("confluence_block") is not None else False,
+            "cchecks": [{"icon": c["icon"], "label": c["label"], "points": c["points"], "detail": c["detail"]}
+                        for c in (r.get("confluence_checks") or [])],
         }
         if r["market_type"] == "prop":
             stat = PROP_MARKET_STAT[r["market"]].lower()
@@ -427,12 +433,29 @@ def role_badge_html(role: str | None, reason: str | None = None) -> str:
             f'{_e(role)}</span>')
 
 
+CONF_PILL = {cf.TIER_HIGH: "good", cf.TIER_CONFIRMED: "info", cf.TIER_LOW: "warn", cf.TIER_BLOCKED: "bad"}
+
+
+def confluence_badge_html(s: dict) -> str:
+    """``4.5/5 🔥`` pill (hover: per-pillar detail) plus the inline checklist line."""
+    if not s.get("cbadge"):
+        return ""
+    tip = "\n".join(f'{c["icon"]} {c["label"]} ({c["points"]:+.1f}): {c["detail"]}' for c in s.get("cchecks") or [])
+    watch = ' <span class="pill warn">watch only</span>' if s.get("ctier") in (cf.TIER_LOW, cf.TIER_BLOCKED) else ""
+    return (f'<span class="pill conf {CONF_PILL.get(s.get("ctier"), "")}" title="{_e(s.get("ctier"))}\n{_e(tip)}">'
+            f'{_e(s["cbadge"])}</span>{watch}<div class="note conf-sum">{_e(s.get("csum"))}</div>')
+
+
+def _conf_key(x: dict):
+    return (-(x.get("cscore") if x.get("cscore") is not None else -1), -(x["edge"] or 0))
+
+
 def _edge_rows(singles: list[dict], kind: str) -> list[list[str]]:
     rows = []
-    for s in sorted((x for x in singles if x["type"] == kind and x["flag"] == "actionable"),
-                    key=lambda x: -(x["edge"] or 0)):
+    for s in sorted((x for x in singles if x["type"] == kind and x["flag"] == "actionable"), key=_conf_key):
         badge = f' {role_badge_html(s.get("role"), s.get("role_reason"))}' if kind == "prop" and s.get("role") else ""
-        rows.append([_e(s["game"]), f'<b>{_e(s["label"])}</b>{badge}', f'{s["p"]:.3f}' if s["p"] is not None else "",
+        rows.append([_e(s["game"]), f'<b>{_e(s["label"])}</b>{badge}', confluence_badge_html(s),
+                     f'{s["p"]:.3f}' if s["p"] is not None else "",
                      f'{s["nv"]:.3f}' if s["nv"] is not None else "",
                      _e(f'{BOOK_DISPLAY.get(s["book"], s["book"])} {_am(s["am"])}'),
                      f'{s["edge"] * 100:+.1f}%' if s["edge"] is not None else "",
@@ -444,7 +467,8 @@ def static_edges_html(singles: list[dict], kind: str) -> str:
     rows = _edge_rows(singles, kind)
     if not rows:
         return '<div class="empty">No actionable edges at the configured floors.</div>'
-    return _table(["Game", "Pick", "Model p", "No-vig p", "Best Price", "Edge", "Risk gate", "Stake"], rows)
+    return _table(["Game", "Pick", "Confluence", "Model p", "No-vig p", "Best Price", "Edge", "Risk gate", "Stake"],
+                  rows)
 
 
 def static_backtest_html(bt: dict) -> str:
@@ -469,9 +493,9 @@ def static_clv_html(clv: dict) -> str:
 def static_props_html(singles: list[dict]) -> str:
     """Server-rendered Player Props & Monte Carlo table, role badge included."""
     rows = []
-    for s in sorted((x for x in singles if x["type"] == "prop" and x["flag"] == "actionable"),
-                    key=lambda x: -(x["edge"] or 0)):
+    for s in sorted((x for x in singles if x["type"] == "prop" and x["flag"] == "actionable"), key=_conf_key):
         rows.append([_e(s["game"]), f'<b>{_e(s["label"])}</b>', role_badge_html(s.get("role"), s.get("role_reason")),
+                     confluence_badge_html(s),
                      f'{s["pmin"]:.1f}' if s.get("pmin") is not None else "",
                      f'{s["p"]:.3f}' if s["p"] is not None else "", f'{s["nv"]:.3f}' if s["nv"] is not None else "",
                      _e(f'{BOOK_DISPLAY.get(s["book"], s["book"])} {_am(s["am"])}'),
@@ -479,7 +503,7 @@ def static_props_html(singles: list[dict]) -> str:
                      _e(s["risk"] or "pass"), f'<b>${s["stake"]:,.2f}</b>'])
     if not rows:
         return '<div class="empty">No actionable edges at the configured floors.</div>'
-    return _table(["Game", "Pick", "Role", "Proj min", "Model p", "No-vig p", "Best Price", "Edge", "Risk gate",
+    return _table(["Game", "Pick", "Role", "Confluence", "Proj min", "Model p", "No-vig p", "Best Price", "Edge", "Risk gate",
                    "Stake"], rows)
 
 
@@ -529,7 +553,8 @@ def _read_json(path: Path | None):
 
 def price_and_gate(slate, offers: pd.DataFrame, odds_meta: dict, *, key_players: pd.DataFrame,
                    injuries: pd.DataFrame | None, lineups: dict | None, cfg: PricingConfig = PricingConfig(),
-                   gate_cfg: rg.GateConfig = rg.GateConfig(), now: datetime | None = None):
+                   gate_cfg: rg.GateConfig = rg.GateConfig(), now: datetime | None = None,
+                   confluence_cfg: cf.ConfluenceConfig = cf.ConfluenceConfig()):
     """Offers -> priced singles, guards, gate result, parlays (all stakes final)."""
     from nba_quant.slate import apply_role_context, model_probs_for_offers
     now = now or datetime.now(timezone.utc)
@@ -538,6 +563,9 @@ def price_and_gate(slate, offers: pd.DataFrame, odds_meta: dict, *, key_players:
     mp = model_probs_for_offers(slate, offers)
     priced = price_offers(offers, mp, cfg)
     guards = rg.lineup_guard(slate.games, key_players, injuries, lineups, gate_cfg)
+    # second-confirmation gate: < 3.0 / 5 confluence or a hard block -> $0.00 watch-only, before the slate cap
+    priced = cf.apply_confluence(priced, games=slate.games, players=slate.players, guards=guards,
+                                 key_players=key_players, injuries=injuries, cfg=confluence_cfg)
     kw = dict(odds_fetched_at=odds_meta.get("fetched_at"), now=now, team_proj=slate.games,
               prop_proj=slate.players, sample_odds=bool(odds_meta.get("sample")),
               injuries_available=injuries is not None, lineups_available=lineups is not None)

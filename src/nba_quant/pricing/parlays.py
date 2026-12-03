@@ -54,6 +54,9 @@ def eligible_legs(priced: pd.DataFrame, min_leg_edge: float = PARLAY_MIN_LEG_EDG
     p = priced
     guarded = p["guarded"].astype(bool) if "guarded" in p else pd.Series(False, index=p.index)
     held = p["role_hold"].fillna(False).astype(bool) if "role_hold" in p else pd.Series(False, index=p.index)
+    # confluence gate: LOW CONFLUENCE / BLOCKED legs are watch-only, never parlayed
+    if "confluence_tier" in p:
+        held = held | p["confluence_tier"].isin(["⚠️ LOW CONFLUENCE", "⛔ BLOCKED"])
     ok = (p["novig_source"].isin(LIQUID_SOURCES) & ~guarded & ~held & p["edge_flag"].ne(FLAG_STALE)
           & p["edge"].ge(min_leg_edge - 1e-9) & p["model_p"].notna() & p["best_decimal"].notna())
     legs = p[ok].sort_values("edge", ascending=False).drop_duplicates("event_id")   # one leg per game
