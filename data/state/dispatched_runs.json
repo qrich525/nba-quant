@@ -2088,6 +2088,34 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-12-03|wave_2200|grade_clv": {
+   "date": "2026-12-03",
+   "wave_id": "wave_2200",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-12-04T15:02:18.756281+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_2200",
+    "graded": 2,
+    "parlays_graded": 0,
+    "grades": {
+     "LOSS": 1,
+     "WIN": 1
+    },
+    "not_final": [],
+    "mean_clv_prob": 0.0,
+    "live_counts": {
+     "n": 54,
+     "open": 0,
+     "closed": 0,
+     "graded": 54
+    },
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
@@ -2274,6 +2302,14 @@
    "attempts": 1,
    "sent_at": "2026-12-04T02:22:53+00:00",
    "updated_at": "2026-12-04T02:22:53+00:00"
+  },
+  "2026-12-03|slate|grade_clv": {
+   "status": "sent",
+   "kind": "grade_clv",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-04T15:02:25+00:00",
+   "updated_at": "2026-12-04T15:02:25+00:00"
   }
  }
 }
