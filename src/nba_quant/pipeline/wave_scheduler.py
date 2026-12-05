@@ -58,6 +58,7 @@ from nba_quant.feeds import odds_api as oa
 from nba_quant.feeds.injuries_lineups import InjuryLineupFeed, load_injuries_lineups
 from nba_quant.ingest.espn_loader import EspnClient, normalize_abbr
 from nba_quant.pipeline import ledger as lg
+from nba_quant.pricing import clv_maturity as cm
 from nba_quant.pricing.ontario_pricer import PricingConfig
 from nba_quant.pricing.confluence import ConfluenceConfig
 
@@ -175,11 +176,13 @@ class DispatchState:
         self.path = Path(path)
         self.runs: dict[str, dict] = {}
         self.alerts: dict[str, dict] = {}       # Phase 5: Telegram alert dedupe, same key format
+        self.clv_milestones_notified: list[int] = []   # live-sample review milestones already announced
         if self.path.exists():
             try:
                 raw = json.loads(self.path.read_text(encoding="utf-8"))
                 self.runs = raw.get("runs", {})
                 self.alerts = raw.get("alerts", {})
+                self.clv_milestones_notified = sorted({int(m) for m in raw.get("clv_milestones_notified", [])})
             except (OSError, ValueError):
                 logger.warning("unreadable %s; starting a fresh dispatch log", self.path)
 
@@ -197,8 +200,9 @@ class DispatchState:
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps({"runs": self.runs, "alerts": self.alerts}, indent=1, default=str),
-                       encoding="utf-8")
+        tmp.write_text(json.dumps({"runs": self.runs, "alerts": self.alerts,
+                                   "clv_milestones_notified": sorted(self.clv_milestones_notified)},
+                                  indent=1, default=str), encoding="utf-8")
         os.replace(tmp, self.path)
 
 
@@ -321,12 +325,14 @@ def clv_source(ctx: RunContext, ledger: pd.DataFrame) -> tuple[pd.DataFrame | No
     real = ledger[ledger["odds_source"] == "live"] if ledger is not None and len(ledger) and "odds_source" in ledger         else lg.empty_ledger()
     n_other = 0 if ledger is None else int(len(ledger) - len(real))
     counts = lg.ledger_counts(real)
+    mat = cm.maturity(real)                 # live graded WIN / LOSS / PUSH only (VOID never counts)
+    counts["live_graded"] = mat["n"]
     extra = f" (+{n_other} fixture/mock entries not counted)" if n_other else ""
-    if counts["graded"] >= lg.LIVE_CLV_MIN_GRADED:
+    if mat["n"] >= lg.LIVE_CLV_MIN_GRADED:
         return lg.ledger_for_clv_tab(real), {
-            "source": "live", "live_counts": counts,
+            "source": "live", "live_counts": counts, "maturity": mat,
             "note": f"Live tracked bets: {counts['graded']} graded, {counts['closed']} closed, {counts['open']} open{extra}."}
-    return _demo_ledger(ctx), {"source": "demo", "live_counts": counts,
+    return _demo_ledger(ctx), {"source": "demo", "live_counts": counts, "maturity": mat,
                                "note": f"{counts['n']} live bet(s) tracked, {counts['graded']} graded{extra}: showing "
                                        f"the demo ledger until {lg.LIVE_CLV_MIN_GRADED} live bets are graded."}
 
@@ -598,8 +604,11 @@ def send_alerts(ctx: RunContext, state: DispatchState, res: dict, waves: pd.Data
                                        bankroll=ctx.cfg.bankroll, live_target=lg.LIVE_CLV_MIN_GRADED,
                                        parlays=lg.load_parlays(parlay_ledger_path(ctx)))
             data["waves"] = list(waves["wave_id"])
+            # one-time review callout: milestones (75 / 150 / 300) crossed and not yet announced
+            data["milestones_new"] = cm.new_milestones(data["live_graded"], state.clv_milestones_notified)
             msgs = tg.format_grade_recap(data, ctx.telegram.dashboard_url)
-            return tg.deliver(key, "grade_clv", msgs, state=state, **kw)
+            meta = {"clv_milestones": data["milestones_new"]} if data["milestones_new"] else None
+            return tg.deliver(key, "grade_clv", msgs, state=state, meta=meta, **kw)
     except Exception as e:  # noqa: BLE001 - alerts never fail a pipeline run
         logger.error("alert for %s %s failed: %s", res.get("wave_id"), res.get("mode"), type(e).__name__)
         return {"alert": "error", "error": type(e).__name__}

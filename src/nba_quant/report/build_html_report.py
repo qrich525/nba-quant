@@ -41,6 +41,7 @@ import pandas as pd
 from nba_quant import PROCESSED_DIR, PROJECT_ROOT
 from nba_quant.models import OUTPUTS_DIR
 from nba_quant.pricing import clv as clv_mod
+from nba_quant.pricing import clv_maturity as cm
 from nba_quant.pricing import confluence as cf
 from nba_quant.pricing import parlays as par
 from nba_quant.pricing import risk_gate as rg
@@ -273,7 +274,8 @@ def clv_payload(ledger: pd.DataFrame | None, sample: bool, info: dict | None = N
     info = info or {}
     return {"rows": rows, "summary": summ, "sample": sample,
             "source": info.get("source", "demo" if sample else "supplied"),
-            "note": info.get("note"), "live_counts": info.get("live_counts")}
+            "note": info.get("note"), "live_counts": info.get("live_counts"),
+            "maturity": info.get("maturity") or cm.maturity(None)}
 
 
 def team_tagged(label: str, player: str | None, team: str | None) -> str:
@@ -482,6 +484,51 @@ def static_backtest_html(bt: dict) -> str:
     return _table(["Metric", "Value"], [[_e(a), _e(b)] for a, b in rows])
 
 
+def _pct_or_na(v, digits: int = 1, sign: bool = False) -> str:
+    if v is None or (isinstance(v, float) and not np.isfinite(v)):
+        return "n/a"
+    return f"{v * 100:{'+' if sign else ''}.{digits}f}%"
+
+
+MATURITY_COLORS = {"demo": ("var(--chip)", "var(--muted)"), "building": ("var(--warn-soft)", "var(--warn)"),
+                   "early": ("var(--accent-soft)", "var(--accent)"), "meaningful": ("var(--good-soft)", "var(--good)"),
+                   "high": ("var(--good)", "#fff")}
+
+
+def clv_maturity_html(mat: dict | None) -> str:
+    """Sample Maturity & Review Status banner (top of the Backtest & CLV Diagnostics tab)."""
+    mat = mat or cm.maturity(None)
+    n = int(mat.get("n") or 0)
+    rt = int(mat.get("review_target") or cm.REVIEW_TARGET)
+    ht = int(mat.get("high_target") or cm.HIGH_TARGET)
+    bg, fg = MATURITY_COLORS.get(mat.get("key"), MATURITY_COLORS["demo"])
+
+    def bar(label: str, target: int) -> str:
+        pct = min(n / target, 1.0) if target else 0.0
+        return (f'<div class="lbl">{_e(label)}</div><div class="track"><div class="fill{" best" if pct >= 1 else ""}" '
+                f'style="width:{pct * 100:.1f}%"></div><div class="val">{min(n, target)} / {target}</div></div>')
+
+    rows = []
+    bd = mat.get("breakdown") or {}
+    for key, name in (("mainlines", "Mainlines"), ("props", "Player Props"), ("all", "All live bets")):
+        s = bd.get(key) or {}
+        rows.append([f"<b>{_e(name)}</b>" if key != "all" else _e(name), str(int(s.get("n") or 0)),
+                     _e(f'{int(s.get("wins") or 0)}-{int(s.get("losses") or 0)}-{int(s.get("pushes") or 0)}'),
+                     _e(_pct_or_na(s.get("win_pct"))), _e(_pct_or_na(s.get("roi"), sign=True)),
+                     _e(_pct_or_na(s.get("avg_clv_pct"), 2, sign=True))])
+    table = _table(["Segment", "Live graded", "W-L-P", "Win %", "ROI", "Avg CLV %"], rows)
+    return (f'<div class="card" id="clv-maturity-banner" data-tier="{_e(mat.get("key"))}" '
+            f'style="border-left:5px solid {fg}">'
+            f'<h3 style="margin-top:2px">Sample Maturity &amp; Review Status</h3>'
+            f'<div class="row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 8px">'
+            f'<span class="badge" style="background:{bg};color:{fg};font-weight:700;font-size:13px">'
+            f'{_e(mat.get("badge"))}</span><span><b>{n}</b> live graded bet(s) · {_e(mat.get("label"))}</span></div>'
+            f'<div class="bars">{bar("Meaningful review sample", rt)}{bar("High-confidence sample", ht)}</div>'
+            f'{table}<div class="note" style="margin-top:6px">Counts only bets priced off live odds and graded '
+            f'WIN / LOSS / PUSH (VOID and mock / fixture runs excluded). Win % = W / (W + L). Review shrinkage '
+            f'weights and edge floors once a segment reaches {rt} graded bets.</div></div>')
+
+
 def static_clv_html(clv: dict) -> str:
     if not clv["rows"]:
         return '<div class="empty">No graded bets yet.</div>'
@@ -535,6 +582,7 @@ def render_html(payload: dict, template: Path = TEMPLATE) -> str:
         "__PROP_EDGES__": static_props_html(payload["singles"]),
         "__BACKTEST_STATIC__": static_backtest_html(payload["backtest"]),
         "__CLV_STATIC__": static_clv_html(payload["clv"]),
+        "__CLV_MATURITY__": clv_maturity_html(payload["clv"].get("maturity")),
         "__PARLAYS_STATIC__": static_parlays_html(payload["parlays"]),
     }
     for k, v in subs.items():

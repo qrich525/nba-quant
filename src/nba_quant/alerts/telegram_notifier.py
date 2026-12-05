@@ -460,9 +460,8 @@ def grade_recap_data(ledger, day: str, *, bankroll: float = 1000.0, unit_pct: fl
     clv = pd.to_numeric(g["clv_pct"], errors="coerce").dropna() if len(g) else pd.Series(dtype=float)
     unit = bankroll * unit_pct
     sources = sorted(set(g["odds_source"].dropna().astype(str))) if len(g) and "odds_source" in g else []
-    live_graded = 0
-    if len(led) and "odds_source" in led:
-        live_graded = int(((led["odds_source"] == "live") & (led["status"] == "graded")).sum())
+    from nba_quant.pricing import clv_maturity as cm
+    live_graded = cm.count_live_graded(led)      # live odds, graded WIN / LOSS / PUSH (no VOID, no mock)
     parlay_bets = []
     if parlays is not None and len(parlays):
         pg = parlays[(parlays["slate_date"].astype(str) == day) & (parlays["status"] == "graded")]
@@ -503,12 +502,9 @@ def format_grade_recap(data: dict, dashboard_url: str = DEFAULT_DASHBOARD_URL,
              f"on {esc(fmt_money(data.get('risked')))} risked",
              f"📐 Avg realized CLV: <b>{esc(fmt_pct(data.get('avg_clv_pct'), 2))}</b>"
              f" ({int(data.get('n_clv') or 0)} bet(s) with a closing price)"]
-    lg_, tgt = int(data.get("live_graded") or 0), int(data.get("live_target") or LIVE_CLV_TARGET)
-    if lg_ >= tgt:
-        stats.append(f"🔓 Live CLV tracking: <b>{lg_} / {tgt} live bets</b> · dashboard CLV tab shows real bets")
-    else:
-        stats.append(f"🔒 Live CLV tracking: <b>{lg_} / {tgt} live bets</b> graded "
-                     f"({tgt - lg_} to go before the CLV tab switches to real bets)")
+    from nba_quant.pricing import clv_maturity as cm
+    lg_ = int(data.get("live_graded") or 0)
+    stats.append(f"🧪 <b>{esc(cm.sample_line(lg_))}</b>\n🏷️ {esc(cm.tier(lg_)['label'])}")
     parlays = data.get("parlays") or []
     if parlays:
         pw = sum(b.get("grade") == "WIN" for b in parlays)
@@ -516,7 +512,15 @@ def format_grade_recap(data: dict, dashboard_url: str = DEFAULT_DASHBOARD_URL,
         pv = sum(b.get("grade") in ("VOID", "PUSH") for b in parlays)
         stats.append(f"🎟️ Parlays: <b>{pw}-{pl_}-{pv}</b> · Net <b>{esc(fmt_money(data.get('parlay_pnl'), sign=True))}</b>"
                      f" on {esc(fmt_money(data.get('parlay_risked')))} risked")
-    blocks = [header, "\n".join(stats)]
+    blocks = [header]
+    reached = [int(m) for m in data.get("milestones_new") or []]
+    if reached:
+        top = max(reached)
+        blocks.append(f"📊 <b>REVIEW MILESTONE REACHED</b> · <b>{top} live graded bets</b>\n{DIVIDER}\n"
+                      f"{esc(cm.MILESTONE_TEXT.get(top, 'ready for a full CLV & calibration review'))}.\n"
+                      f"Review CLV, calibration, shrinkage weights and edge floors on the "
+                      f"Backtest &amp; CLV Diagnostics tab.")
+    blocks.append("\n".join(stats))
     bets = data.get("bets") or []
     if bets:
         shown = bets if max_lines is None else bets[:max_lines]
@@ -710,24 +714,38 @@ class AlertLog:
                 and a.get("messages") and int(a.get("attempts", 0)) < MAX_SEND_ATTEMPTS]
 
 
+def _note_milestones(state, milestones) -> None:
+    """Record live-sample review milestones once their callout has actually been sent."""
+    if not milestones or not hasattr(state, "clv_milestones_notified"):
+        return
+    state.clv_milestones_notified = sorted({*map(int, state.clv_milestones_notified), *map(int, milestones)})
+    state.save()
+
+
 def deliver(key: str, kind: str, messages: list[str], *, state, settings: TelegramSettings | None = None,
-            dry_run: bool = False, session=None, sleep=time.sleep, dry_blocks: list[str] | None = None) -> dict:
-    """Send ``messages`` once per ``key`` (``date|wave_id|mode``). Never raises."""
+            dry_run: bool = False, session=None, sleep=time.sleep, dry_blocks: list[str] | None = None,
+            meta: dict | None = None) -> dict:
+    """Send ``messages`` once per ``key`` (``date|wave_id|mode``). Never raises.
+
+    ``meta`` is stored on the alert record (kept across retries); its
+    ``clv_milestones`` are persisted to ``state.clv_milestones_notified`` only
+    once the alert is really sent, so a dry run or failed send never uses them up."""
     settings = settings or load_settings()
     log = AlertLog(state)
     if log.sent(key):
         return {"alert": "skipped", "key": key, "note": "already sent"}
+    meta = meta or {}
     if dry_run:
         block, problems = dry_run_block(key, kind, messages, settings)
         print(block, end="", flush=True)
         if dry_blocks is not None:
             dry_blocks.append(block)
-        log.mark(key, status="dry_run", kind=kind, n_messages=len(messages), valid=not problems)
+        log.mark(key, status="dry_run", kind=kind, n_messages=len(messages), valid=not problems, **meta)
         return {"alert": "dry_run", "key": key, "messages": len(messages), "valid": not problems,
                 "problems": problems}
     if not settings.configured:
         logger.warning("Telegram %s alert %s not sent: %s / %s not set", kind, key, TOKEN_ENV, CHAT_ENV)
-        log.mark(key, status="disabled", kind=kind, n_messages=len(messages))
+        log.mark(key, status="disabled", kind=kind, n_messages=len(messages), **meta)
         return {"alert": "disabled", "key": key}
     attempts = int(log.alerts.get(key, {}).get("attempts", 0)) + 1
     try:
@@ -736,11 +754,12 @@ def deliver(key: str, kind: str, messages: list[str], *, state, settings: Telegr
         n, err = 0, _redact(f"{type(e).__name__}: {e}", (settings.token,))
     if err is None:
         log.mark(key, status="sent", kind=kind, n_messages=len(messages), attempts=attempts,
-                 sent_at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+                 sent_at=datetime.now(timezone.utc).isoformat(timespec="seconds"), **meta)
+        _note_milestones(state, log.alerts[key].get("clv_milestones"))
         logger.info("Telegram %s alert %s sent (%d message(s))", kind, key, n)
         return {"alert": "sent", "key": key, "messages": n}
     log.mark(key, status="failed", kind=kind, attempts=attempts, messages=messages[n:], error=err[:300],
-             n_messages=len(messages))
+             n_messages=len(messages), **meta)
     return {"alert": "failed", "key": key, "sent": n, "error": err[:300]}
 
 
