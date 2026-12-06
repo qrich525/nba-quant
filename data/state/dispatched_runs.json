@@ -2497,6 +2497,34 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-12-05|wave_1930|grade_clv": {
+   "date": "2026-12-05",
+   "wave_id": "wave_1930",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-12-06T03:32:21.091243+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_1930",
+    "graded": 11,
+    "parlays_graded": 0,
+    "grades": {
+     "LOSS": 7,
+     "WIN": 4
+    },
+    "not_final": [],
+    "mean_clv_prob": 0.0009,
+    "live_counts": {
+     "n": 76,
+     "open": 0,
+     "closed": 0,
+     "graded": 76
+    },
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
