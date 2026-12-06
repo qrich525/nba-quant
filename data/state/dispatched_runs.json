@@ -2726,6 +2726,75 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-12-06|wave_1800|full_slate": {
+   "date": "2026-12-06",
+   "wave_id": "wave_1800",
+   "mode": "full_slate",
+   "status": "ok",
+   "dispatched_at": "2026-12-06T22:22:33.028865+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "full_slate",
+    "wave_id": "wave_1800",
+    "games": 2,
+    "offers": 566,
+    "gate": "WARN",
+    "guarded": [
+     "401937099"
+    ],
+    "questionable": [
+     "Jaden McDaniels (MIN) QUESTIONABLE"
+    ],
+    "staked": 2,
+    "stake_total": 21.52,
+    "parlays": 0,
+    "ledger_new": 2,
+    "ledger_dup": 0,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [
+     "401937099"
+    ],
+    "slate_room_pct": 0.0644,
+    "sample": false,
+    "credits_remaining": 19107,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
@@ -2987,6 +3056,14 @@
    "attempts": 1,
    "sent_at": "2026-12-06T21:22:41+00:00",
    "updated_at": "2026-12-06T21:22:41+00:00"
+  },
+  "2026-12-06|wave_1800|full_slate": {
+   "status": "sent",
+   "kind": "full_slate",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-06T22:22:50+00:00",
+   "updated_at": "2026-12-06T22:22:50+00:00"
   }
  },
  "clv_milestones_notified": [
