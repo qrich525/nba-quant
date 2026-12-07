@@ -3029,6 +3029,34 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-12-06|wave_1800|grade_clv": {
+   "date": "2026-12-06",
+   "wave_id": "wave_1800",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-12-07T02:02:36.955025+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_1800",
+    "graded": 2,
+    "parlays_graded": 0,
+    "grades": {
+     "LOSS": 1,
+     "WIN": 1
+    },
+    "not_final": [],
+    "mean_clv_prob": -0.0041,
+    "live_counts": {
+     "n": 88,
+     "open": 2,
+     "closed": 2,
+     "graded": 84
+    },
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
