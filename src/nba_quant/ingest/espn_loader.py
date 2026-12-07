@@ -394,6 +394,49 @@ def load_espn_schedule(season: str, *, client: EspnClient, raw_dir: Path = RAW_D
     return sched
 
 
+UPCOMING_DAYS = 14
+
+
+def season_for_date(day: date) -> str:
+    """NBA season label for a calendar date: Aug..Dec -> 'YYYY-YY+1', Jan..Jul -> 'YYYY-1-YY'."""
+    y = day.year if day.month >= 8 else day.year - 1
+    return f"{y}-{(y + 1) % 100:02d}"
+
+
+def refresh_upcoming_schedule(*, client: EspnClient | None = None, raw_dir: Path = RAW_DIR,
+                              today: date | None = None, days: int = UPCOMING_DAYS) -> pd.DataFrame:
+    """Scan ESPN scoreboards for ``today`` .. ``today + days - 1`` and merge the events into the
+    cached season schedule parquet(s), so newly published games (NBA Cup knockout rounds,
+    rescheduled games) are picked up. Fresh rows replace cached ones with the same GAME_ID.
+    A failed day is logged and skipped. Returns the fetched upcoming rows."""
+    client = client or EspnClient()
+    today = today or datetime.now(timezone.utc).date()
+    fresh = []
+    for i in range(days):
+        day = today + timedelta(days=i)
+        try:
+            fresh.append(parse_scoreboard(client.scoreboard(day), day))
+        except Exception as exc:  # noqa: BLE001 - one bad day must not sink the refresh
+            logger.error("ESPN scoreboard %s failed: %s", day, exc)
+    fresh = [f for f in fresh if not f.empty]
+    if not fresh:
+        logger.warning("ESPN upcoming-schedule refresh found no games for %s + %d days", today, days)
+        return parse_scoreboard({}, today)
+    up = pd.concat(fresh, ignore_index=True)
+    seasons = up["GAME_DATE"].dt.date.map(season_for_date)
+    for season, rows in up.groupby(seasons):
+        path = _paths(season, raw_dir)["schedule"]
+        cached = _read(path, force=False)
+        if not cached.empty:
+            cached = cached.astype(rows.dtypes.to_dict())
+        merged = pd.concat([f for f in (cached, rows) if not f.empty], ignore_index=True)
+        merged = merged.drop_duplicates("GAME_ID", keep="last").sort_values(["GAME_DATE", "GAME_ID"])             .reset_index(drop=True)
+        _write(merged, path)
+        logger.info("ESPN %s schedule: merged %d upcoming game(s) through %s", season, len(rows),
+                    rows["GAME_DATE"].max().date())
+    return up.reset_index(drop=True)
+
+
 def load_espn_season(season: str, *, raw_dir: Path = RAW_DIR, force_refresh: bool = False,
                      client: EspnClient | None = None, today: date | None = None,
                      max_games: int | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:

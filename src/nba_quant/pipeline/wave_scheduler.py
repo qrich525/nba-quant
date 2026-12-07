@@ -281,8 +281,35 @@ def _odds_snapshot(ctx: RunContext, games: pd.DataFrame, wave_id: str, run_type:
                              cache_dir=ctx.odds_cache_dir)
 
 
+def ensure_upcoming_schedule(day, *, raw_dir: Path | None = None, client: EspnClient | None = None,
+                             refresh_fn: Callable | None = None) -> bool:
+    """Refresh the cached schedule parquet from ESPN's scoreboard (next 14 days) when it has no
+    unplayed games after ``day`` or none on ``day`` itself. Returns True when a refresh ran.
+    A refresh failure is logged, never raised: the caller falls through to the cached schedule."""
+    from nba_quant import RAW_DIR
+    from nba_quant.ingest.espn_loader import refresh_upcoming_schedule
+    from nba_quant.slate import load_schedule, next_slate_date
+    raw_dir = Path(raw_dir) if raw_dir is not None else RAW_DIR
+    day = pd.Timestamp(day).normalize()
+    try:
+        schedule = load_schedule(raw_dir)
+    except FileNotFoundError:
+        schedule = None
+    if schedule is not None and next_slate_date(schedule, day) is not None             and (schedule["GAME_DATE"] == day).any():
+        return False
+    logger.info("cached schedule has no games for %s or later; refreshing the next 14 days from ESPN", day.date())
+    try:
+        (refresh_fn or refresh_upcoming_schedule)(client=client, raw_dir=raw_dir, today=day.date())
+    except Exception as e:  # noqa: BLE001
+        logger.error("upcoming-schedule refresh failed (%s: %s); using the cached schedule", type(e).__name__, e)
+        return False
+    return True
+
+
 def _default_slate(ctx: RunContext):
     from nba_quant.slate import project_slate
+    if ctx.fixtures is None:            # live runs only; fixture replays never touch the network
+        ensure_upcoming_schedule(ctx.day, client=ctx.espn_client)
     return project_slate(ctx.day, n_sims=ctx.n_sims)
 
 

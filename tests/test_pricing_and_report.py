@@ -552,3 +552,40 @@ def test_build_sample_on_three_game_slate(tmp_path, monkeypatch):
     assert len(parts["slate"].games) == 3
     assert list(parts["injuries"].columns) == ["team", "player", "status", "note"]
     assert "SAMPLE ODDS" in rep.write_report(parts, tmp_path).read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(not (PROCESSED_DIR / "team_games_featured.parquet").exists()
+                    or not (PROCESSED_DIR.parent.parent / "models" / "team_model.joblib").exists(),
+                    reason="needs processed data and fitted models")
+def test_build_sample_falls_back_when_schedule_has_no_future_games(tmp_path):
+    """Schedule exhausted (every scheduled date already in team_featured): build_sample re-projects
+    the latest played date from strictly earlier history instead of raising."""
+    from nba_quant import slate as slate_mod
+    tf = pd.read_parquet(PROCESSED_DIR / "team_games_featured.parquet")
+    pg = pd.read_parquet(PROCESSED_DIR / "player_games.parquet")
+    latest = pd.to_datetime(tf["GAME_DATE"]).max().normalize()
+    sched = slate_mod.load_schedule()
+    sched = sched[sched["GAME_ID"].isin(set(tf["GAME_ID"].astype(str)))]
+    assert set(sched["GAME_DATE"]) <= set(pd.to_datetime(tf["GAME_DATE"]).dt.normalize())
+    assert slate_mod.next_slate_date(sched, latest) is None
+    with pytest.raises(ValueError, match="no unplayed games in the schedule"):
+        slate_mod.project_slate(team_featured=tf, player_games=pg, schedule=sched, n_sims=50)
+
+    parts = rep.build_sample(now=NOW, n_sims=400, write_fixtures=False,
+                             team_featured=tf, player_games=pg, schedule=sched)
+    slate = parts["slate"]
+    assert slate.date == latest
+    expected = set(sched.loc[sched["GAME_DATE"] == latest, "GAME_ID"])
+    assert set(slate.games["event_id"]) == expected and len(slate.players)
+    assert "schedule has no future games" in parts["source_label"]
+    assert "SAMPLE ODDS" in rep.write_report(parts, tmp_path).read_text(encoding="utf-8")
+
+
+def test_build_sample_reraises_other_slate_errors(monkeypatch):
+    from nba_quant import slate as slate_mod
+
+    def boom(*a, **kw):
+        raise ValueError("no unplayed games on 2026-12-06")
+    monkeypatch.setattr(slate_mod, "project_slate", boom)
+    with pytest.raises(ValueError, match="on 2026-12-06"):
+        rep.build_sample(now=NOW, n_sims=50, write_fixtures=False)

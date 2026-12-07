@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import logging
 import math
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -48,6 +49,8 @@ from nba_quant.pricing import risk_gate as rg
 from nba_quant.pricing.ontario_pricer import (BOOK_DISPLAY, LIQUID_SOURCES, MAINLINE_MARKETS, MARKET_LABEL,
                                               ON_BOOKS, PROP_MARKET_STAT, SHARP_BOOK, SRC_PINNACLE, TOP5_MAJORS,
                                               PricingConfig, price_offers)
+
+logger = logging.getLogger(__name__)
 
 DIST_DIR = PROJECT_ROOT / "dist"
 REPORT_FILE = "index.html"
@@ -627,13 +630,47 @@ def price_and_gate(slate, offers: pd.DataFrame, odds_meta: dict, *, key_players:
     return final, guards, gate, tickets, legs
 
 
-def build_sample(now: datetime | None = None, n_sims: int = 10_000, write_fixtures: bool = True) -> dict:
-    """Real model projections for the next slate + SAMPLE Ontario odds, injuries, lineups, CLV."""
+NO_UNPLAYED_MSG = "no unplayed games in the schedule"
+
+
+def _project_sample_slate(n_sims: int, team_featured: pd.DataFrame | None = None,
+                          player_games: pd.DataFrame | None = None,
+                          schedule: pd.DataFrame | None = None):
+    """The next unplayed slate, or, once the cached schedule has no future games, the latest
+    played date re-projected from history strictly before it. Returns (slate, player_games, fallback)."""
+    from nba_quant import slate as slate_mod
+    overrides = {k: v for k, v in (("team_featured", team_featured), ("player_games", player_games),
+                                   ("schedule", schedule)) if v is not None}
+    try:
+        slate = slate_mod.project_slate(n_sims=n_sims, **overrides)
+        pg = player_games if player_games is not None else pd.read_parquet(PROCESSED_DIR / "player_games.parquet")
+        return slate, pg, False
+    except ValueError as exc:
+        if NO_UNPLAYED_MSG not in str(exc):
+            raise
+    tf = team_featured if team_featured is not None else         pd.read_parquet(PROCESSED_DIR / "team_games_featured.parquet")
+    pg = player_games if player_games is not None else pd.read_parquet(PROCESSED_DIR / "player_games.parquet")
+    sched = schedule if schedule is not None else slate_mod.load_schedule()
+    latest_date = pd.to_datetime(tf["GAME_DATE"]).max().normalize()
+    tf_hist = tf[pd.to_datetime(tf["GAME_DATE"]) < latest_date]
+    pg_hist = pg[pd.to_datetime(pg["GAME_DATE"]) < latest_date]
+    logger.warning("schedule has no games after %s; sample report re-projects that date from prior history",
+                   latest_date.date())
+    slate = slate_mod.project_slate(latest_date, team_featured=tf_hist, player_games=pg_hist, schedule=sched,
+                                    n_sims=n_sims)
+    return slate, pg_hist, True
+
+
+def build_sample(now: datetime | None = None, n_sims: int = 10_000, write_fixtures: bool = True, *,
+                 team_featured: pd.DataFrame | None = None, player_games: pd.DataFrame | None = None,
+                 schedule: pd.DataFrame | None = None) -> dict:
+    """Real model projections for the next slate + SAMPLE Ontario odds, injuries, lineups, CLV.
+
+    When the cached schedule has no unplayed games left (e.g. before the NBA Cup knockout
+    games are published) the latest played date is projected from prior history instead."""
     from nba_quant.pricing import sample_odds as so
-    from nba_quant.slate import project_slate
     now = now or datetime.now(timezone.utc)
-    slate = project_slate(n_sims=n_sims)
-    pg = pd.read_parquet(PROCESSED_DIR / "player_games.parquet")
+    slate, pg, fallback = _project_sample_slate(n_sims, team_featured, player_games, schedule)
     kp = rg.identify_key_players(pg, as_of=slate.date)
     injuries, lineups = so.generate_sample_injuries(slate, kp)
     offers, meta = so.generate_sample_odds(slate, injuries=injuries, fetched_at=now - timedelta(minutes=4))
@@ -654,7 +691,8 @@ def build_sample(now: datetime | None = None, n_sims: int = 10_000, write_fixtur
                                                .to_dict(orient="records"))}, indent=1), encoding="utf-8")
     return dict(slate=slate, priced=final, gate=gate, guards=guards, key_players=kp, injuries=injuries,
                 tickets=tickets, legs=legs, backtest=_read_json(OUTPUTS_DIR / "backtest_summary.json"),
-                ledger=ledger, odds_meta=meta, now=now, source_label="Real model projections + SAMPLE Ontario odds")
+                ledger=ledger, odds_meta=meta, now=now, source_label="Real model projections + SAMPLE Ontario odds"
+                + (" (latest played slate; schedule has no future games)" if fallback else ""))
 
 
 def build_live(odds_path: Path, injuries_path: Path | None, lineups_path: Path | None,
