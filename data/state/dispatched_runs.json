@@ -3202,6 +3202,75 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-12-07|wave_2000|full_slate": {
+   "date": "2026-12-07",
+   "wave_id": "wave_2000",
+   "mode": "full_slate",
+   "status": "ok",
+   "dispatched_at": "2026-12-08T00:22:51.859161+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "full_slate",
+    "wave_id": "wave_2000",
+    "games": 2,
+    "offers": 568,
+    "gate": "WARN",
+    "guarded": [
+     "401937103",
+     "401937104",
+     "401937105"
+    ],
+    "questionable": [],
+    "staked": 6,
+    "stake_total": 74.08,
+    "parlays": 0,
+    "ledger_new": 6,
+    "ledger_dup": 0,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [
+     "401937105"
+    ],
+    "slate_room_pct": 0.0741,
+    "sample": false,
+    "credits_remaining": 18995,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 2,
+    "feed_errors": [],
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
@@ -3503,6 +3572,14 @@
    "attempts": 1,
    "sent_at": "2026-12-07T23:23:16+00:00",
    "updated_at": "2026-12-07T23:23:16+00:00"
+  },
+  "2026-12-07|wave_2000|full_slate": {
+   "status": "sent",
+   "kind": "full_slate",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-08T00:23:05+00:00",
+   "updated_at": "2026-12-08T00:23:05+00:00"
   }
  },
  "clv_milestones_notified": [
