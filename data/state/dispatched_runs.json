@@ -3271,6 +3271,27 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-12-07|wave_2000|closing_snapshot": {
+   "date": "2026-12-07",
+   "wave_id": "wave_2000",
+   "mode": "closing_snapshot",
+   "status": "ok",
+   "dispatched_at": "2026-12-08T00:52:12.519229+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "closing_snapshot",
+    "wave_id": "wave_2000",
+    "closed": 6,
+    "no_quote": 0,
+    "mean_clv_prob": -0.0031,
+    "methods": {
+     "exact_line": 6
+    },
+    "credits_remaining": 18979,
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
