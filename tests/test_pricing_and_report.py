@@ -589,3 +589,68 @@ def test_build_sample_reraises_other_slate_errors(monkeypatch):
     monkeypatch.setattr(slate_mod, "project_slate", boom)
     with pytest.raises(ValueError, match="on 2026-12-06"):
         rep.build_sample(now=NOW, n_sims=50, write_fixtures=False)
+
+
+# --------------------------------------------------------------------------- #
+# Role defaults and form features (ledger forensic audit fixes)
+# --------------------------------------------------------------------------- #
+def test_missing_last_game_started_never_reads_as_promoted():
+    """No prior game this season: a confirmed start is REGULAR (not PROMOTED), unconfirmed is held."""
+    from nba_quant.models.prop_model import ROLE_PROMOTED, ROLE_REGULAR, ROLE_UNCONFIRMED, assign_role_status
+    from nba_quant.pricing import confluence as cf
+    frame = pd.DataFrame({"team": ["AAA"] * 4, "player": ["New Starter", "New Unknown", "New Bench", "Spot Start"],
+                          "TODAY_STARTER": [True, None, False, True],
+                          "LAST_GAME_STARTED": [np.nan, np.nan, np.nan, 0.0]})
+    roles = assign_role_status(frame).set_index("player")
+    assert roles.at["New Starter", "ROLE_STATUS"] == ROLE_REGULAR
+    assert roles.at["New Unknown", "ROLE_STATUS"] == ROLE_UNCONFIRMED
+    assert roles.at["New Bench", "ROLE_STATUS"] == ROLE_REGULAR
+    assert roles.at["Spot Start", "ROLE_STATUS"] == ROLE_PROMOTED      # a real bench -> start still promotes
+    # no LAST_GAME_STARTED column at all behaves the same (never a silent 0 = bench)
+    nocol = assign_role_status(frame.drop(columns="LAST_GAME_STARTED")).set_index("player")
+    assert nocol.at["New Starter", "ROLE_STATUS"] == ROLE_REGULAR
+    # so a valid UNDER on that starter is not hard-blocked as "UNDER on PROMOTED"
+    c = cf.pillar_role_prop({"selection": "under", "role_status": roles.at["New Starter", "ROLE_STATUS"]})
+    assert not c["block"] and c["points"] == 1.0
+
+
+def _form_frame():
+    """One player: 6 games last season, then 7 this season (PTS 10 last season, 20 this season)."""
+    last = pd.date_range("2026-03-01", periods=6, freq="2D")
+    this = pd.date_range("2026-10-25", periods=7, freq="2D")
+    dates = list(last) + list(this)
+    pts = [10.0] * 6 + [20.0] * 7
+    return pd.DataFrame({"PLAYER_ID": 1, "GAME_ID": [f"g{i}" for i in range(13)], "GAME_DATE": dates,
+                         "STARTER": [1] * 6 + [0] + [1] * 6, "MIN": [30.0] * 13, "PTS": pts, "REB": 5.0,
+                         "AST": 3.0, "FG3M": 1.0})
+
+
+def test_last_game_started_is_season_scoped():
+    from nba_quant.models.prop_model import BASE_STATS, add_role_baselines, season_key
+    df = _form_frame()
+    df["SEASON_KEY"] = season_key(df["GAME_DATE"])
+    for c in ("FGA", "FTA", "TOV"):
+        df[c] = 0.0
+    for st in BASE_STATS:
+        df[f"RATE_{st}"] = df[f"LG_RATE_{st}"] = 0.4
+    df = add_role_baselines(df)
+    assert list(df["SEASON_KEY"].unique()) == [2025, 2026]
+    assert np.isnan(df.loc[6, "LAST_GAME_STARTED"])          # first game of 2026-27: no prior game this season
+    assert df.loc[7, "LAST_GAME_STARTED"] == 0.0
+
+
+def test_form_features_switch_to_current_season_after_five_games():
+    from nba_quant.models.prop_model import add_form_features, season_key
+    df = _form_frame()
+    df["SEASON_KEY"] = season_key(df["GAME_DATE"])
+    out = add_form_features(df)
+    # game 4 of the season (3 prior): still cross-season, so last season's 10s pull the averages down
+    early = out.iloc[9]
+    assert early["FORM_SCOPE"] == "all" and early["FORM_BASE_PTS"] < 20.0
+    # 6th game of the season (5 prior): current season only, unshrunk
+    late = out.iloc[11]
+    assert late["FORM_SCOPE"] == "season" and late["GP_SEASON_PLAYER"] == 5
+    assert late["FORM_L5_PTS"] == 20.0 and late["FORM_L10_PTS"] == 20.0 and late["FORM_BASE_PTS"] == 20.0
+    assert late["FORM_L5_PRA"] == 28.0 and late["FORM_L5_MIN"] == 30.0
+    # strictly pre-game: the first row of the history has no form
+    assert np.isnan(out.iloc[0]["FORM_L5_PTS"])

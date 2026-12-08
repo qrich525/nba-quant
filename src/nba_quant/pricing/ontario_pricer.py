@@ -22,7 +22,7 @@ standalone truth (same guardrails as ``nfl-quant``):
    kept for diagnostics and for the stale-line cap.
 4. **Gates.** A selection is staked only if its benchmark is Pinnacle or a 2+
    Ontario consensus, ``edge >= min_edge_mainline`` (3.5%) or
-   ``min_edge_prop`` (4.5%), and ``edge_pts <= max_edge_pts`` (larger gaps
+   ``min_edge_prop`` (4.5%; 5.5% on ``player_rebounds`` OVERs), and ``edge_pts <= max_edge_pts`` (larger gaps
    usually mean a stale line or unpriced injury news).
 5. **Sizing.** 0.25x Kelly capped at 1.5% of bankroll per bet; the slate is
    held to 15% of bankroll with :func:`apply_slate_cap` (Pinnacle-anchored
@@ -97,6 +97,7 @@ class PricingConfig:
 
     min_edge_mainline: float = 0.035     # EV floor for moneyline / spread / total
     min_edge_prop: float = 0.045         # EV floor for player props
+    reb_over_extra_edge: float = 0.01    # player_rebounds OVER needs min_edge_prop + this (foul / minutes variance)
     max_edge_pts: float = 0.08           # model_p - novig_p above this -> stale line / injury check
     alpha_mainline: float = 0.25         # weight on model log-odds (rest on the market)
     alpha_prop: float = 0.30
@@ -107,8 +108,11 @@ class PricingConfig:
     novig_method: str = "proportional"   # proportional | shin | power
     bankroll: float = 1000.0
 
-    def min_edge(self, market: str) -> float:
-        return self.min_edge_mainline if market in MAINLINE_MARKETS else self.min_edge_prop
+    def min_edge(self, market: str, selection: str | None = None) -> float:
+        if market in MAINLINE_MARKETS:
+            return self.min_edge_mainline
+        extra = self.reb_over_extra_edge if market == "player_rebounds" and str(selection or "").lower() == "over"             else 0.0
+        return self.min_edge_prop + extra
 
     def alpha(self, market: str) -> float:
         return self.alpha_mainline if market in MAINLINE_MARKETS else self.alpha_prop
@@ -382,7 +386,8 @@ def price_offers(offers: pd.DataFrame, model_probs: pd.DataFrame,
                          for r, n, a in zip(raw, nvp, alpha)]
     merged["edge"] = expected_value(merged["model_p"], merged["best_decimal"])
     merged["edge_pts"] = merged["model_p"] - nvp
-    min_e = merged["market"].map(cfg.min_edge).astype(float)
+    min_e = pd.Series([cfg.min_edge(m, sel) for m, sel in zip(merged["market"], merged["selection"])],
+                      index=merged.index, dtype=float)
     merged["edge_flag"] = [str(edge_flag(e, ep, m, cfg.max_edge_pts))
                            for e, ep, m in zip(merged["edge"], merged["edge_pts"], min_e)]
     merged["risk_flag"] = np.where(merged["novig_source"].isin(LIQUID_SOURCES), "",

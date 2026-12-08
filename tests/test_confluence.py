@@ -15,7 +15,7 @@ from nba_quant.pipeline import wave_scheduler as ws
 from nba_quant.pricing import confluence as cf
 from nba_quant.pricing import parlays as par
 from nba_quant.report import build_html_report as rep
-from test_phase4_pipeline import et, make_ctx  # noqa: E402  (shared Phase 4 fakes)
+from test_phase4_pipeline import et, fake_slate, make_ctx  # noqa: E402  (shared Phase 4 fakes)
 
 # --------------------------------------------------------------------------- #
 # fixtures
@@ -37,7 +37,8 @@ def game(**kw) -> dict:
 def player(**kw) -> dict:
     p = {"event_id": "G1", "player": "Pat Guard", "team": "AAA", "starter": 1, "today_starter": True,
          "role_basis": "", "role_status": "REGULAR", "n_starter": 8, "n_bench": 1,
-         "r36_l10_pts": 20.0, "r36_ewm_pts": 20.0}
+         "r36_l10_pts": 20.0, "r36_ewm_pts": 20.0, "form_scope": "season", "gp_season": 12,
+         "l5_pts": 20.0, "l10_pts": 20.0, "base_pts": 20.0, "l5_min": 32.0, "l10_min": 32.0, "base_min": 32.0}
     p.update(kw)
     return p
 
@@ -177,11 +178,93 @@ def test_pillar5_props_need_three_games_in_tonights_role_and_stable_form():
     # tonight off the bench: N_BENCH decides
     assert checks(score([prop()], players=[player(today_starter=False, n_bench=1)]))["depth"]["points"] == 0.0
     assert checks(score([prop()], players=[player(today_starter=False, n_bench=5)]))["depth"]["points"] == 1.0
-    fading = [player(r36_l10_pts=15.0, r36_ewm_pts=20.0)]
-    assert checks(score([prop(selection="over")], players=fading))["depth"]["label"] == "Form fading"
-    assert checks(score([prop(selection="under")], players=fading))["depth"]["points"] == 1.0
-    hot = [player(r36_l10_pts=25.0, r36_ewm_pts=20.0)]
+    fading = [player(l5_pts=17.0, l10_pts=18.0)]               # both < 0.92 x 20, minutes flat
+    assert checks(score([prop(selection="over", line=16.5)], players=fading))["depth"]["label"] == "Form fading"
+    assert checks(score([prop(selection="under", line=16.5)], players=fading))["depth"]["points"] == 1.0
+    hot = [player(l5_pts=24.0, l10_pts=22.0)]                  # L5 > L10 > avg
     assert checks(score([prop(selection="over")], players=hot))["depth"]["points"] == 1.0
+    u = checks(score([prop(selection="under", line=22.5)], players=hot))["depth"]
+    assert u["points"] == 0.0 and u["label"] == "Form surging"
+    nodata = checks(score([prop()], players=[player(l5_pts=None, l10_pts=None, base_pts=None)]))["depth"]
+    assert nodata["points"] == 0.0 and nodata["label"] == "No form data"
+
+
+@pytest.mark.parametrize("missing", [None, "", float("nan")])
+def test_missing_role_status_is_unconfirmed_not_regular(missing):
+    """No role badge on the row or the slate: no free Lineup / Role points, hard block, $0.00 stake."""
+    rows = [prop(role_status=missing), prop(selection="under", role_status=missing)]
+    s = score(rows, players=[player(role_status=missing)])
+    for i in range(2):
+        c = checks(s, i)
+        assert c["lineup"]["points"] == 0.0 and c["lineup"]["label"] == "Role unconfirmed"
+        assert c["role"]["points"] == 0.0
+    assert s["confluence_block"].all() and (s["role_status"] == cf.ROLE_UNCONFIRMED).all()
+    staked = cf.apply_confluence(pd.DataFrame(rows), games=pd.DataFrame([game()]),
+                                 players=pd.DataFrame([player(role_status=missing)]))
+    assert (staked["stake"] == 0.0).all() and (staked["confluence_tier"] == cf.TIER_BLOCKED).all()
+    # the slate's badge still fills a row that arrives without one
+    filled = score([prop(role_status=missing)])
+    assert filled["role_status"].iloc[0] == cf.ROLE_REGULAR and not filled["confluence_block"].iloc[0]
+
+
+def test_form_check_is_apples_to_apples_and_rising_minutes_are_not_fading():
+    """Unshrunk L5 / L10 vs the unshrunk current-season average; the shrunk per-36 EWM is ignored."""
+    # old raw-vs-shrunk inputs would read "fading" (15 vs 20 per-36); the counting form is steady
+    steady = [player(r36_l10_pts=15.0, r36_ewm_pts=20.0, l5_pts=20.5, l10_pts=19.5, base_pts=20.0)]
+    assert checks(score([prop(selection="over")], players=steady))["depth"]["points"] == 1.0
+    # production below 0.92x the season average but minutes rising (L5 34 vs L10 30): not fading
+    rising = [player(l5_pts=17.0, l10_pts=18.0, base_pts=20.0, l5_min=34.0, l10_min=30.0)]
+    c = checks(score([prop(selection="over", line=16.5)], players=rising))["depth"]
+    assert c["points"] == 1.0 and c["label"] != "Form fading"
+    # only one of L5 / L10 below 0.92x: not fading
+    one = [player(l5_pts=17.0, l10_pts=19.5, base_pts=20.0)]
+    assert checks(score([prop(selection="over", line=16.5)], players=one))["depth"]["points"] == 1.0
+
+
+def test_over_guardrail_l5_below_line_blocks_unless_promoted():
+    cold = [player(l5_pts=15.0, l10_pts=19.0, base_pts=20.0)]          # 15 < 0.90 x 18.5
+    s = score([prop(selection="over", line=18.5)], players=cold)
+    assert bool(s["confluence_block"].iloc[0]) and checks(s)["guard"]["label"] == "L5 below line"
+    ok = score([prop(selection="over", line=16.5)], players=cold)       # 15 >= 0.90 x 16.5
+    assert "guard" not in checks(ok)
+    promo = score([prop(selection="over", line=18.5, role_status=cf.ROLE_PROMOTED)],
+                  players=[player(l5_pts=15.0, l10_pts=19.0, base_pts=20.0, role_status=cf.ROLE_PROMOTED)])
+    assert "guard" not in checks(promo) and not promo["confluence_block"].iloc[0]
+
+
+def test_under_guardrail_blocks_hot_l5_only_with_rising_minutes():
+    hot_rising = [player(l5_pts=24.0, l10_pts=20.0, base_pts=20.0, l5_min=35.5, l10_min=32.0)]
+    s = score([prop(selection="under", line=20.5)], players=hot_rising)     # 24 >= 1.15 x 20.5, +3.5 MPG
+    assert bool(s["confluence_block"].iloc[0]) and checks(s)["guard"]["label"] == "L5 over line, min rising"
+    flat = [player(l5_pts=24.0, l10_pts=20.0, base_pts=20.0, l5_min=33.0, l10_min=32.0)]
+    assert "guard" not in checks(score([prop(selection="under", line=20.5)], players=flat))
+
+
+def test_rebound_over_needs_one_point_more_edge():
+    from nba_quant.pricing.ontario_pricer import PricingConfig
+    c = PricingConfig()
+    assert c.min_edge("player_rebounds", "over") == pytest.approx(c.min_edge_prop + 0.01)
+    assert c.min_edge("player_rebounds", "under") == pytest.approx(c.min_edge_prop)
+    assert c.min_edge("player_points", "over") == pytest.approx(c.min_edge_prop)
+    assert c.min_edge("totals", "over") == pytest.approx(c.min_edge_mainline)
+
+
+def test_ledger_persists_confluence_and_role_fields(tmp_path):
+    scored = cf.apply_confluence(pd.DataFrame([row(), prop()]), games=pd.DataFrame([game()]),
+                                 players=pd.DataFrame([player()]))
+    assert (scored["stake"] > 0).all()
+    led, n_new, _ = lg.log_entries(lg.empty_ledger(), scored, slate_date="2026-12-07", wave_id="wave_1900",
+                                   event_ids=["G1"], placed_at=pd.Timestamp("2026-12-07T23:00Z"), odds_source="live")
+    assert n_new == 2
+    path = lg.save_ledger(led, tmp_path / "predictions_ledger.jsonl")
+    import json
+    recs = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
+    back = lg.load_ledger(path).set_index("market")
+    for rec in recs:
+        assert {"confluence_score", "confluence_tier", "confluence_checks", "role_status"} <= set(rec)
+        assert rec["confluence_score"] >= 3.0 and rec["confluence_tier"] in (cf.TIER_HIGH, cf.TIER_CONFIRMED)
+        assert [c["key"] for c in rec["confluence_checks"]] == ["sharp", "lineup", "role", "matchup", "depth"]
+    assert back.loc["player_points", "role_status"] == cf.ROLE_REGULAR and back.loc["h2h", "role_status"] == ""
 
 
 def test_pillar5_mainlines_need_ten_season_games_for_both_teams():
@@ -304,7 +387,11 @@ def test_telegram_explains_when_every_edge_is_watch_only():
 # End to end on the Phase 4 wave fixtures
 # --------------------------------------------------------------------------- #
 def test_wave_run_applies_gate_before_ledger_dashboard_and_alert(tmp_path):
-    ctx = make_ctx(tmp_path, et(18, 20))
+    def slate(_ctx):
+        s = fake_slate()
+        s.players["last_started"] = [1.0 if p != "Myles Turner" else 0.0 for p in s.players["player"]]
+        return s                                    # Turner came off the bench last game, starts tonight
+    ctx = make_ctx(tmp_path, et(18, 20), slate_fn=slate)
     r = ws.dispatch(ctx, "full_slate", "wave_1900")[0]
     assert r["status"] == "ok"
     led = lg.load_ledger(ctx.ledger_path)

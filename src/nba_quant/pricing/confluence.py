@@ -9,7 +9,8 @@ transparent checks:
    Ontario consensus, ``0`` otherwise.
 2. **Injury & lineup cleanliness**: ``+1.0`` when the game is not guarded and
    (props) the player's role is confirmed. Guarded game or ``ROLE UNCONFIRMED``
-   is a **hard block** ($0.00).
+   is a **hard block** ($0.00). A prop with no ``role_status`` at all counts as
+   ROLE UNCONFIRMED, never REGULAR.
 3. **Role direction**: props ``+1.0`` when OVER sits on a PROMOTED / REGULAR
    role or UNDER on a DEMOTED / REGULAR role; OVER on DEMOTED or UNDER on
    PROMOTED is a **hard block**. Mainlines ``+1.0`` when no rotation player
@@ -20,10 +21,20 @@ transparent checks:
    (pre-game opponent-adjusted DRTG vs league) or game pace (vs league)
    reinforces the pick, else ``0``.
 5. **Role sample depth & form**: props ``+1.0`` with >= 3 games in tonight's
-   role (``N_STARTER`` / ``N_BENCH``) and a last-10 per-36 rate that is stable
-   (within 10%) or trending the pick's way vs the player's longer EWM per-36
-   rate; mainlines ``+1.0`` when both teams have >= 10 season games
-   (``MIN_SEASON_GP``).
+   role (``N_STARTER`` / ``N_BENCH``) and no form signal against the pick. Form
+   compares the player's *unshrunk* L5 / L10 averages of the target stat with his
+   unshrunk baseline: current season only once he has 5+ games this season
+   (``form_scope`` = season), else across seasons. ``form fading`` (blocks the
+   point on an OVER) needs both L5 and L10 below 0.92x the baseline with minutes
+   not rising; ``form surging`` (blocks the point on an UNDER) needs
+   L5 > L10 > baseline. Mainlines ``+1.0`` when both teams have >= 10 season
+   games (``MIN_SEASON_GP``).
+
+Prop guardrails (hard blocks, $0.00): an OVER whose L5 average is below 0.90x
+the book line, unless tonight's role is ⬆️ PROMOTED; an UNDER whose L5 average
+is at or above 1.15x the line while minutes rise (L5 MPG > L10 MPG + 3.0). The
+``player_rebounds`` OVER edge floor (+1.0% over the prop floor) lives in the
+pricer (``PricingConfig.min_edge``).
 
 Tiers: ``>= 4.0`` 🔥 HIGH CONFLUENCE and ``3.0-3.5`` ✅ CONFIRMED keep the full
 fractional-Kelly stake (1.0x); ``< 3.0`` ⚠️ LOW CONFLUENCE is zeroed and kept
@@ -69,7 +80,11 @@ class ConfluenceConfig:
     drtg_margin: float = 1.0         # opponent adj. DRTG this far from league -> matchup signal
     pace_margin: float = 1.0         # expected game pace this far from league -> pace signal
     rest_edge_days: int = 1          # rest advantage that counts as an edge
-    form_tolerance: float = 0.10     # last-10 per-36 within 10% of the EWM rate = stable
+    fade_ratio: float = 0.92         # L5 and L10 below this x baseline (minutes not rising) = form fading
+    minutes_rise: float = 1.0        # L5 MPG this far above L10 MPG = minutes rising
+    over_l5_line_ratio: float = 0.90     # OVER blocked when L5 avg < this x line (unless PROMOTED)
+    under_l5_line_ratio: float = 1.15    # UNDER blocked when L5 avg >= this x line ...
+    under_minutes_rise: float = 3.0      # ... and L5 MPG > L10 MPG + this
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -84,6 +99,15 @@ def _num(v) -> float | None:
     except (TypeError, ValueError):
         return None
     return f if math.isfinite(f) else None
+
+
+def prop_role(row: dict) -> str:
+    """A prop's role badge; empty / missing / NaN is ROLE UNCONFIRMED (never REGULAR)."""
+    v = row.get("role_status")
+    txt = "" if v is None or (isinstance(v, float) and math.isnan(v)) else str(v).strip()
+    if txt.lower() in ("", "nan", "none") or "UNCONFIRMED" in txt.upper():
+        return ROLE_UNCONFIRMED
+    return txt
 
 
 def _flag(v) -> bool:
@@ -185,14 +209,14 @@ def pillar_lineup(row: dict, guarded: bool, guard_reason: str = "") -> dict:
     if guarded:
         return _check("lineup", FAIL, "Guarded", 0.0, guard_reason or "game guarded by the lineup / injury guard",
                       block=True)
-    if row.get("market_type") == "prop" and str(row.get("role_status") or "") == ROLE_UNCONFIRMED:
+    if row.get("market_type") == "prop" and prop_role(row) == ROLE_UNCONFIRMED:
         return _check("lineup", FAIL, "Role unconfirmed", 0.0, "starting role not confirmed yet", block=True)
     return _check("lineup", OK, "Lineup", 1.0, "game unguarded" +
                   (" and role confirmed" if row.get("market_type") == "prop" else ""))
 
 
 def pillar_role_prop(row: dict) -> dict:
-    role = str(row.get("role_status") or "") or ROLE_REGULAR
+    role = prop_role(row)
     sel = str(row.get("selection") or "").lower()
     if role == ROLE_UNCONFIRMED:
         return _check("role", FAIL, "Role unknown", 0.0, "role unconfirmed: direction can't be checked")
@@ -291,10 +315,29 @@ def _active_role(p: dict) -> str | None:
     return None if st is None else ("STARTER" if st >= 0.5 else "BENCH")
 
 
-def form_trend(p: dict, stat: str) -> tuple[float | None, float | None]:
-    """(last-10 per-36, EWM per-36) for ``stat`` from a slate.players row."""
-    s = stat.lower()
-    return _num(p.get(f"r36_l10_{s}")), _num(p.get(f"r36_ewm_{s}"))
+def form_stats(p: dict | None, stat: str) -> dict:
+    """Unshrunk form for ``stat`` from a slate.players row: L5 / L10 / baseline averages and minutes."""
+    p = p or {}
+    s = (stat or "").lower()
+    return {"l5": _num(p.get(f"l5_{s}")), "l10": _num(p.get(f"l10_{s}")), "base": _num(p.get(f"base_{s}")),
+            "min_l5": _num(p.get("l5_min")), "min_l10": _num(p.get("l10_min")),
+            "scope": str(p.get("form_scope") or "") or "all"}
+
+
+def minutes_rising(f: dict, margin: float) -> bool:
+    return f["min_l5"] is not None and f["min_l10"] is not None and f["min_l5"] > f["min_l10"] + margin
+
+
+def form_state(f: dict, cfg: ConfluenceConfig = ConfluenceConfig()) -> str | None:
+    """``fading``, ``surging``, ``steady`` or None (no data). Apples to apples: unshrunk vs unshrunk."""
+    l5, l10, base = f["l5"], f["l10"], f["base"]
+    if l5 is None or l10 is None or base is None or base <= 0:
+        return None
+    if l5 < cfg.fade_ratio * base and l10 < cfg.fade_ratio * base and not minutes_rising(f, cfg.minutes_rise):
+        return "fading"
+    if l5 > l10 > base:
+        return "surging"
+    return "steady"
 
 
 def pillar_depth_prop(row: dict, player: dict | None, stat: str | None, cfg: ConfluenceConfig) -> dict:
@@ -305,17 +348,39 @@ def pillar_depth_prop(row: dict, player: dict | None, stat: str | None, cfg: Con
     if n is None or n < cfg.min_role_games:
         return _check("depth", WARN, f"<{cfg.min_role_games} role games", 0.0,
                       f"{int(n or 0)} prior game(s) as {(role or 'unknown').lower()}: relying on the role prior")
-    recent, base = form_trend(player, stat or "")
-    if recent is None or base is None or base <= 0:
-        return _check("depth", WARN, "No form data", 0.0, f"{int(n)} {role.lower()} games but no per-36 form data")
-    ratio = recent / base
+    f = form_stats(player, stat or "")
+    state = form_state(f, cfg)
+    if state is None:
+        return _check("depth", WARN, "No form data", 0.0, f"{int(n)} {role.lower()} games but no L5 / L10 form data")
+    scope = "season" if f["scope"] == "season" else "recent"
+    form = f"{(stat or '').upper()} L5 {f['l5']:.1f} / L10 {f['l10']:.1f} vs {scope} avg {f['base']:.1f}"
     sel = str(row.get("selection") or "").lower()
-    ok = ratio >= 1 - cfg.form_tolerance if sel == "over" else ratio <= 1 + cfg.form_tolerance
-    form = f"per-36 {recent:.1f} L10 vs {base:.1f} EWM"
-    if ok:
-        return _check("depth", OK, f"{int(n)} role games", 1.0, f"{int(n)} {role.lower()} games; {form}")
-    return _check("depth", WARN, "Form fading", 0.0, f"{int(n)} {role.lower()} games but {form} runs against "
-                  f"the {sel.upper()}")
+    if sel == "over" and state == "fading":
+        return _check("depth", WARN, "Form fading", 0.0, f"{int(n)} {role.lower()} games but {form} "
+                      "(both below 0.92x, minutes not rising) runs against the OVER")
+    if sel == "under" and state == "surging":
+        return _check("depth", WARN, "Form surging", 0.0, f"{int(n)} {role.lower()} games but {form} "
+                      "(L5 > L10 > avg) runs against the UNDER")
+    return _check("depth", OK, f"{int(n)} role games", 1.0, f"{int(n)} {role.lower()} games; {form} ({state})")
+
+
+def guardrail_prop(row: dict, player: dict | None, stat: str | None, role: str,
+                   cfg: ConfluenceConfig) -> dict | None:
+    """Hard block for an OVER far above recent production or an UNDER against a rising role; None if clear."""
+    line = _num(row.get("line"))
+    f = form_stats(player, stat or "")
+    l5 = f["l5"]
+    if line is None or line <= 0 or l5 is None:
+        return None
+    sel = str(row.get("selection") or "").lower()
+    if sel == "over" and l5 < cfg.over_l5_line_ratio * line and role != ROLE_PROMOTED:
+        return _check("guard", FAIL, "L5 below line", 0.0, f"L5 avg {l5:.1f} < {cfg.over_l5_line_ratio:.2f}x line "
+                      f"{line:g} with no PROMOTED role", block=True)
+    if sel == "under" and l5 >= cfg.under_l5_line_ratio * line and minutes_rising(f, cfg.under_minutes_rise):
+        return _check("guard", FAIL, "L5 over line, min rising", 0.0,
+                      f"L5 avg {l5:.1f} >= {cfg.under_l5_line_ratio:.2f}x line {line:g} and L5 MPG "
+                      f"{f['min_l5']:.1f} > L10 MPG {f['min_l10']:.1f} + {cfg.under_minutes_rise:g}", block=True)
+    return None
 
 
 def pillar_depth_mainline(ctx: dict, cfg: ConfluenceConfig) -> dict:
@@ -350,15 +415,21 @@ def evaluate_confluence(priced: pd.DataFrame, *, games: pd.DataFrame | None = No
     if guards is not None and len(guards):
         for r in guards.to_dict(orient="records"):
             gd[str(r["event_id"])] = (bool(r.get("guarded")), str(r.get("reason") or ""))
-    scores, tiers, checks_col, sums, badges, blocks, mults = [], [], [], [], [], [], []
+    scores, tiers, checks_col, sums, badges, blocks, mults, roles_col = [], [], [], [], [], [], [], []
     for row in out.to_dict(orient="records"):
         eid = str(row.get("event_id"))
         g = gmap.get(eid)
         guarded, reason = gd.get(eid, (bool(row.get("guarded")), str(row.get("guard_reason") or "")))
         is_prop = row.get("market_type") == "prop"
         p = pmap.get((eid, str(row.get("player") or ""))) if is_prop else None
-        if is_prop and not str(row.get("role_status") or "") and p:
-            row["role_status"] = p.get("role_status")
+        rs = row.get("role_status")
+        if is_prop and p and (rs is None or (isinstance(rs, float) and math.isnan(rs)) or not str(rs).strip()):
+            row["role_status"] = p.get("role_status")       # missing on the priced row: take the slate's badge
+        if is_prop:
+            row["role_status"] = prop_role(row)
+            roles_col.append(row["role_status"])
+        else:
+            roles_col.append(row.get("role_status") if isinstance(row.get("role_status"), str) else "")
         if is_prop:
             side = None
             if g is not None:
@@ -378,7 +449,11 @@ def evaluate_confluence(priced: pd.DataFrame, *, games: pd.DataFrame | None = No
             checks.append(pillar_role_mainline(row, [t for t in teams if t], key_players, injuries, cfg))
         checks.append(pillar_matchup(row, ctx, cfg))
         if is_prop:
-            checks.append(pillar_depth_prop(row, p, PROP_MARKET_STAT.get(row.get("market")), cfg))
+            stat = PROP_MARKET_STAT.get(row.get("market"))
+            checks.append(pillar_depth_prop(row, p, stat, cfg))
+            guard = guardrail_prop(row, p, stat, row["role_status"], cfg)
+            if guard:
+                checks.append(guard)
         else:
             checks.append(pillar_depth_mainline(ctx, cfg))
         score = float(min(5.0, max(0.0, sum(c["points"] for c in checks))))
@@ -391,6 +466,7 @@ def evaluate_confluence(priced: pd.DataFrame, *, games: pd.DataFrame | None = No
         badges.append(badge(score, tier))
         blocks.append(blocked)
         mults.append(cfg.high_mult if tier == TIER_HIGH else (cfg.confirmed_mult if tier == TIER_CONFIRMED else 0.0))
+    out["role_status"] = roles_col
     out["confluence_score"] = scores
     out["confluence_tier"] = tiers
     out["confluence_checks"] = checks_col

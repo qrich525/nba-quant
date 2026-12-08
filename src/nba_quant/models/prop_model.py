@@ -73,6 +73,10 @@ ROLE_MIN_PRIOR = {"STARTER": 30.0, "BENCH": 17.0}   # first-date league role min
 STAR_MIN = 28.0                     # a teammate at or above this rolling MPG is a "star" for role changes
 ROLE_PROMOTED, ROLE_DEMOTED = "⬆️ PROMOTED", "⬇️ DEMOTED"
 ROLE_UNCONFIRMED, ROLE_REGULAR = "⚠️ ROLE UNCONFIRMED", "REGULAR"
+# Pillar 5 form inputs (unshrunk counting averages, see :func:`add_form_features`)
+FORM_COLS = ["MIN", *BASE_STATS, "PRA"]
+FORM_SEASON_MIN_GAMES = 5           # current-season games before form switches to current-season only
+FORM_FALLBACK_WINDOW = 30           # cross-season baseline window while the season sample is thin
 RATE_HALFLIFE = 8.0
 RATE_PRIOR_MINUTES = 80.0
 MAX_MINUTES = 48.0
@@ -105,7 +109,15 @@ def clean_player_games(player_df: pd.DataFrame) -> pd.DataFrame:
     for c in ("FGA", "FTA", "TOV"):          # usage inputs; optional in older data
         df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0.0) if c in df.columns else 0.0
     df["GAME_DATE"] = pd.to_datetime(df["GAME_DATE"]).astype("datetime64[ns]")
+    df["SEASON_KEY"] = season_key(df["GAME_DATE"])
     return df.sort_values(["PLAYER_ID", "GAME_DATE", "GAME_ID"], kind="mergesort").reset_index(drop=True)
+
+
+def season_key(dates: pd.Series) -> pd.Series:
+    """NBA season start year from the game date (a season starts in August or later). Date based, so a
+    placeholder row for tonight lands in tonight's season whatever ``SEASON_ID`` it copied."""
+    d = pd.to_datetime(dates)
+    return (d.dt.year - (d.dt.month < 8).astype(int)).astype("int64")
 
 
 def _prior_date_ratio(dates: pd.Series, num: pd.Series, den: pd.Series) -> pd.Series:
@@ -130,7 +142,9 @@ def add_role_baselines(df: pd.DataFrame, key: str = "PLAYER_ID") -> pd.DataFrame
     """Strictly pre-game starter / bench baselines (see the module docstring). ``df`` must be
     sorted by player then date (as :func:`clean_player_games` leaves it) and carry ``RATE_*``."""
     df["STARTED"] = df["STARTER"]
-    df["LAST_GAME_STARTED"] = df.groupby(key, sort=False)["STARTER"].shift(1)
+    # role on the player's previous game *this season*: NaN on his first game of a season (never "bench")
+    season = df["SEASON_KEY"] if "SEASON_KEY" in df.columns else season_key(df["GAME_DATE"])
+    df["LAST_GAME_STARTED"] = df.groupby([df[key], season], sort=False)["STARTER"].shift(1)
     df["STARTER_RATE_L5"] = _lagged(df, "STARTER", key, window=5)
     df["USG"] = df["FGA"] + 0.44 * df["FTA"] + df["TOV"]
     pos = df["POSITION"].fillna("").astype(str) if "POSITION" in df.columns else pd.Series("", index=df.index)
@@ -177,6 +191,49 @@ def add_role_baselines(df: pd.DataFrame, key: str = "PLAYER_ID") -> pd.DataFrame
     return df
 
 
+def add_form_features(df: pd.DataFrame, key: str = "PLAYER_ID") -> pd.DataFrame:
+    """Strictly pre-game, unshrunk form inputs for confluence Pillar 5 and the OVER / UNDER guardrails.
+
+    For each of :data:`FORM_COLS` (minutes and counting stats, PRA included): ``FORM_L5_<C>``,
+    ``FORM_L10_<C>`` (rolling means of the previous 5 / 10 games) and ``FORM_BASE_<C>`` (the
+    baseline). Once a player has :data:`FORM_SEASON_MIN_GAMES`+ prior games this season all three
+    use current-season games only and the baseline is his current-season average
+    (``FORM_SCOPE`` = ``season``); before that they run across seasons and the baseline is his
+    last :data:`FORM_FALLBACK_WINDOW` games (``FORM_SCOPE`` = ``all``). ``GP_SEASON_PLAYER``
+    counts prior games this season. Nothing here is shrunk, so L5 / L10 compare like for like."""
+    if "PRA" not in df.columns:
+        df["PRA"] = df["PTS"] + df["REB"] + df["AST"]
+    season = df["SEASON_KEY"] if "SEASON_KEY" in df.columns else season_key(df["GAME_DATE"])
+    pid = df[key]
+    vals = df[FORM_COLS].astype("float64")
+
+    def lagged(keys) -> tuple[dict, pd.Series]:
+        prev = vals.groupby(keys, sort=False).shift(1)
+        grp = [k.to_numpy() for k in keys]
+        out = {}
+        for w in (5, 10):
+            out[w] = prev.groupby(grp, sort=False).rolling(w, min_periods=1).mean() \
+                .reset_index(level=list(range(len(keys))), drop=True).reindex(df.index)
+        return out, prev
+
+    s_roll, s_prev = lagged([pid, season])
+    a_roll, a_prev = lagged([pid])
+    gp_season = df.groupby([pid, season], sort=False).cumcount()
+    cnt = s_prev.notna().groupby([pid.to_numpy(), season.to_numpy()], sort=False).cumsum()
+    s_avg = s_prev.fillna(0.0).groupby([pid.to_numpy(), season.to_numpy()], sort=False).cumsum() / \
+        cnt.where(cnt > 0)
+    a_base = a_prev.groupby(pid.to_numpy(), sort=False).rolling(FORM_FALLBACK_WINDOW, min_periods=1).mean() \
+        .reset_index(level=0, drop=True).reindex(df.index)
+    use_season = (gp_season >= FORM_SEASON_MIN_GAMES).to_numpy()
+    df["GP_SEASON_PLAYER"] = gp_season.astype(int)
+    df["FORM_SCOPE"] = np.where(use_season, "season", "all")
+    for c in FORM_COLS:
+        df[f"FORM_L5_{c}"] = np.where(use_season, s_roll[5][c], a_roll[5][c])
+        df[f"FORM_L10_{c}"] = np.where(use_season, s_roll[10][c], a_roll[10][c])
+        df[f"FORM_BASE_{c}"] = np.where(use_season, s_avg[c], a_base[c])
+    return df
+
+
 def build_player_features(player_df: pd.DataFrame, team_df: pd.DataFrame | None = None, *,
                           team_feats: pd.DataFrame | None = None) -> pd.DataFrame:
     """Strictly pre-game player features (lagged minutes, shrunk adjusted rates, team context)."""
@@ -203,6 +260,7 @@ def build_player_features(player_df: pd.DataFrame, team_df: pd.DataFrame | None 
         df[f"AVG10_{s}"] = _lagged(df, s, key, window=10)
     df["AVG10_PRA"] = df[["AVG10_PTS", "AVG10_REB", "AVG10_AST"]].sum(axis=1, min_count=3)
     df = add_role_baselines(df, key)
+    df = add_form_features(df, key)
 
     # Team / opponent context from the (leakage-free) team pre-game features.
     if team_feats is None:
@@ -385,6 +443,8 @@ def assign_role_status(players: pd.DataFrame, key_players: pd.DataFrame | None =
 
     1. ``LAST_GAME_STARTED`` False and ``TODAY_STARTER`` True -> PROMOTED;
        ``LAST_GAME_STARTED`` True and ``TODAY_STARTER`` False -> DEMOTED.
+       ``LAST_GAME_STARTED`` missing (no prior game this season) is never read as
+       bench: REGULAR when tonight's lineup confirms his role, else ROLE UNCONFIRMED.
     2. A >= ``star_min`` MPG starter on the team who played its last game is
        newly OUT -> the team's primary backup (highest bench-baseline minutes
        among last game's reserves, not starting tonight) is PROMOTED.
@@ -403,8 +463,9 @@ def assign_role_status(players: pd.DataFrame, key_players: pd.DataFrame | None =
     n = len(out)
     today = [None if v is None or (isinstance(v, float) and np.isnan(v)) else bool(v)
              for v in (out["TODAY_STARTER"] if "TODAY_STARTER" in out else [None] * n)]
-    last = pd.to_numeric(out.get("LAST_GAME_STARTED"), errors="coerce").fillna(0).astype(int).to_numpy() \
-        if "LAST_GAME_STARTED" in out else np.zeros(n, int)
+    # NaN = no prior game this season: unknown, never assumed bench (a start would read as PROMOTED)
+    last = pd.to_numeric(out["LAST_GAME_STARTED"], errors="coerce").to_numpy("float64") \
+        if "LAST_GAME_STARTED" in out else np.full(n, np.nan)
     rate5 = pd.to_numeric(out.get("STARTER_RATE_L5"), errors="coerce").to_numpy("float64") \
         if "STARTER_RATE_L5" in out else np.full(n, np.nan)
     rate10 = pd.to_numeric(out.get("STARTER_RATE_L10"), errors="coerce").fillna(0).to_numpy("float64") \
@@ -416,6 +477,8 @@ def assign_role_status(players: pd.DataFrame, key_players: pd.DataFrame | None =
     status = [""] * n
     why = [""] * n
     for i in range(n):
+        if not np.isfinite(last[i]):
+            continue                                   # no prior game this season: no role change to read
         if today[i] is True and last[i] == 0:
             status[i], why[i] = ROLE_PROMOTED, "bench last game, confirmed starter tonight"
         elif today[i] is False and last[i] == 1:
@@ -460,7 +523,12 @@ def assign_role_status(players: pd.DataFrame, key_players: pd.DataFrame | None =
                 status[i], why[i] = ROLE_DEMOTED, f"back to reserve minutes with {', '.join(back)} returning"
     basis = []
     for i in range(n):
-        if not status[i]:
+        if not status[i] and not np.isfinite(last[i]):
+            # first game of the season: REGULAR once the lineup confirms his role, else unconfirmed
+            status[i] = ROLE_REGULAR if today[i] is not None else ROLE_UNCONFIRMED
+            why[i] = "no prior game this season; " + ("role set by the confirmed lineup" if today[i] is not None
+                                                      else "tonight's lineup is not confirmed")
+        elif not status[i]:
             churn = np.isfinite(rate5[i]) and 0.0 < rate5[i] < 1.0
             status[i] = ROLE_UNCONFIRMED if churn and today[i] is None else ROLE_REGULAR
             if status[i] == ROLE_UNCONFIRMED:

@@ -30,7 +30,7 @@ import pandas as pd
 from nba_quant import PROCESSED_DIR, RAW_DIR
 from nba_quant.features.schedule_fatigue import add_schedule_fatigue_features
 from nba_quant.models import MODELS_DIR
-from nba_quant.models.prop_model import PROP_STATS, ROLE_REGULAR, PropModel, assign_role_status, build_player_features
+from nba_quant.models.prop_model import FORM_COLS, PROP_STATS, PropModel, assign_role_status, build_player_features
 from nba_quant.models.team_model import TeamModel, build_game_frame, build_team_pregame_features
 
 FATIGUE_DERIVED = ["IS_HOME", "OPPONENT_ABBR", "REST_DAYS", "IS_B2B", "IS_3_IN_4", "IS_4_IN_6",
@@ -231,8 +231,15 @@ def project_slate(date=None, *, team_featured: pd.DataFrame | None = None,
             if all(f"RATE_{p}" in feats for p in parts):
                 players[f"r36_ewm_{s.lower()}"] = 36.0 * sum(
                     pd.to_numeric(feats[f"RATE_{p}"], errors="coerce").to_numpy("float64") for p in parts)
+    # unshrunk L5 / L10 / baseline counting form (current season once 5+ games) for Pillar 5 and guardrails
+    players["gp_season"] = feats["GP_SEASON_PLAYER"].to_numpy() if "GP_SEASON_PLAYER" in feats else np.nan
+    players["form_scope"] = feats["FORM_SCOPE"].to_numpy() if "FORM_SCOPE" in feats else ""
+    for c in FORM_COLS:
+        for pre in ("L5", "L10", "BASE"):
+            src = f"FORM_{pre}_{c}"
+            players[f"{pre.lower()}_{c.lower()}"] = pd.to_numeric(feats[src], errors="coerce").to_numpy("float64")                 if src in feats else np.nan
     players["today_starter"] = None
-    players["role_status"] = ROLE_REGULAR
+    players["role_status"] = ""          # set by apply_role_context; empty = unconfirmed, never REGULAR
     players["role_reason"] = ""
     players["role_basis"] = ""
     return Slate(date=date, games=gm.sort_values("event_id").reset_index(drop=True), players=players,

@@ -59,6 +59,7 @@ LIVE_CLV_MIN_GRADED = 10           # below this the CLV tab keeps the Phase 3 de
 ENTRY_COLS = ["entry_id", "slate_date", "wave_id", "placed_at", "event_id", "game_label", "market", "market_type",
               "player", "team", "selection", "line", "book", "entry_american", "entry_decimal", "entry_novig_p",
               "entry_novig_source", "model_p_raw", "model_p", "edge", "stake", "odds_source", "status",
+              "confluence_score", "confluence_tier", "confluence_checks", "role_status",
               "close_at", "close_line", "close_novig_p", "close_novig_source", "close_method", "close_best_american",
               "clv_prob", "clv_pct", "result", "grade", "actual", "final_score", "graded_at"]
 DEFAULT_SIGMA = {"spreads": 12.0, "totals": 17.0}
@@ -110,6 +111,16 @@ def _jsonable(v):
     return v
 
 
+def _checks_jsonable(checks):
+    """Confluence checks as plain JSON (list of dicts with native types), or None."""
+    if checks is None or isinstance(checks, (float, str)):
+        return None
+    try:
+        return [{k: _jsonable(v) for k, v in dict(c).items()} for c in list(checks)]
+    except (TypeError, ValueError):
+        return None
+
+
 def save_ledger(df: pd.DataFrame, path: Path = LEDGER_PATH) -> Path:
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -159,6 +170,11 @@ def log_entries(ledger: pd.DataFrame, priced: pd.DataFrame, *, slate_date: str, 
             "model_p_raw": _jsonable(r.get("model_p_raw")), "model_p": _jsonable(r.get("model_p")),
             "edge": _jsonable(r.get("edge")), "stake": _jsonable(r.get("stake")), "odds_source": odds_source,
             "status": "open",
+            # confluence gate + role badge at entry, so CLV / ROI can be sliced by tier and badge
+            "confluence_score": _jsonable(r.get("confluence_score")),
+            "confluence_tier": _jsonable(r.get("confluence_tier")),
+            "confluence_checks": _checks_jsonable(r.get("confluence_checks")),
+            "role_status": (_jsonable(r.get("role_status")) or "") if r.get("market_type") == "prop" else "",
         })
     if new:
         add = pd.DataFrame(new)
