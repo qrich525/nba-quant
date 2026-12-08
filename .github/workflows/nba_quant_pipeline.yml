@@ -104,6 +104,7 @@ jobs:
             data/processed/
             models/
             data/state/last_report_payload.json
+            data/cache/matchup_profiles/
           key: nba-state-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             nba-state-
@@ -149,6 +150,9 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DASHBOARD_URL: https://nba-quant.pages.dev
+          # Prop Tracker webhook (optional: the export is skipped when either secret is unset)
+          PROP_TRACKER_URL: ${{ secrets.PROP_TRACKER_URL }}
+          PROP_TRACKER_SECRET: ${{ secrets.PROP_TRACKER_SECRET }}
         run: |
           args=(--mode "$MODE")
           if [ -n "$WAVE" ] && [ "$MODE" != "auto" ]; then args+=(--wave "$WAVE"); fi
@@ -197,6 +201,7 @@ jobs:
             data/processed/
             models/
             data/state/last_report_payload.json
+            data/cache/matchup_profiles/
           key: nba-state-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Deploy dist/ to Cloudflare Pages

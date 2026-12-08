@@ -30,6 +30,15 @@ graded on its own clock:
   writes ``data/state/last_dry_run_alert.txt`` instead of calling Telegram;
   ``--no-alerts`` turns them off. ``--mode auto`` also grades the previous ET
   date's waves (morning ``grade_clv``) when they are still outstanding.
+* **Hybrid shadow ledger + Prop Tracker.** ``full_slate`` also builds the
+  play-type / zone matchup profiles (``nba_quant.data.matchup_profiles``),
+  scores every prop 0-100 (``nba_quant.pricing.hybrid_score``) and logs
+  DIAMOND / STRONG picks to ``data/ledger/hybrid_props_ledger.jsonl``;
+  ``grade_clv`` grades them. Neither changes a stake, and a failure there is
+  logged, never raised. At the end of both modes the run is POSTed to the Prop
+  Tracker app (``nba_quant.export.prop_tracker_sync``) when
+  ``PROP_TRACKER_URL`` / ``PROP_TRACKER_SECRET`` are set (``--no-prop-tracker``
+  turns it off).
 
     python -m nba_quant.pipeline.wave_scheduler --date 2026-11-27 --list
     python -m nba_quant.pipeline.wave_scheduler --mode auto                     # cron: run whatever is due
@@ -57,6 +66,7 @@ from nba_quant.alerts import telegram_notifier as tg
 from nba_quant.feeds import odds_api as oa
 from nba_quant.feeds.injuries_lineups import InjuryLineupFeed, load_injuries_lineups
 from nba_quant.ingest.espn_loader import EspnClient, normalize_abbr
+from nba_quant.pipeline import hybrid_ledger as hl
 from nba_quant.pipeline import ledger as lg
 from nba_quant.pricing import clv_maturity as cm
 from nba_quant.pricing.ontario_pricer import PricingConfig
@@ -263,11 +273,22 @@ class RunContext:
     telegram: tg.TelegramSettings | None = None    # None = load from env / .env when needed
     telegram_session: object | None = None          # injectable HTTP session (tests)
     alert_sleep: Callable = time.sleep
+    # hybrid score + shadow ledger and the Prop Tracker export: off for library / test use, on in the CLI
+    hybrid: bool = False
+    profiles_fn: Callable | None = None             # (ctx, slate, feed) -> profiles dict (tests)
+    prop_tracker: bool = False
+    prop_tracker_settings: object | None = None     # PropTrackerSettings; None = load from env / .env
+    prop_tracker_session: object | None = None      # injectable HTTP session (tests)
 
 
 def parlay_ledger_path(ctx: RunContext) -> Path:
     """Parlay tickets live next to the predictions ledger (``parlays_ledger.jsonl``)."""
     return Path(ctx.ledger_path).parent / lg.PARLAY_LEDGER_PATH.name
+
+
+def hybrid_ledger_path(ctx: RunContext) -> Path:
+    """The hybrid shadow ledger lives next to the predictions ledger (``hybrid_props_ledger.jsonl``)."""
+    return Path(ctx.ledger_path).parent / hl.HYBRID_LEDGER_NAME
 
 
 def _odds_snapshot(ctx: RunContext, games: pd.DataFrame, wave_id: str, run_type: str, prop_ids) -> dict:
@@ -420,6 +441,7 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
                                  wave_id=wave["wave_id"], placed_at=ctx.now, odds_source=src)
     if n_par:
         lg.save_parlays(pled, parlay_ledger_path(ctx))
+    hybrid = _run_hybrid(ctx, slate, final, feed, wave, wave_ids, date_s, src)
     clv_led, clv_info = clv_source(ctx, led)
     run_info = {"mode": "full_slate", "wave_id": wave["wave_id"], "wave_games": len(wave_ids),
                 "first_tip_et": pd.Timestamp(wave["first_tip"]).tz_convert(ET).strftime("%I:%M %p ET").lstrip("0"),
@@ -444,7 +466,43 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
             "slate_room_pct": round(room, 4), "sample": not live, "html": str(html_path),
             "credits_remaining": meta.get("credits_remaining"), "dropped_books": meta.get("dropped_books"),
             "unmatched_players": len(meta.get("unmatched_players") or []), "feed_errors": feed.errors,
-            "alert_data": alert_data}
+            "hybrid": hybrid.get("summary"), "alert_data": alert_data,
+            "export_data": {"props": hybrid.get("export_props") or []}}
+
+
+def _default_profiles(ctx: RunContext, slate, feed) -> dict:
+    from nba_quant.data.matchup_profiles import build_profiles
+    return build_profiles(ctx.day, slate.players, slate.games, injuries=feed.injuries)
+
+
+def _run_hybrid(ctx: RunContext, slate, final: pd.DataFrame, feed, wave: dict, wave_ids, date_s: str,
+                src: str) -> dict:
+    """Matchup profiles -> 0-100 hybrid scores -> shadow ledger. Never raises; never touches stakes."""
+    if not ctx.hybrid:
+        return {}
+    from nba_quant.export.prop_tracker_sync import select_props
+    from nba_quant.pricing.hybrid_score import score_props
+    try:
+        try:
+            profiles = (ctx.profiles_fn or _default_profiles)(ctx, slate, feed)
+        except Exception as e:  # noqa: BLE001 - narrative pillars score 0 without profiles
+            logger.warning("matchup profiles unavailable (%s: %s); hybrid scores run without them",
+                           type(e).__name__, e)
+            profiles = None
+        scored = score_props(final, profiles, players=slate.players, games=slate.games)
+        scored = scored[scored["event_id"].astype(str).isin(set(wave_ids))] if len(scored) else scored
+        path = hybrid_ledger_path(ctx)
+        shadow, n_new = hl.log_shadow(hl.load_shadow(path), scored, slate_date=date_s, wave_id=wave["wave_id"],
+                                      event_ids=wave_ids, placed_at=ctx.now, odds_source=src)
+        if n_new:
+            hl.save_shadow(shadow, path)
+        tiers = scored["hybrid_tier"].value_counts().to_dict() if len(scored) else {}
+        return {"summary": {"scored": int(len(scored)), "tiers": tiers, "shadow_new": n_new,
+                            "profiles_source": (profiles or {}).get("source", "none")},
+                "export_props": select_props(scored)}
+    except Exception as e:  # noqa: BLE001 - the shadow ledger never fails the main pipeline
+        logger.error("hybrid scoring failed: %s: %s", type(e).__name__, e)
+        return {"summary": {"error": type(e).__name__}}
 
 
 def _clean_val(v):
@@ -590,17 +648,60 @@ def run_grade_clv(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
         pled, n_par = lg.grade_parlays(pled, finals, now=ctx.now)
         if n_par:
             lg.save_parlays(pled, parlay_ledger_path(ctx))
+    shadow_res = _grade_hybrid(ctx, games, wave_ids, finals)
     html = _rerender_clv(ctx, led)
     w = led[led["event_id"].astype(str).isin(wave_ids) & (led["status"] == "graded")]
     pending = [e for e in todo if not (finals.get(e) or {}).get("completed")]
+    export_props = []
+    if ctx.prop_tracker and len(led):
+        from nba_quant.export.prop_tracker_sync import prop_row
+        mine = led[(led["market_type"] == "prop") & led["event_id"].astype(str).isin(wave_ids)]
+        export_props = [prop_row(r) for r in mine.to_dict(orient="records")]
     return {"mode": "grade_clv", "wave_id": wave["wave_id"], "graded": n, "parlays_graded": n_par,
             "grades": w["grade"].value_counts().to_dict(), "not_final": pending,
             "mean_clv_prob": round(float(pd.to_numeric(w["clv_prob"], errors="coerce").mean()), 4)
             if len(w) and pd.to_numeric(w["clv_prob"], errors="coerce").notna().any() else None,
-            "live_counts": lg.ledger_counts(led), "html": str(html) if html else None}
+            "live_counts": lg.ledger_counts(led), "hybrid": shadow_res, "html": str(html) if html else None,
+            "export_data": {"props": export_props}}
+
+
+def _grade_hybrid(ctx: RunContext, games: pd.DataFrame, wave_ids, finals: dict) -> dict | None:
+    """Grade this wave's shadow-ledger picks (fetching any box score the main ledger didn't need)."""
+    path = hybrid_ledger_path(ctx)
+    if not path.exists():
+        return None
+    try:
+        shadow = hl.load_shadow(path)
+        mine = shadow[(shadow["status"] != "graded") & shadow["event_id"].astype(str).isin(set(wave_ids))]
+        need = sorted(set(mine["event_id"].astype(str)) - set(finals))
+        if need:
+            finals = {**finals, **fetch_finals(need, games, fixture_dir=ctx.fixtures, client=ctx.espn_client)}
+        shadow, n = hl.grade_shadow(shadow, finals, now=ctx.now)
+        if n:
+            hl.save_shadow(shadow, path)
+        return {"shadow_graded": n, "record": hl.shadow_summary(shadow, ctx.day.strftime("%Y-%m-%d"))["slate"]}
+    except Exception as e:  # noqa: BLE001
+        logger.error("shadow ledger grading failed: %s: %s", type(e).__name__, e)
+        return {"error": type(e).__name__}
 
 
 RUNNERS = {"full_slate": run_full_slate, "closing_snapshot": run_closing_snapshot, "grade_clv": run_grade_clv}
+
+
+def export_prop_tracker(ctx: RunContext, res: dict) -> dict | None:
+    """POST the finished ``full_slate`` / ``grade_clv`` run to Prop Tracker (skipped when unconfigured)."""
+    data = res.pop("export_data", None)
+    if not ctx.prop_tracker or res.get("mode") not in ("full_slate", "grade_clv"):
+        return None
+    from nba_quant.export import prop_tracker_sync as pts
+    try:
+        shadow = hl.load_shadow(hybrid_ledger_path(ctx))
+        return pts.sync(slate_date=ctx.day.strftime("%Y-%m-%d"), mode=res["mode"], wave_id=res.get("wave_id"),
+                        props=(data or {}).get("props") or [], shadow=shadow, settings=ctx.prop_tracker_settings,
+                        session=ctx.prop_tracker_session, sleep=ctx.alert_sleep, generated_at=ctx.now)
+    except Exception as e:  # noqa: BLE001 - the export never fails a pipeline run
+        logger.error("Prop Tracker export failed: %s", type(e).__name__)
+        return {"status": "error", "error": type(e).__name__}
 
 
 def _alert_kw(ctx: RunContext, dry_blocks: list[str]) -> dict:
@@ -693,10 +794,13 @@ def _dispatch(ctx: RunContext, mode: str, wave_id: str | None, *, games: pd.Data
             res["status"] = "ok"
             res["outside_window"] = bool(outside)
             state.mark(ctx.day, wid, m, status="ok", at=ctx.now,
-                       summary={k: v for k, v in res.items() if k not in ("html", "alert_data")})
+                       summary={k: v for k, v in res.items() if k not in ("html", "alert_data", "export_data")})
             alert = send_alerts(ctx, state, res, waves, dry_blocks)
             if alert is not None:
                 res["alert"] = alert
+            export = export_prop_tracker(ctx, res)
+            if export is not None:
+                res["prop_tracker"] = export
             results.append(res)
         if ctx.alerts and not ctx.dry_run_alerts:
             kw = {k: v for k, v in _alert_kw(ctx, dry_blocks).items() if k not in ("dry_run", "dry_blocks")}
@@ -798,6 +902,8 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run-alerts", action="store_true",
                     help="build + validate the Telegram payloads and print them instead of sending")
     ap.add_argument("--no-alerts", action="store_true", help="do not send Telegram alerts")
+    ap.add_argument("--no-prop-tracker", action="store_true",
+                    help="do not POST runs to Prop Tracker (it is skipped anyway when PROP_TRACKER_URL is unset)")
     ap.add_argument("--check-only", action="store_true",
                     help="auto mode: print the runs that are due (schedule + state only, no odds), "
                          "write due=true|false to $GITHUB_OUTPUT and exit")
@@ -813,7 +919,8 @@ def main(argv=None) -> int:
     ctx = RunContext(day=day.normalize(), now=now, mock_odds=args.mock_odds, fixtures=args.fixtures,
                      ledger_path=args.ledger, state_path=args.state,
                      payload_path=Path(args.state).parent / PAYLOAD_PATH.name, dist_dir=args.dist, n_sims=args.n_sims,
-                     force=args.force, alerts=not args.no_alerts, dry_run_alerts=args.dry_run_alerts)
+                     force=args.force, alerts=not args.no_alerts, dry_run_alerts=args.dry_run_alerts,
+                     hybrid=True, prop_tracker=not args.no_prop_tracker)
     if args.check_only:
         due = pending_runs(ctx, _safe_schedule(ctx.day, ctx),
                            _safe_schedule(ctx.day - pd.Timedelta(days=1), ctx))

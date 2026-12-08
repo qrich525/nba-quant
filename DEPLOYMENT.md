@@ -32,12 +32,14 @@ Settings → Secrets and variables → Actions → New repository secret:
 | `TELEGRAM_CHAT_ID` | chat / channel id the bot posts to (send the bot a message, then read `getUpdates`) |
 | `CLOUDFLARE_API_TOKEN` | API token with **Account → Cloudflare Pages → Edit** |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers & Pages → Account ID |
+| `PROP_TRACKER_URL` | optional: Prop Tracker base URL (runs POST to `<url>/api/quant/ingest`) |
+| `PROP_TRACKER_SECRET` | optional: shared secret sent as `Authorization: Bearer <secret>` |
 
 Settings → Actions → General → Workflow permissions: **Read and write** (the job commits
 `data/ledger/` and `data/state/dispatched_runs.json` back to `main` with `[skip ci]`).
 
 Missing Telegram secrets do not fail a run: alerts are logged as `disabled`. Missing
-Cloudflare secrets skip the deploy step.
+Cloudflare secrets skip the deploy step. Missing Prop Tracker secrets skip the webhook export.
 
 ## 3. Cloudflare Pages project
 
