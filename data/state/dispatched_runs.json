@@ -3354,8 +3354,8 @@
    "wave_id": "wave_1900",
    "mode": "full_slate",
    "status": "ok",
-   "dispatched_at": "2026-12-08T23:52:10.510838+00:00",
-   "n_dispatches": 2,
+   "dispatched_at": "2026-12-09T00:07:10.068581+00:00",
+   "n_dispatches": 3,
    "summary": {
     "mode": "full_slate",
     "wave_id": "wave_1900",
@@ -3369,13 +3369,13 @@
     "staked": 11,
     "stake_total": 150.0,
     "parlays": 0,
-    "ledger_new": 4,
-    "ledger_dup": 7,
+    "ledger_new": 1,
+    "ledger_dup": 10,
     "parlays_logged": 0,
     "props_skipped_guarded": [],
     "slate_room_pct": 0.15,
     "sample": false,
-    "credits_remaining": 18947,
+    "credits_remaining": 18915,
     "dropped_books": [
      "betanysports",
      "betclic_fr",
@@ -3411,12 +3411,12 @@
     "hybrid": {
      "scored": 164,
      "tiers": {
-      "WATCH_LOW": 105,
-      "MODEL_ONLY": 35,
+      "WATCH_LOW": 102,
+      "MODEL_ONLY": 38,
       "STRONG_CONFLUENCE": 19,
       "DIAMOND_HYBRID": 5
      },
-     "shadow_new": 12,
+     "shadow_new": 1,
      "profiles_source": "offline_proxy"
     },
     "status": "ok",
