@@ -467,6 +467,9 @@ def test_full_slate_and_grade_clv_feed_shadow_ledger_and_post(tmp_path, monkeypa
     json.dumps(body, allow_nan=False)
     state = json.loads(ctx.state_path.read_text(encoding="utf-8"))["runs"]["2026-11-27|wave_1900|full_slate"]
     assert "export_data" not in state["summary"]
+    logged = state["prop_tracker"]                       # delivery outcome saved in the run log
+    assert logged["status"] == "sent" and logged["http_status"] == 200 and logged["attempts"] == 1
+    assert logged["n_props"] == len(body["props"]) and logged["n_shadow"] == len(shadow) and logged["error"] is None
 
     g = ws.dispatch(replace(ctx, now=et(9, 0, day=28).to_pydatetime()), "grade_clv", "wave_1900")[0]
     assert g["status"] == "ok" and g["hybrid"]["shadow_graded"] == len(shadow)
@@ -489,6 +492,41 @@ def test_unconfigured_export_is_skipped_and_hybrid_off_by_default(tmp_path, monk
     ctx = make_ctx(tmp_path, et(18, 20), prop_tracker=True)
     r = ws.dispatch(ctx, "full_slate", "wave_1900")[0]
     assert r["status"] == "ok" and r["prop_tracker"]["status"] == "skipped" and r["hybrid"] is None
+    logged = json.loads(ctx.state_path.read_text(encoding="utf-8"))["runs"]["2026-11-27|wave_1900|full_slate"]
+    assert logged["prop_tracker"]["status"] == "skipped" and logged["prop_tracker"]["attempts"] == 0
+    assert set(logged["prop_tracker"]) >= {"status", "http_status", "attempts", "n_props", "n_shadow", "error", "at"}
+
+
+def test_failed_export_error_is_logged_without_the_secret(tmp_path):
+    from test_phase4_pipeline import et, make_ctx
+    sess = FakeSession([401])
+    ctx = make_ctx(tmp_path, et(18, 20), prop_tracker=True, prop_tracker_settings=SETTINGS,
+                   prop_tracker_session=sess, alert_sleep=lambda s: None)
+    ws.dispatch(ctx, "full_slate", "wave_1900")
+    raw = ctx.state_path.read_text(encoding="utf-8")
+    logged = json.loads(raw)["runs"]["2026-11-27|wave_1900|full_slate"]["prop_tracker"]
+    assert logged["status"] == "error" and logged["http_status"] == 401 and logged["error"] == "HTTP 401"
+    assert FAKE_SECRET not in raw
+
+
+def test_slate_exposure_is_uncapped_during_calibration(tmp_path):
+    from test_phase4_pipeline import et, make_ctx
+    from nba_quant.pricing import ontario_pricer as op
+    cfg = op.PricingConfig()
+    assert cfg.max_slate_exposure == op.MAX_SLATE_EXPOSURE == 1.0 and op.CALIBRATED_SLATE_EXPOSURE == 0.15
+    assert cfg.max_stake == 0.015 and cfg.min_edge_prop == 0.045
+    # 20 max-size singles = 30% of bankroll: nothing trimmed now (the old 15% cap would have cut half)
+    priced = pd.DataFrame({"stake": [15.0] * 20, "novig_source": ["pinnacle"] * 20, "edge": [0.06] * 20})
+    out = op.apply_slate_cap(priced, cfg)
+    assert out["stake"].sum() == 300.0 and not out["slate_capped"].any()
+    assert op.apply_slate_cap(priced, replace(cfg, max_slate_exposure=op.CALIBRATED_SLATE_EXPOSURE))["stake"].sum() == 150.0
+    # a later wave is not throttled to 0 after an earlier wave committed 15% of bankroll
+    ctx = make_ctx(tmp_path, et(18, 20))
+    led = pd.DataFrame([{**{c: None for c in lg.ENTRY_COLS}, "entry_id": f"e{i}", "slate_date": "2026-11-27",
+                         "wave_id": "wave_2200", "stake": 15.0} for i in range(10)])
+    lg.save_ledger(led, ctx.ledger_path)
+    r = ws.dispatch(ctx, "full_slate", "wave_1900")[0]
+    assert r["slate_room_pct"] == pytest.approx(0.85) and r["unprojected_games"] == []
     assert not ws.hybrid_ledger_path(ctx).exists()
 
 

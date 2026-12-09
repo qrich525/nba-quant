@@ -196,9 +196,12 @@ def test_slate_cap_holds_total_to_15_percent_pinnacle_first():
             books["pinnacle"] = {"home": +102, "away": -112}
         rows += offers_for(eid, "h2h", np.nan, books)
         mps += two_way_model(eid, "h2h", np.nan, 0.52 if i != 11 else 0.53)
-    cfg = NO_SHRINK
+    # the cap mechanism at the post-calibration 15% (the default is uncapped while the CLV sample builds)
+    from dataclasses import replace as dc_replace
+    cfg = dc_replace(NO_SHRINK, max_slate_exposure=op.CALIBRATED_SLATE_EXPOSURE)
     p = op.price_offers(pd.DataFrame(rows), pd.DataFrame(mps), cfg)
     assert p.stake.sum() == pytest.approx(12 * 15.0)
+    assert op.apply_slate_cap(p, NO_SHRINK).stake.sum() == pytest.approx(12 * 15.0)   # default: uncapped
     c = op.apply_slate_cap(p, cfg)
     assert c.stake.sum() == pytest.approx(150.0)
     assert c.stake.max() <= 15.0 + 1e-9
@@ -500,7 +503,7 @@ def test_sample_dry_run_end_to_end(tmp_path):
     text = path.read_text(encoding="utf-8")
     assert "SAMPLE ODDS" in text and "Risk Gate:" in text
     pr = parts["priced"]
-    assert pr["stake"].sum() <= 150.0 + 1e-6 and pr["stake"].max() <= 15.0 + 1e-6
+    assert pr["stake"].sum() <= op.MAX_SLATE_EXPOSURE * 1000.0 + 1e-6 and pr["stake"].max() <= 15.0 + 1e-6
     assert parts["gate"]["status"] in (rg.WARN, rg.FAIL)            # sample odds are never PASS
     guarded = pr[pr["guarded"]]
     assert (guarded["stake"] == 0).all()

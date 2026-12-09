@@ -9,7 +9,7 @@ same-game combinations are never built). Each ticket is priced at the single
 Ontario book that quotes every leg with the best combined price.
 
 Tickets are sized at 0.10x Kelly capped at 0.5% of bankroll and only into the
-room left under the 15% slate cap after straight bets.
+room left under the daily slate cap after straight bets.
 """
 
 from __future__ import annotations

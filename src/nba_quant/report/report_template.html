@@ -254,7 +254,7 @@ __GATE_BANNER__
 </section>
 
 <footer>
-  Report built by <code>nba_quant/report/build_html_report.py</code>. Stakes are 0.25× Kelly capped at 1.5% of bankroll per bet and 15% across the slate; only Pinnacle or 2+ book Ontario-consensus prices are staked; games with a key starter OUT, DOUBTFUL or missing from the expected lineup are guarded at $0.00. Informational only: confirm every price in the sportsbook app before betting.
+  Report built by <code>nba_quant/report/build_html_report.py</code>. Stakes are 0.25× Kelly capped at 1.5% of bankroll per bet (the slate exposure cap is shown under Controls); only Pinnacle or 2+ book Ontario-consensus prices are staked; games with a key starter OUT, DOUBTFUL or missing from the expected lineup are guarded at $0.00. Informational only: confirm every price in the sportsbook app before betting.
 </footer>
 </div>
 
@@ -383,7 +383,7 @@ function edgeCols(kind){
          {h:"Edge", num:true, title:"EV % at the best price", f:x=>`<span class="${cls(x.edge)}">${esc(spct(x.edge,1))}</span>`},
          {h:"Edge pts", num:true, title:"Model p minus no-vig p", f:x=>`<span class="${cls(x.edgePts)}">${esc(fin(x.edgePts)?pts(x.edgePts*100,1):"n/a")}</span>`},
          {h:"Flag", f:x=>flagPill(x.flag)}, {h:"Risk gate", f:x=>riskPill(x.risk)},
-         {h:"Stake", num:true, f:x=>`<b>${esc(usd(x.stake))}</b>${x.capped?' <span class="pill warn" title="Trimmed by the 15% slate cap">capped</span>':""}`});
+         {h:"Stake", num:true, f:x=>`<b>${esc(usd(x.stake))}</b>${x.capped?' <span class="pill warn" title="Trimmed by the slate exposure cap">capped</span>':""}`});
   return c;
 }
 
@@ -499,7 +499,7 @@ function renderParlays(){
   const P = D.parlays;
   kpis($("pl-kpis"), [["Eligible legs (1 per game)", P.n_eligible], ["+EV tickets", P.tickets.length], ["Max stake per ticket", usd(K.parlay_cap*state.bankroll)],
     ["Slate room left", usd(Math.max(0, K.max_exposure*state.bankroll - ALL.reduce((s,x)=>s+x.stake,0)))]]);
-  $("pl-cap").textContent = `Legs pass every straight-bet gate except the single-bet floor: Pinnacle or 2+ book consensus, not stale, not guarded, leg edge ≥ ${(K.parlay_min_leg_edge*100).toFixed(1)}%, one leg per game (same-game correlation is not modelled). Tickets are priced at the one Ontario book carrying every leg, need ≥ ${Math.round(K.parlay_min_ev*100)}% EV, and are sized at ${K.parlay_kelly}× Kelly capped at ${(K.parlay_cap*100).toFixed(1)}% into whatever room is left under the 15% slate cap. Computed at build time for all nine books.`;
+  $("pl-cap").textContent = `Legs pass every straight-bet gate except the single-bet floor: Pinnacle or 2+ book consensus, not stale, not guarded, leg edge ≥ ${(K.parlay_min_leg_edge*100).toFixed(1)}%, one leg per game (same-game correlation is not modelled). Tickets are priced at the one Ontario book carrying every leg, need ≥ ${Math.round(K.parlay_min_ev*100)}% EV, and are sized at ${K.parlay_kelly}× Kelly capped at ${(K.parlay_cap*100).toFixed(1)}% into whatever room is left under the ${(K.max_exposure*100).toFixed(0)}% slate cap. Computed at build time for all nine books.`;
   const card = t => { const on = state.books.has(t.book);
     return `<div class="card ticket"><h4>${t.n}-leg parlay · ${esc(t.book_display)} ${on?"":'<span class="pill warn">not one of your books</span>'}</h4>
       <div class="kpis">${[["Joint prob", pct(t.joint,2)], ["Odds (Am / dec)", esc(oddsTxt(t.dec))], ["EV", `<span class="${cls(t.ev)}">${spct(t.ev,1)}</span>`],

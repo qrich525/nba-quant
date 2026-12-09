@@ -73,3 +73,17 @@ def test_ensure_upcoming_schedule_swallows_refresh_errors(tmp_path):
 def test_season_for_date():
     assert el.season_for_date(date(2026, 12, 6)) == "2026-27"
     assert el.season_for_date(date(2027, 3, 1)) == "2026-27"
+
+
+def test_ensure_upcoming_schedule_refreshes_for_a_missing_cup_knockout_game(tmp_path):
+    # the date already has a cached game, but tonight's scoreboard carries a newly published NBA Cup
+    # knockout game (e.g. SAS @ MEM semifinal) the cache doesn't know: refresh so it gets projected
+    el.parse_scoreboard({"events": [_event("1", "BOS", "NYK")]}, date(2026, 12, 6)).pipe(
+        lambda d: pd.concat([d, el.parse_scoreboard({"events": [_event("9", "DEN", "UTAH")]}, date(2026, 12, 7))])
+    ).to_parquet(tmp_path / "espn_schedule_2026-27.parquet", index=False)
+    calls = []
+    assert ws.ensure_upcoming_schedule("2026-12-06", raw_dir=tmp_path, expected_ids=["1"],
+                                       refresh_fn=lambda **kw: calls.append(kw)) is False
+    assert ws.ensure_upcoming_schedule("2026-12-06", raw_dir=tmp_path, expected_ids=["1", "401937080"],
+                                       refresh_fn=lambda **kw: calls.append(kw)) is True
+    assert len(calls) == 1

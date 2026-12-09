@@ -221,6 +221,7 @@ def post_payload(payload: dict, settings: PropTrackerSettings | None, *, session
     if settings is None:
         return {"status": "skipped", "reason": "PROP_TRACKER_URL / PROP_TRACKER_SECRET not set"}
     sess = session or requests.Session()
+    counts = {"n_props": len(payload.get("props") or []), "n_shadow": len(payload.get("shadowPicks") or [])}
     headers = {"Authorization": f"Bearer {settings.secret}", "Content-Type": "application/json",
                "User-Agent": "nba-quant/prop-tracker-sync"}
     last = None
@@ -234,25 +235,24 @@ def post_payload(payload: dict, settings: PropTrackerSettings | None, *, session
         except Exception as e:  # noqa: BLE001 - never fail the pipeline
             err = f"{type(e).__name__}: {redact(e, settings.secret)}"[:200]
             logger.error("Prop Tracker export failed: %s", err)
-            return {"status": "error", "error": err, "attempts": attempt}
+            return {"status": "error", "http_status": None, "error": err, "attempts": attempt, **counts}
         if code is not None and 200 <= code < 300:
             logger.info("Prop Tracker export sent (%s %s, HTTP %d, %d props, attempt %d)", payload.get("mode"),
                         payload.get("waveId"), code, len(payload.get("props") or []), attempt)
-            return {"status": "sent", "http_status": code, "attempts": attempt,
-                    "n_props": len(payload.get("props") or []), "n_shadow": len(payload.get("shadowPicks") or [])}
+            return {"status": "sent", "http_status": code, "attempts": attempt, **counts}
         retryable = code is None or code == 429 or code >= 500
         if code is not None:
             last = f"HTTP {code}"
         if not retryable or attempt == max_attempts:
             logger.error("Prop Tracker export failed after %d attempt(s): %s", attempt, last)
-            return {"status": "error", "http_status": code, "error": last, "attempts": attempt}
+            return {"status": "error", "http_status": code, "error": last, "attempts": attempt, **counts}
         wait = _retry_after(resp) if resp is not None else None
         if wait is None:
             wait = BACKOFF_BASE_S * (2 ** (attempt - 1)) + random.uniform(0, 0.5)
         wait = min(wait, MAX_BACKOFF_S)
         logger.warning("Prop Tracker export attempt %d/%d: %s; retrying in %.1fs", attempt, max_attempts, last, wait)
         sleep(wait)
-    return {"status": "error", "error": last, "attempts": max_attempts}
+    return {"status": "error", "http_status": None, "error": last, "attempts": max_attempts, **counts}
 
 
 def sync(*, slate_date: str, mode: str, wave_id: str | None, props: list[dict], shadow: pd.DataFrame | None,

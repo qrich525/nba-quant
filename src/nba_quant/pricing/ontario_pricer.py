@@ -24,9 +24,11 @@ standalone truth (same guardrails as ``nfl-quant``):
    Ontario consensus, ``edge >= min_edge_mainline`` (3.5%) or
    ``min_edge_prop`` (4.5%; 5.5% on ``player_rebounds`` OVERs), and ``edge_pts <= max_edge_pts`` (larger gaps
    usually mean a stale line or unpriced injury news).
-5. **Sizing.** 0.25x Kelly capped at 1.5% of bankroll per bet; the slate is
-   held to 15% of bankroll with :func:`apply_slate_cap` (Pinnacle-anchored
-   plays first, then highest edge).
+5. **Sizing.** 0.25x Kelly capped at 1.5% of bankroll per bet. The slate cap
+   (:func:`apply_slate_cap`, Pinnacle-anchored plays first, then highest edge)
+   defaults to :data:`MAX_SLATE_EXPOSURE` = 1.0 (uncapped) during the CLV
+   calibration phase; :data:`CALIBRATED_SLATE_EXPOSURE` (15%) is the value to
+   restore after the 150 / 300-pick evaluation.
 
 Offers come in long format, one row per (event, market, player, line,
 selection, book) with an American price. See :func:`price_offers`.
@@ -90,6 +92,14 @@ RISK_SLATE_CAP = "Slate Exposure Cap"
 
 _EPS = 1e-6
 
+# Daily slate exposure cap (share of bankroll across every wave of a date).
+# Calibration phase: uncapped (1.0) so later waves are never throttled to $0 while the
+# live CLV sample builds. Restore CALIBRATED_SLATE_EXPOSURE (0.15) after the 150 / 300-pick
+# evaluation (see pricing.clv_maturity milestones). The 1.5% single-bet cap and every
+# quality gate (sharp anchor, edge floors, role / injury guards) stay on regardless.
+MAX_SLATE_EXPOSURE = 1.0
+CALIBRATED_SLATE_EXPOSURE = 0.15
+
 
 @dataclass(frozen=True)
 class PricingConfig:
@@ -103,7 +113,7 @@ class PricingConfig:
     alpha_prop: float = 0.30
     kelly_mult: float = 0.25             # fractional Kelly
     max_stake: float = 0.015             # 1.5% of bankroll per single bet
-    max_slate_exposure: float = 0.15     # 15% of bankroll across the slate
+    max_slate_exposure: float = MAX_SLATE_EXPOSURE   # 1.0 = uncapped (calibration); restore 0.15 later
     min_consensus_books: int = 2         # Ontario books needed when Pinnacle is absent
     novig_method: str = "proportional"   # proportional | shin | power
     bankroll: float = 1000.0

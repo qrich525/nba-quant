@@ -11,7 +11,8 @@ graded on its own clock:
   injuries / lineups + Odds API mainlines (batch) and props (this wave's
   events only), Phase 2 projections, Phase 3 Ontario pricing + risk gate,
   staked singles logged to the predictions ledger, ``dist/index.html`` rebuilt.
-  Earlier waves' logged stakes count against the 15% daily slate cap.
+  Earlier waves' logged stakes count against the daily slate cap
+  (``PricingConfig.max_slate_exposure``; uncapped at 1.0 during calibration).
 * ``closing_snapshot`` (T-15m .. T-5m): closing mainline + prop odds; open
   ledger entries get ``close_novig_p`` and CLV.
 * ``grade_clv`` (3h after the wave's last tip, or the next morning): final
@@ -207,6 +208,13 @@ class DispatchState:
                         "n_dispatches": int(prev.get("n_dispatches", 0)) + 1, **info}
         self.save()
 
+    def annotate(self, day, wave_id, mode, **info) -> None:
+        """Attach extra fields (e.g. the Prop Tracker export outcome) to a recorded run."""
+        k = run_key(day, wave_id, mode)
+        if k in self.runs:
+            self.runs[k].update(info)
+            self.save()
+
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".json.tmp")
@@ -303,9 +311,11 @@ def _odds_snapshot(ctx: RunContext, games: pd.DataFrame, wave_id: str, run_type:
 
 
 def ensure_upcoming_schedule(day, *, raw_dir: Path | None = None, client: EspnClient | None = None,
-                             refresh_fn: Callable | None = None) -> bool:
+                             refresh_fn: Callable | None = None, expected_ids=None) -> bool:
     """Refresh the cached schedule parquet from ESPN's scoreboard (next 14 days) when it has no
-    unplayed games after ``day`` or none on ``day`` itself. Returns True when a refresh ran.
+    unplayed games after ``day``, none on ``day`` itself, or is missing any of ``expected_ids``
+    (tonight's scoreboard event ids: NBA Cup knockout games are published after the cache was
+    built, often on a date that already has other games). Returns True when a refresh ran.
     A refresh failure is logged, never raised: the caller falls through to the cached schedule."""
     from nba_quant import RAW_DIR
     from nba_quant.ingest.espn_loader import refresh_upcoming_schedule
@@ -316,9 +326,15 @@ def ensure_upcoming_schedule(day, *, raw_dir: Path | None = None, client: EspnCl
         schedule = load_schedule(raw_dir)
     except FileNotFoundError:
         schedule = None
-    if schedule is not None and next_slate_date(schedule, day) is not None             and (schedule["GAME_DATE"] == day).any():
+    missing = sorted(set(map(str, expected_ids or [])) - set(schedule["GAME_ID"].astype(str)))         if schedule is not None else []
+    if schedule is not None and next_slate_date(schedule, day) is not None             and (schedule["GAME_DATE"] == day).any() and not missing:
         return False
-    logger.info("cached schedule has no games for %s or later; refreshing the next 14 days from ESPN", day.date())
+    if missing:
+        logger.info("cached schedule lacks tonight's event(s) %s (e.g. NBA Cup knockout); refreshing from ESPN",
+                    missing)
+    else:
+        logger.info("cached schedule has no games for %s or later; refreshing the next 14 days from ESPN",
+                    day.date())
     try:
         (refresh_fn or refresh_upcoming_schedule)(client=client, raw_dir=raw_dir, today=day.date())
     except Exception as e:  # noqa: BLE001
@@ -327,10 +343,11 @@ def ensure_upcoming_schedule(day, *, raw_dir: Path | None = None, client: EspnCl
     return True
 
 
-def _default_slate(ctx: RunContext):
+def _default_slate(ctx: RunContext, games: pd.DataFrame | None = None):
     from nba_quant.slate import project_slate
     if ctx.fixtures is None:            # live runs only; fixture replays never touch the network
-        ensure_upcoming_schedule(ctx.day, client=ctx.espn_client)
+        ids = list(games["event_id"].astype(str)) if games is not None and len(games) else None
+        ensure_upcoming_schedule(ctx.day, client=ctx.espn_client, expected_ids=ids)
     return project_slate(ctx.day, n_sims=ctx.n_sims)
 
 
@@ -410,7 +427,11 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
     from nba_quant.report import build_html_report as rep
     wave_ids = [str(e) for e in wave["event_ids"]]
     feed: InjuryLineupFeed = load_injuries_lineups(games, fixture_dir=ctx.fixtures, client=ctx.espn_client)
-    slate = ctx.slate_fn(ctx) if ctx.slate_fn else _default_slate(ctx)
+    slate = ctx.slate_fn(ctx) if ctx.slate_fn else _default_slate(ctx, games)
+    unprojected = sorted(set(wave_ids) - set(slate.games["event_id"].astype(str)))
+    if unprojected:
+        logger.warning("wave %s game(s) %s have no projection (missing from the cached schedule): not priced",
+                       wave["wave_id"], unprojected)
     sg = slate.games.merge(games[["event_id", "tip_utc"]], on="event_id", how="left")
     kp = ctx.key_players_fn(ctx, slate) if ctx.key_players_fn else _default_key_players(ctx, slate)
     # games already guarded by the injury report are staked at $0, so don't spend prop credits on them
@@ -463,7 +484,7 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
             "staked": int(len(staked)), "stake_total": round(float(staked["stake"].sum()), 2),
             "parlays": int(len(tickets)), "ledger_new": n_new, "ledger_dup": n_dup, "parlays_logged": n_par,
             "props_skipped_guarded": sorted(pre_guarded & set(wave_ids)),
-            "slate_room_pct": round(room, 4), "sample": not live, "html": str(html_path),
+            "slate_room_pct": round(room, 4), "unprojected_games": unprojected, "sample": not live, "html": str(html_path),
             "credits_remaining": meta.get("credits_remaining"), "dropped_books": meta.get("dropped_books"),
             "unmatched_players": len(meta.get("unmatched_players") or []), "feed_errors": feed.errors,
             "hybrid": hybrid.get("summary"), "alert_data": alert_data,
@@ -704,6 +725,18 @@ def export_prop_tracker(ctx: RunContext, res: dict) -> dict | None:
         return {"status": "error", "error": type(e).__name__}
 
 
+EXPORT_LOG_FIELDS = ("status", "http_status", "attempts", "n_props", "n_shadow", "error", "reason")
+
+
+def export_log_entry(result: dict, at) -> dict:
+    """The Prop Tracker outcome as saved in ``dispatched_runs.json`` (already secret-free: errors are redacted)."""
+    out = {k: result.get(k) for k in EXPORT_LOG_FIELDS if k != "reason" or k in result}
+    if out.get("status") == "skipped":
+        out["attempts"] = 0
+    out["at"] = pd.Timestamp(at).isoformat()
+    return out
+
+
 def _alert_kw(ctx: RunContext, dry_blocks: list[str]) -> dict:
     if ctx.telegram is None:
         ctx.telegram = tg.load_settings()
@@ -801,6 +834,7 @@ def _dispatch(ctx: RunContext, mode: str, wave_id: str | None, *, games: pd.Data
             export = export_prop_tracker(ctx, res)
             if export is not None:
                 res["prop_tracker"] = export
+                state.annotate(ctx.day, wid, m, prop_tracker=export_log_entry(export, ctx.now))
             results.append(res)
         if ctx.alerts and not ctx.dry_run_alerts:
             kw = {k: v for k, v in _alert_kw(ctx, dry_blocks).items() if k not in ("dry_run", "dry_blocks")}

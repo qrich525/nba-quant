@@ -18,7 +18,7 @@ zeroing it, unless ``GateConfig.guard_questionable`` is set.
 **Gate checks.**
 
 * ``exposure``: no single stake above 1.5% and slate total (singles plus
-  parlays) at most 15% of bankroll -> FAIL if breached; WARN when the slate cap
+  parlays) at most ``max_slate_exposure`` of bankroll (1.0 = uncapped during calibration) -> FAIL if breached; WARN when the slate cap
   had to trim stakes.
 * ``odds_freshness``: snapshot age <= 15 min PASS, <= 60 min WARN, older FAIL.
   Sample fixture odds are always at least WARN.
