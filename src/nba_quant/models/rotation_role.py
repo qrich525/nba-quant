@@ -7,7 +7,9 @@ Every projected player gets one ``ROLE`` (exported as ``role_tier`` /
    (16.0) minutes, or returning from an injury absence on a minutes
    restriction (the injury-report note says so).
 2. ``SPOT_START``: started under 50% of his last 10 games but is in tonight's
-   confirmed / projected starting five, or is projected on starter-level
+   confirmed (``today_starter``) or projected (``projected_starter``, used
+   only while the team has no confirmed five) starting five
+   (:mod:`nba_quant.data.starting_lineups`), or is projected on starter-level
    minutes (>= ``spot_start_min``, 24.0) because a primary starter on his team
    (at his position when both positions are known) is ``OUT``.
 3. ``ROLE_BUMP``: stays in his usual tier (``STARTER`` / ``ROTATION``) but gets
@@ -93,8 +95,11 @@ def classify_rotation_roles(players: pd.DataFrame, key_players: pd.DataFrame | N
     """``ROLE`` tier plus bump metadata for each row of ``players``.
 
     ``players`` (slate rows) needs ``team``, ``player``, ``proj_min``; it uses
-    ``starter_rate_l10``, ``today_starter`` (True / False / None), ``l10_min``,
-    ``proj_pts`` and ``position`` when present. Returns a frame row-aligned with
+    ``starter_rate_l10``, ``today_starter`` (True / False / None: confirmed
+    five), ``projected_starter`` (True / False / None: projected five, read only
+    when ``today_starter`` is None), ``l10_min``, ``proj_pts`` and ``position``
+    when present. A lineup spot start always gets a ``ROLE_BUMP_TEXT`` such as
+    "Confirmed starter · started 2/10 L10". Returns a frame row-aligned with
     ``players``: ``ROLE``, ``ROLE_BUMP_TEXT`` ("" when no bump),
     ``ROLE_TIER_REASON``, ``MIN_BUMP``, ``USG_BUMP`` and ``PTS_SPLIT``."""
     n = len(players)
@@ -106,6 +111,7 @@ def classify_rotation_roles(players: pd.DataFrame, key_players: pd.DataFrame | N
     l10_min = _num(players, "l10_min", n)
     ppts = _num(players, "proj_pts", n, 0.0)
     today = [_flag(v) for v in players["today_starter"]] if "today_starter" in players else [None] * n
+    projd = [_flag(v) for v in players["projected_starter"]] if "projected_starter" in players else [None] * n
     pos = players["position"].fillna("").astype(str).str.upper().to_numpy() if "position" in players \
         else np.array([""] * n)
 
@@ -150,14 +156,15 @@ def classify_rotation_roles(players: pd.DataFrame, key_players: pd.DataFrame | N
         usual_starter = (rate10[i] >= cfg.starter_rate) if np.isfinite(rate10[i]) else bool(today[i])
         usual_tier = ROLE_STARTER if usual_starter else ROLE_ROTATION
 
+        lineup_start = "confirmed" if today[i] is True else             "projected" if today[i] is None and projd[i] is True else ""
         restricted = bool(own_status) and own_status != "OUT" and bool(_RESTRICTION.search(own_note))
         if (np.isfinite(pmin[i]) and pmin[i] < cfg.limited_min) or restricted:
             role[i] = ROLE_LIMITED
             why[i] = "returning on a minutes restriction" if restricted else \
                 f"{pmin[i]:.1f} projected min (< {cfg.limited_min:g})"
-        elif not usual_starter and np.isfinite(rate10[i]) and today[i] is True:
+        elif not usual_starter and np.isfinite(rate10[i]) and lineup_start:
             role[i] = ROLE_SPOT_START
-            why[i] = f"started {rate10[i]:.0%} of last 10, in tonight's starting five"
+            why[i] = f"started {rate10[i]:.0%} of last 10, in tonight's {lineup_start} starting five"
         elif not usual_starter and np.isfinite(rate10[i]) and starter_mates and np.isfinite(pmin[i]) \
                 and pmin[i] >= cfg.spot_start_min:
             role[i] = ROLE_SPOT_START
@@ -175,6 +182,9 @@ def classify_rotation_roles(players: pd.DataFrame, key_players: pd.DataFrame | N
             if min_bump[i] >= cfg.bump_min:
                 bits.append(f"+{min_bump[i]:.1f} MIN")
             text[i] = " · ".join(bits)
+        if role[i] == ROLE_SPOT_START and lineup_start and why[i].endswith("starting five"):
+            lead = [f"{lineup_start.capitalize()} starter", f"started {int(round(rate10[i] * 10))}/10 L10"]
+            text[i] = " · ".join(lead + ([text[i]] if text[i] else []))
     return pd.DataFrame({"ROLE": role, "ROLE_BUMP_TEXT": text, "ROLE_TIER_REASON": why,
                          "MIN_BUMP": np.round(min_bump, 2), "USG_BUMP": np.round(usg_bump, 2),
                          "PTS_SPLIT": np.round(pts_split, 2)}, index=players.index)

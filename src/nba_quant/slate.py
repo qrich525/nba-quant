@@ -274,7 +274,8 @@ def _fill_projection_cols(players: pd.DataFrame, proj: pd.DataFrame, sims: dict,
 
 
 def apply_role_context(slate: Slate, lineups: dict[str, list[str]] | None, injuries: pd.DataFrame | None = None,
-                       key_players: pd.DataFrame | None = None) -> Slate:
+                       key_players: pd.DataFrame | None = None,
+                       projected_lineups: dict[str, list[str]] | None = None) -> Slate:
     """Condition tonight's prop projections on each player's role (in place; returns ``slate``).
 
     ``TODAY_STARTER`` comes from the confirmed starting five in ``lineups``
@@ -283,12 +284,20 @@ def apply_role_context(slate: Slate, lineups: dict[str, list[str]] | None, injur
     role basis are re-projected from that role's baseline and re-simulated, so
     their Monte Carlo over / under probabilities price the role they will
     actually play. A slate without model features (test fakes) only gets the
-    badge columns."""
+    badge columns.
+
+    ``projected_lineups`` (ESPN depth-chart fives from
+    :mod:`nba_quant.data.starting_lineups`) only feed the rotation-role badge
+    (``projected_starter`` -> SPOT_START); they never set ``today_starter``."""
     from nba_quant.feeds.injuries_lineups import today_starter_flags
     pl = slate.players
     if pl is None or not len(pl):
         return slate
     pl["today_starter"] = pd.Series(today_starter_flags(pl, lineups), index=pl.index, dtype=object)
+    proj_only = {t: v for t, v in (projected_lineups or {}).items() if t not in (lineups or {})}
+    pl["projected_starter"] = pd.Series(today_starter_flags(pl, proj_only), index=pl.index, dtype=object)
+    pl["lineup_status"] = [("confirmed" if t in (lineups or {}) else "projected" if t in proj_only else "")
+                           for t in pl["team"].astype(str)]
     feats = getattr(slate, "feats", None)
     frame = pd.DataFrame({"team": pl["team"].to_numpy(), "player": pl["player"].to_numpy(),
                           "TODAY_STARTER": pl["today_starter"].to_numpy()})

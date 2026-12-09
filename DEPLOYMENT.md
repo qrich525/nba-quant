@@ -89,8 +89,12 @@ python -m nba_quant.pipeline.wave_scheduler --date 2026-11-27 --wave wave_1900 -
 2. Actions restores the cache, then `wave_scheduler --check-only` reads only the ESPN
    schedule (today and yesterday) and `dispatched_runs.json`. Nothing due: the job ends there.
 3. Something due: `pytest -v` must pass, ESPN logs refresh incrementally, and the scheduler
-   runs `full_slate` / `closing_snapshot` / `grade_clv` for each due wave.
-4. Telegram: one alert per `full_slate` wave and one `grade_clv` daily recap when the date's
-   last wave is graded. Each `(date, wave_id, mode)` alert is sent at most once (the
+   runs `full_slate` (T-45m..T-30m) / `closing_snapshot` (T-20m..T-10m, right after the
+   league's T-30m starter lock) / `grade_clv` for each due wave. `closing_snapshot` first
+   re-checks official starters (cdn.nba.com box score, ESPN summary; 0 Odds API credits) and
+   re-runs the rotation-role tiers saved by `full_slate` in `data/state/lineup_roles.json`.
+4. Telegram: one alert per `full_slate` wave, a short `role_update` only when a staked or
+   DIAMOND (80+) player's role tier changed at `closing_snapshot`, and one `grade_clv` daily
+   recap when the date's last wave is graded. Each `(date, wave_id, mode)` alert is sent at most once (the
    `alerts` section of `dispatched_runs.json`); a failed send is retried on the next tick.
 5. Ledger and dispatch state are committed to `main`; `dist/` is deployed to Pages.

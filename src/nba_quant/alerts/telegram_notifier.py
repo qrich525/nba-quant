@@ -1,6 +1,6 @@
 """Telegram alerts for the wave scheduler (ported from ``nfl-quant``'s ``src/alerts/notify.py``).
 
-Two alerts, both HTML (``parse_mode=HTML``) with a plain-text fallback:
+Three alerts, all HTML (``parse_mode=HTML``) with a plain-text fallback:
 
 * ``full_slate`` (one per wave): wave id + first tip, risk gate badge
   (🟢 PASS / 🟡 WARN / 🔴 FAIL with the failing checks), ``⚠️ GUARDED`` games,
@@ -12,6 +12,9 @@ Two alerts, both HTML (``parse_mode=HTML``) with a plain-text fallback:
   usually the next morning): ``W-L-VOID`` record, net units / ROI, average
   realized CLV % and live CLV-tracking progress (``X / 10 live bets``), then
   *every* graded straight bet and graded parlay ticket.
+* ``role_update`` (``closing_snapshot``, at most one per wave, only when it has
+  something to say): a staked or ``DIAMOND`` (80+) player's rotation-role tier
+  changed once official starters posted (:func:`format_role_update`).
 
 Pagination: long alerts are split between lines / cards (never inside one)
 into sequential messages headed ``Part 1/N``, ``Part 2/N``, ... Each part is
@@ -415,6 +418,39 @@ def format_full_slate(data: dict, dashboard_url: str = DEFAULT_DASHBOARD_URL, to
         blocks.extend(parlay_card(t, i) for i, t in enumerate(tickets, 1))
     footer = f"📊 {link(dashboard_url, 'Open the NBA Quant dashboard')}"
     return pack_messages(blocks, footer)
+
+
+TIER_ICON = {"SPOT_START": "🟠", "ROLE_BUMP": "🔷", "STARTER": "⚪", "ROTATION": "⚪", "LIMITED": "🔻"}
+
+
+def format_role_update(data: dict, dashboard_url: str = DEFAULT_DASHBOARD_URL) -> list[str]:
+    """Concise ``closing_snapshot`` lineup delta: tracked (staked / DIAMOND 80+) players whose
+    rotation-role tier changed since ``full_slate``. Stakes are not changed by this alert."""
+    wave_id = data.get("wave_id") or "wave"
+    tip = data.get("first_tip_et") or ""
+    head = f"🔄 <b>Lineup update · {esc(tip or wave_id)}</b> · <code>{esc(wave_id)}</code>"
+    conf = data.get("new_confirmed") or []
+    if conf:
+        head += f"\nOfficial starters in: {esc(', '.join(conf))}"
+    lines = []
+    for a in data.get("alerts") or []:
+        icon = TIER_ICON.get(a.get("new_tier"), "▫️")
+        ln = (f"{icon} <b>{esc(a.get('player'))}</b> ({esc(a.get('team'))}): "
+              f"{esc(a.get('old_tier') or '?')} → <b>{esc(a.get('new_tier'))}</b>")
+        if a.get("new_text"):
+            ln += f"\n   {esc(a['new_text'])}"
+        tags = []
+        if (_num(a.get("stake")) or 0) > 0:
+            tags.append(f"{fmt_money(a['stake'])} staked")
+        if (_num(a.get("hybrid_score")) or 0) >= 80:
+            tags.append(f"💎 Hybrid {float(a['hybrid_score']):.0f}")
+        props = ", ".join(a.get("props") or [])
+        if props or tags:
+            ln += "\n   " + esc(" · ".join(x for x in (props, *tags) if x))
+        lines.append(ln)
+    blocks = list_blocks(head, lines)
+    blocks.append("<i>Labels only: stakes and gates are unchanged.</i>")
+    return pack_messages(blocks, f"📊 {link(dashboard_url, 'Open the NBA Quant dashboard')}")
 
 
 def parlay_card(t: dict, i: int) -> str:

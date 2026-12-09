@@ -393,7 +393,7 @@ def test_run_windows_and_due_runs():
     _, waves = ws.group_waves(ten_game_slate())
     w = waves.iloc[0].to_dict()
     assert ws.run_window(w, "full_slate") == (et(18, 15), et(18, 30))
-    assert ws.run_window(w, "closing_snapshot") == (et(18, 45), et(18, 55))
+    assert ws.run_window(w, "closing_snapshot") == (et(18, 40), et(18, 50))
     assert ws.run_window(w, "grade_clv") == (et(22, 30), None)
     assert ws.due_runs(waves, et(18, 20)) == [("wave_1900", "full_slate")]
     assert ws.due_runs(waves, et(18, 50)) == [("wave_1900", "closing_snapshot")]

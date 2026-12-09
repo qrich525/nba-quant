@@ -180,6 +180,7 @@ jobs:
           [ -d data/ledger ] && paths+=(data/ledger)
           [ -f data/state/dispatched_runs.json ] && paths+=(data/state/dispatched_runs.json)
           [ -f data/state/risk_shadow_ledger.json ] && paths+=(data/state/risk_shadow_ledger.json)
+          [ -f data/state/lineup_roles.json ] && paths+=(data/state/lineup_roles.json)
           if [ ${#paths[@]} -eq 0 ]; then echo "no state files"; exit 0; fi
           git add -f "${paths[@]}"
           if git diff --cached --quiet; then echo "state unchanged"; exit 0; fi

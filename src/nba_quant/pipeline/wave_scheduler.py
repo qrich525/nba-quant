@@ -13,8 +13,18 @@ graded on its own clock:
   staked singles logged to the predictions ledger, ``dist/index.html`` rebuilt.
   Earlier waves' logged stakes count against the daily slate cap
   (``PricingConfig.max_slate_exposure``; uncapped at 1.0 during calibration).
-* ``closing_snapshot`` (T-15m .. T-5m): closing mainline + prop odds; open
-  ledger entries get ``close_novig_p`` and CLV.
+* ``closing_snapshot`` (T-20m .. T-10m, right after the league's ~T-30m
+  starter lock): closing mainline + prop odds; open ledger entries get
+  ``close_novig_p`` and CLV. First, at 0 Odds API credits, the official
+  starting fives (cdn.nba.com / ESPN) re-run the rotation-role tiers saved at
+  ``full_slate`` (``nba_quant.pipeline.lineup_refresh``): changed
+  ``roleTier`` / ``roleBumpText`` are re-pushed to Prop Tracker, and a Telegram
+  ``role_update`` goes out only when a staked or DIAMOND (80+) player's tier
+  changed.
+* **Starting fives.** ``full_slate`` also pulls official / projected starters
+  (``nba_quant.data.starting_lineups``: cdn.nba.com box score, ESPN summary,
+  ESPN depth chart; never stats.nba.com). Official fives join the confirmed
+  lineups; projected fives only label SPOT_START badges.
 * ``grade_clv`` (3h after the wave's last tip, or the next morning): final
   ESPN box scores, WIN / LOSS / PUSH (VOID for a prop on a player who sat),
   staked parlay tickets graded once every leg is final,
@@ -68,6 +78,7 @@ from nba_quant.feeds import odds_api as oa
 from nba_quant.feeds.injuries_lineups import InjuryLineupFeed, load_injuries_lineups
 from nba_quant.ingest.espn_loader import EspnClient, normalize_abbr
 from nba_quant.pipeline import hybrid_ledger as hl
+from nba_quant.pipeline import lineup_refresh as lr
 from nba_quant.pipeline import risk_shadow as rs
 from nba_quant.pipeline import ledger as lg
 from nba_quant.pricing import clv_maturity as cm
@@ -82,7 +93,7 @@ PAYLOAD_PATH = STATE_DIR / "last_report_payload.json"
 WAVE_GAP = timedelta(minutes=45)
 MODES = ("full_slate", "closing_snapshot", "grade_clv")
 WINDOWS = {"full_slate": (timedelta(minutes=45), timedelta(minutes=30)),
-           "closing_snapshot": (timedelta(minutes=15), timedelta(minutes=5))}
+           "closing_snapshot": (timedelta(minutes=20), timedelta(minutes=10))}
 GRADE_AFTER_LAST_TIP = timedelta(hours=3)
 LOCK_STALE = timedelta(minutes=20)
 ET = oa.ET
@@ -290,6 +301,9 @@ class RunContext:
     prop_tracker_session: object | None = None      # injectable HTTP session (tests)
     # shadow auto-betting risk simulator (data/state/risk_shadow_ledger.json): never changes a stake
     risk_shadow: bool = True
+    # official / projected starting fives (cdn.nba.com + ESPN, 0 credits) and the closing_snapshot role refresh
+    starting_lineups: bool = True
+    lineups_fn: Callable | None = None              # (ctx, games, injuries) -> StartingLineups (tests)
 
 
 def parlay_ledger_path(ctx: RunContext) -> Path:
@@ -473,7 +487,18 @@ def _rerender_clv(ctx: RunContext, ledger: pd.DataFrame) -> Path | None:
 def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
     from nba_quant.report import build_html_report as rep
     wave_ids = [str(e) for e in wave["event_ids"]]
-    feed: InjuryLineupFeed = load_injuries_lineups(games, fixture_dir=ctx.fixtures, client=ctx.espn_client)
+    feed: InjuryLineupFeed = load_injuries_lineups(games, fixture_dir=ctx.fixtures, client=ctx.espn_client,
+                                                   use_nba_api=not ctx.starting_lineups)
+    starters = _starting_lineups(ctx, games[games["event_id"].astype(str).isin(wave_ids)], feed.injuries)
+    if starters is not None:
+        from nba_quant.data.starting_lineups import merge_confirmed
+        added = sorted(set(starters.confirmed) - set(feed.lineups or {}))
+        feed.lineups = merge_confirmed(feed.lineups, starters)
+        if added:
+            feed.sources["lineups_official"] = {t: starters.sources.get(t) for t in added}
+            feed.lineups_live = feed.lineups_live or ctx.fixtures is None
+        feed.sources["lineups_projected"] = sorted(starters.projected)
+    projected = starters.projected if starters is not None else None
     slate = ctx.slate_fn(ctx) if ctx.slate_fn else _default_slate(ctx, games)
     unprojected = sorted(set(wave_ids) - set(slate.games["event_id"].astype(str)))
     if unprojected:
@@ -500,7 +525,8 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
     cfg = replace(ctx.cfg, max_slate_exposure=room)
     final, guards, gate, tickets, legs = rep.price_and_gate(slate, offers, odds_meta, key_players=kp,
                                                            injuries=feed.injuries, lineups=feed.lineups,
-                                                           cfg=cfg, now=ctx.now, confluence_cfg=ctx.confluence)
+                                                           cfg=cfg, now=ctx.now, confluence_cfg=ctx.confluence,
+                                                           projected_lineups=projected)
     src = "live" if live else ("mock" if meta.get("mock") else "fixture")
     led, n_new, n_dup = lg.log_entries(led, final, slate_date=date_s, wave_id=wave["wave_id"], event_ids=wave_ids,
                                        placed_at=ctx.now, odds_source=src)
@@ -511,6 +537,8 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
     if n_par:
         lg.save_parlays(pled, parlay_ledger_path(ctx))
     hybrid = _run_hybrid(ctx, slate, final, feed, wave, wave_ids, date_s, src)
+    role_snapshot = _save_role_snapshot(ctx, slate, kp, feed, projected, final, wave,
+                                        hybrid.get("export_props") or [])
     clv_led, clv_info = clv_source(ctx, led)
     run_info = {"mode": "full_slate", "wave_id": wave["wave_id"], "wave_games": len(wave_ids),
                 "first_tip_et": pd.Timestamp(wave["first_tip"]).tz_convert(ET).strftime("%I:%M %p ET").lstrip("0"),
@@ -536,6 +564,7 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
             "credits_remaining": meta.get("credits_remaining"), "dropped_books": meta.get("dropped_books"),
             "unmatched_players": len(meta.get("unmatched_players") or []), "feed_errors": feed.errors,
             "hybrid": hybrid.get("summary"), "risk_shadow": risk_shadow, "alert_data": alert_data,
+            "lineups": starters.meta() if starters is not None else None, "role_snapshot": role_snapshot,
             "export_data": {"props": hybrid.get("export_props") or []}}
 
 
@@ -654,12 +683,18 @@ def _alert_tickets(tickets: pd.DataFrame | None) -> list[dict]:
 
 def run_closing_snapshot(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
     wave_ids = [str(e) for e in wave["event_ids"]]
+    roles = refresh_roles(ctx, games, wave)          # 0 Odds API credits; never raises
+    extra = {"role_refresh": roles.get("summary")}
+    if roles.get("alert_data"):
+        extra["alert_data"] = roles["alert_data"]
+    if roles.get("export_props"):
+        extra["export_data"] = {"props": roles["export_props"]}
     led = lg.load_ledger(ctx.ledger_path)
     open_ids = set(led.loc[led["status"].isin(["open", "closed"]) & led["event_id"].astype(str).isin(wave_ids),
                            "event_id"].astype(str)) if len(led) else set()
     if not open_ids:
         return {"mode": "closing_snapshot", "wave_id": wave["wave_id"], "closed": 0, "no_quote": 0,
-                "note": "no open ledger entries in this wave; no odds pulled"}
+                "note": "no open ledger entries in this wave; no odds pulled", **extra}
     snap = _odds_snapshot(ctx, games, wave["wave_id"], "closing_snapshot",
                           sorted(set(led.loc[(led["market_type"] == "prop") & led["event_id"].isin(open_ids),
                                              "event_id"])))
@@ -672,7 +707,96 @@ def run_closing_snapshot(ctx: RunContext, games: pd.DataFrame, wave: dict) -> di
     return {"mode": "closing_snapshot", "wave_id": wave["wave_id"], "closed": n_ok, "no_quote": n_miss,
             "mean_clv_prob": round(float(pd.to_numeric(w["clv_prob"]).mean()), 4) if len(w) else None,
             "methods": led.loc[led["event_id"].isin(open_ids), "close_method"].value_counts().to_dict(),
-            "credits_remaining": meta.get("credits_remaining"), "html": str(html) if html else None}
+            "credits_remaining": meta.get("credits_remaining"), "html": str(html) if html else None, **extra}
+
+
+def _starting_lineups(ctx: RunContext, games: pd.DataFrame, injuries):
+    """Official / projected fives for ``games`` (None when turned off or on failure). Never raises."""
+    if not ctx.starting_lineups or games is None or not len(games):
+        return None
+    try:
+        if ctx.lineups_fn is not None:
+            return ctx.lineups_fn(ctx, games, injuries)
+        from nba_quant.data.starting_lineups import fetch_starting_lineups
+        return fetch_starting_lineups(games, injuries=injuries, fixture_dir=ctx.fixtures)
+    except Exception as e:  # noqa: BLE001 - lineups are best effort
+        logger.warning("starting lineups unavailable: %s: %s", type(e).__name__, e)
+        return None
+
+
+def _save_role_snapshot(ctx: RunContext, slate, kp, feed, projected, final, wave, export_props) -> dict | None:
+    """Save this wave's role inputs + tiers for the closing_snapshot refresh. Never raises."""
+    if not ctx.starting_lineups:
+        return None
+    try:
+        rec = lr.save_snapshot(ctx.state_path, day=ctx.day, wave=wave, slate_players=slate.players, key_players=kp,
+                               injuries=feed.injuries, confirmed=feed.lineups, projected=projected, final=final,
+                               export_props=export_props, now=ctx.now)
+        return {"players": len(rec["players"]), "tracked": len(rec["tracked"]),
+                "spot_starts": sum(1 for p in rec["players"] if p.get("role_tier") == "SPOT_START")}
+    except Exception as e:  # noqa: BLE001
+        logger.error("role snapshot not saved: %s: %s", type(e).__name__, e)
+        return {"error": type(e).__name__}
+
+
+def _fresh_injuries(ctx: RunContext, teams: set[str]) -> pd.DataFrame | None:
+    """Tonight's ESPN injury report (free); None falls back to the full_slate copy."""
+    from nba_quant.feeds.injuries_lineups import INJURIES_URL, parse_espn_injuries
+    try:
+        if ctx.fixtures is not None:
+            p = Path(ctx.fixtures) / "espn_injuries.json"
+            payload = json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+        else:
+            payload = (ctx.espn_client or EspnClient()).get_json(INJURIES_URL, {})
+        return parse_espn_injuries(payload, teams) if payload is not None else None
+    except Exception as e:  # noqa: BLE001
+        logger.info("fresh injury report unavailable (%s); using the full_slate copy", type(e).__name__)
+        return None
+
+
+def refresh_roles(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
+    """closing_snapshot: re-run the rotation-role tiers on the official starters (0 Odds API credits).
+
+    Returns ``summary`` (for the dispatch log), plus ``alert_data`` when a tracked
+    player's tier changed and ``export_props`` when an exported prop's tier / text
+    changed. Never raises."""
+    if not ctx.starting_lineups:
+        return {"summary": {"status": "off"}}
+    key = run_key(ctx.day, wave["wave_id"], "full_slate")
+    try:
+        rec = lr.load_store(lr.snapshot_path(ctx.state_path))["waves"].get(key)
+        if not rec:
+            return {"summary": {"status": "no_snapshot", "note": "no full_slate role snapshot for this wave"}}
+        wave_ids = {str(e) for e in wave["event_ids"]}
+        wg = games[games["event_id"].astype(str).isin(wave_ids)]
+        teams = set(wg["home"].astype(str)) | set(wg["away"].astype(str))
+        inj = _fresh_injuries(ctx, teams)
+        starters = _starting_lineups(ctx, wg, inj if inj is not None else pd.DataFrame(rec.get("injuries") or []))
+        res = lr.refresh(rec, confirmed=starters.confirmed if starters else None,
+                         projected=starters.projected if starters else None, injuries=inj,
+                         sources=starters.sources if starters else None)
+        lr.mark_refreshed(ctx.state_path, key, res, now=ctx.now)
+        summary = {"status": "ok", "odds_credits": 0, "confirmed_teams": res["confirmed_teams"],
+                   "new_confirmed": res["new_confirmed"], "official_sources": res.get("sources") or {},
+                   "tier_changes": len(res["changes"]), "tracked_alerts": len(res["alerts"]),
+                   "props_changed": res["props_changed"],
+                   "changes": [f"{c['player']} ({c['team']}) {c['old_tier']}->{c['new_tier']}"
+                               for c in res["changes"]][:30],
+                   "injuries": "fresh" if inj is not None else "full_slate copy",
+                   "lineup_errors": (starters.errors[:5] if starters else [])}
+        out = {"summary": summary}
+        if res["alerts"]:
+            out["alert_data"] = {"kind": "role_update", "date": ctx.day.strftime("%Y-%m-%d"),
+                                 "wave_id": wave["wave_id"],
+                                 "first_tip_et": pd.Timestamp(wave["first_tip"]).tz_convert(ET)
+                                 .strftime("%I:%M %p ET").lstrip("0"),
+                                 "new_confirmed": res["new_confirmed"], "alerts": res["alerts"]}
+        if res["props_changed"]:
+            out["export_props"] = res["export_props"]
+        return out
+    except Exception as e:  # noqa: BLE001 - the role refresh never fails the closing snapshot
+        logger.error("role refresh failed: %s: %s", type(e).__name__, e)
+        return {"summary": {"status": "error", "error": type(e).__name__}}
 
 
 def fetch_finals(event_ids, games: pd.DataFrame, *, fixture_dir: Path | None = None,
@@ -761,8 +885,10 @@ RUNNERS = {"full_slate": run_full_slate, "closing_snapshot": run_closing_snapsho
 def export_prop_tracker(ctx: RunContext, res: dict) -> dict | None:
     """POST the finished ``full_slate`` / ``grade_clv`` run to Prop Tracker (skipped when unconfigured)."""
     data = res.pop("export_data", None)
-    if not ctx.prop_tracker or res.get("mode") not in ("full_slate", "grade_clv"):
+    if not ctx.prop_tracker or res.get("mode") not in ("full_slate", "grade_clv", "closing_snapshot"):
         return None
+    if res.get("mode") == "closing_snapshot" and not (data or {}).get("props"):
+        return None                                  # only re-push when a role tier / bump text changed
     from nba_quant.export import prop_tracker_sync as pts
     try:
         shadow = hl.load_shadow(hybrid_ledger_path(ctx))
@@ -795,7 +921,8 @@ def _alert_kw(ctx: RunContext, dry_blocks: list[str]) -> dict:
 
 def send_alerts(ctx: RunContext, state: DispatchState, res: dict, waves: pd.DataFrame,
                 dry_blocks: list[str]) -> dict | None:
-    """Telegram alert for a finished run (``full_slate`` per wave, ``grade_clv`` once per date)."""
+    """Telegram alert for a finished run (``full_slate`` per wave, a ``closing_snapshot`` role update
+    when a tracked player's tier changed, ``grade_clv`` once per date)."""
     alert_data = res.pop("alert_data", None)
     if not ctx.alerts:
         return None
@@ -805,6 +932,10 @@ def send_alerts(ctx: RunContext, state: DispatchState, res: dict, waves: pd.Data
             key = run_key(ctx.day, res["wave_id"], "full_slate")
             msgs = tg.format_full_slate(alert_data, ctx.telegram.dashboard_url)
             return tg.deliver(key, "full_slate", msgs, state=state, **kw)
+        if res["mode"] == "closing_snapshot" and alert_data is not None:
+            key = run_key(ctx.day, res["wave_id"], "role_update")
+            msgs = tg.format_role_update(alert_data, ctx.telegram.dashboard_url)
+            return tg.deliver(key, "role_update", msgs, state=state, **kw)
         if res["mode"] == "grade_clv":
             left = [w for w in waves["wave_id"] if not state.done(ctx.day, w, "grade_clv")]
             if left:

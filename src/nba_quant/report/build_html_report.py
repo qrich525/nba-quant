@@ -633,12 +633,15 @@ def _read_json(path: Path | None):
 def price_and_gate(slate, offers: pd.DataFrame, odds_meta: dict, *, key_players: pd.DataFrame,
                    injuries: pd.DataFrame | None, lineups: dict | None, cfg: PricingConfig = PricingConfig(),
                    gate_cfg: rg.GateConfig = rg.GateConfig(), now: datetime | None = None,
-                   confluence_cfg: cf.ConfluenceConfig = cf.ConfluenceConfig()):
-    """Offers -> priced singles, guards, gate result, parlays (all stakes final)."""
+                   confluence_cfg: cf.ConfluenceConfig = cf.ConfluenceConfig(),
+                   projected_lineups: dict | None = None):
+    """Offers -> priced singles, guards, gate result, parlays (all stakes final).
+
+    ``projected_lineups`` (depth-chart fives) only label rotation-role badges."""
     from nba_quant.slate import apply_role_context, model_probs_for_offers
     now = now or datetime.now(timezone.utc)
     # tonight's roles (confirmed starting five + star absences / returns) before pricing props
-    apply_role_context(slate, lineups, injuries, key_players)
+    apply_role_context(slate, lineups, injuries, key_players, projected_lineups=projected_lineups)
     mp = model_probs_for_offers(slate, offers)
     priced = price_offers(offers, mp, cfg)
     guards = rg.lineup_guard(slate.games, key_players, injuries, lineups, gate_cfg)
