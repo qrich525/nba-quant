@@ -169,7 +169,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      # data/ledger/ and data/state/ are git-ignored for local runs; CI force-adds the two
+      # data/ledger/ and data/state/ are git-ignored for local runs; CI force-adds the
       # files that must survive between ephemeral runners.
       - name: Commit ledger and dispatch state
         if: always() && steps.run.outcome != 'skipped' && steps.gate.outputs.go == 'true'
@@ -179,6 +179,7 @@ jobs:
           paths=()
           [ -d data/ledger ] && paths+=(data/ledger)
           [ -f data/state/dispatched_runs.json ] && paths+=(data/state/dispatched_runs.json)
+          [ -f data/state/risk_shadow_ledger.json ] && paths+=(data/state/risk_shadow_ledger.json)
           if [ ${#paths[@]} -eq 0 ]; then echo "no state files"; exit 0; fi
           git add -f "${paths[@]}"
           if git diff --cached --quiet; then echo "state unchanged"; exit 0; fi

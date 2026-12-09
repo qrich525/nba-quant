@@ -68,6 +68,7 @@ from nba_quant.feeds import odds_api as oa
 from nba_quant.feeds.injuries_lineups import InjuryLineupFeed, load_injuries_lineups
 from nba_quant.ingest.espn_loader import EspnClient, normalize_abbr
 from nba_quant.pipeline import hybrid_ledger as hl
+from nba_quant.pipeline import risk_shadow as rs
 from nba_quant.pipeline import ledger as lg
 from nba_quant.pricing import clv_maturity as cm
 from nba_quant.pricing.ontario_pricer import PricingConfig
@@ -287,6 +288,8 @@ class RunContext:
     prop_tracker: bool = False
     prop_tracker_settings: object | None = None     # PropTrackerSettings; None = load from env / .env
     prop_tracker_session: object | None = None      # injectable HTTP session (tests)
+    # shadow auto-betting risk simulator (data/state/risk_shadow_ledger.json): never changes a stake
+    risk_shadow: bool = True
 
 
 def parlay_ledger_path(ctx: RunContext) -> Path:
@@ -297,6 +300,50 @@ def parlay_ledger_path(ctx: RunContext) -> Path:
 def hybrid_ledger_path(ctx: RunContext) -> Path:
     """The hybrid shadow ledger lives next to the predictions ledger (``hybrid_props_ledger.jsonl``)."""
     return Path(ctx.ledger_path).parent / hl.HYBRID_LEDGER_NAME
+
+
+def risk_shadow_path(ctx: RunContext) -> Path:
+    """The risk shadow ledger lives next to the dispatch state (``data/state/risk_shadow_ledger.json``)."""
+    return Path(ctx.state_path).parent / rs.RISK_SHADOW_NAME
+
+
+def _risk_shadow_wave(ctx: RunContext, led: pd.DataFrame, date_s: str, wave_ids) -> tuple[pd.DataFrame, dict | None]:
+    """Shadow-evaluate this wave's new Core Quant picks and tag their ledger entries.
+    Never raises; never touches a stake."""
+    if not ctx.risk_shadow or led is None or led.empty:
+        return led, None
+    try:
+        path = risk_shadow_path(ctx)
+        state = rs.load_state(path)
+        mine = led[(led["slate_date"].astype(str) == date_s) & led["event_id"].astype(str).isin(set(wave_ids))]
+        evals = rs.evaluate_wave(state, mine, cfg=ctx.cfg)
+        if evals:
+            rs.save_state(state, path)
+            led = rs.annotate_ledger(led, evals)
+        return led, rs.wave_summary(evals, state)
+    except Exception as e:  # noqa: BLE001 - the shadow simulator never fails the main pipeline
+        logger.error("risk shadow evaluation failed: %s: %s", type(e).__name__, e)
+        return led, {"error": type(e).__name__}
+
+
+def _risk_shadow_settle(ctx: RunContext, led: pd.DataFrame) -> dict | None:
+    """Settle graded shadow picks and return the Uncapped vs Risk-Guarded comparison. Never raises."""
+    if not ctx.risk_shadow:
+        return None
+    path = risk_shadow_path(ctx)
+    if not path.exists():
+        return None
+    try:
+        state = rs.load_state(path)
+        n = rs.settle(state, led, now=ctx.now)
+        if n:
+            rs.save_state(state, path)
+        line = rs.comparison_line(state)
+        logger.info("risk shadow: %s", line)
+        return {"settled": n, "summary": line, **rs.comparison(state)}
+    except Exception as e:  # noqa: BLE001
+        logger.error("risk shadow settlement failed: %s: %s", type(e).__name__, e)
+        return {"error": type(e).__name__}
 
 
 def _odds_snapshot(ctx: RunContext, games: pd.DataFrame, wave_id: str, run_type: str, prop_ids) -> dict:
@@ -457,6 +504,7 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
     src = "live" if live else ("mock" if meta.get("mock") else "fixture")
     led, n_new, n_dup = lg.log_entries(led, final, slate_date=date_s, wave_id=wave["wave_id"], event_ids=wave_ids,
                                        placed_at=ctx.now, odds_source=src)
+    led, risk_shadow = _risk_shadow_wave(ctx, led, date_s, wave_ids)
     lg.save_ledger(led, ctx.ledger_path)
     pled, n_par = lg.log_parlays(lg.load_parlays(parlay_ledger_path(ctx)), tickets, slate_date=date_s,
                                  wave_id=wave["wave_id"], placed_at=ctx.now, odds_source=src)
@@ -487,7 +535,7 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
             "slate_room_pct": round(room, 4), "unprojected_games": unprojected, "sample": not live, "html": str(html_path),
             "credits_remaining": meta.get("credits_remaining"), "dropped_books": meta.get("dropped_books"),
             "unmatched_players": len(meta.get("unmatched_players") or []), "feed_errors": feed.errors,
-            "hybrid": hybrid.get("summary"), "alert_data": alert_data,
+            "hybrid": hybrid.get("summary"), "risk_shadow": risk_shadow, "alert_data": alert_data,
             "export_data": {"props": hybrid.get("export_props") or []}}
 
 
@@ -670,6 +718,7 @@ def run_grade_clv(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
         if n_par:
             lg.save_parlays(pled, parlay_ledger_path(ctx))
     shadow_res = _grade_hybrid(ctx, games, wave_ids, finals)
+    risk_shadow = _risk_shadow_settle(ctx, led)
     html = _rerender_clv(ctx, led)
     w = led[led["event_id"].astype(str).isin(wave_ids) & (led["status"] == "graded")]
     pending = [e for e in todo if not (finals.get(e) or {}).get("completed")]
@@ -682,7 +731,7 @@ def run_grade_clv(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
             "grades": w["grade"].value_counts().to_dict(), "not_final": pending,
             "mean_clv_prob": round(float(pd.to_numeric(w["clv_prob"], errors="coerce").mean()), 4)
             if len(w) and pd.to_numeric(w["clv_prob"], errors="coerce").notna().any() else None,
-            "live_counts": lg.ledger_counts(led), "hybrid": shadow_res, "html": str(html) if html else None,
+            "live_counts": lg.ledger_counts(led), "hybrid": shadow_res, "risk_shadow": risk_shadow, "html": str(html) if html else None,
             "export_data": {"props": export_props}}
 
 
