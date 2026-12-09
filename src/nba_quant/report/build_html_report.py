@@ -7,8 +7,10 @@ tabs:
 
 1. Matchups & Game Edges: raw projection board, actionable moneyline / spread
    / total edges, Ontario book-by-book odds matrix.
-2. Player Props & Monte Carlo: role badge (⬆️ PROMOTED / ⬇️ DEMOTED /
-   ⚠️ ROLE UNCONFIRMED / REGULAR), projected minutes, 10,000-trial Over / Under
+2. Player Props & Monte Carlo: rotation tier pill (STARTER / ROTATION muted,
+   SPOT_START amber, ROLE_BUMP cyan, LIMITED rose) with the teammate-absence
+   ``roleBumpText`` under the pick, role-change badge (⬆️ PROMOTED / ⬇️ DEMOTED /
+   ⚠️ ROLE UNCONFIRMED), projected minutes, 10,000-trial Over / Under
    probabilities, Model p vs No-vig p, best price, edge and Kelly stake.
 3. Backtest & CLV Diagnostics: Phase 2 walk-forward metrics
    (``outputs/backtest_summary.json``) and the CLV tracker.
@@ -206,6 +208,8 @@ def singles_payload(priced: pd.DataFrame, players: pd.DataFrame) -> list[dict]:
             "book": r.get("best_book"), "am": r.get("best_american"), "dec": _f(r.get("best_decimal")),
             "guard": r.get("guard_reason") or "",
             "role": (r.get("role_status") or "") if r["market_type"] == "prop" else "",
+            "tier": (r.get("role_tier") or "") if r["market_type"] == "prop" else "",
+            "bump": (r.get("role_bump_text") or "") if r["market_type"] == "prop" else "",
             "cscore": _f(r.get("confluence_score")), "ctier": r.get("confluence_tier") or "",
             "cbadge": r.get("confluence_badge") or "", "csum": r.get("confluence_summary") or "",
             "cblock": bool(r.get("confluence_block")) if r.get("confluence_block") is not None else False,
@@ -226,6 +230,11 @@ def singles_payload(priced: pd.DataFrame, players: pd.DataFrame) -> list[dict]:
                 if not rec["role"] and p.get("role_status"):
                     rec["role"] = str(p.get("role_status"))
                 rec["role_reason"] = str(p.get("role_reason") or "") if "role_reason" in p else ""
+                if not rec["tier"] and p.get("role_tier"):
+                    rec["tier"] = str(p.get("role_tier"))
+                if not rec["bump"] and p.get("role_bump_text"):
+                    rec["bump"] = str(p.get("role_bump_text"))
+                rec["tier_reason"] = str(p.get("role_tier_reason") or "") if "role_tier_reason" in p else ""
                 ts = p.get("today_starter") if "today_starter" in p else None
                 rec["today_starter"] = None if ts is None or (isinstance(ts, float) and math.isnan(ts)) else bool(ts)
                 rec["role_basis"] = str(p.get("role_basis") or "") if "role_basis" in p else ""
@@ -428,14 +437,30 @@ def board_table_html(board: list[dict], guards: list[dict]) -> str:
 
 
 ROLE_PILL = {"⬆️ PROMOTED": "good", "⬇️ DEMOTED": "bad", "⚠️ ROLE UNCONFIRMED": "warn", "REGULAR": ""}
+# 5-tier rotation role: STARTER / ROTATION muted slate, the three situational tiers coloured
+TIER_PILL = {"STARTER": "tier-slate", "ROTATION": "tier-slate", "SPOT_START": "tier-amber",
+             "ROLE_BUMP": "tier-cyan", "LIMITED": "tier-rose"}
 
 
-def role_badge_html(role: str | None, reason: str | None = None) -> str:
-    """Badge for the props table (empty for non-props)."""
-    if not role:
-        return ""
-    return (f'<span class="pill role {ROLE_PILL.get(role, "")}" title="{_e(reason or role)}">'
-            f'{_e(role)}</span>')
+def role_badge_html(role: str | None, reason: str | None = None, tier: str | None = None,
+                    tier_reason: str | None = None) -> str:
+    """Role cell for the props table: the rotation tier pill, plus the role-change status pill
+    (PROMOTED / DEMOTED / ROLE UNCONFIRMED) when there is one. Generic REGULAR is not shown
+    once a tier is known; with no tier it falls back to the status badge alone."""
+    parts = []
+    if tier:
+        parts.append(f'<span class="pill role tier {TIER_PILL.get(tier, "tier-slate")}" '
+                     f'title="{_e(tier_reason or tier)}">{_e(tier)}</span>')
+    if role and not (tier and role == "REGULAR"):
+        parts.append(f'<span class="pill role {ROLE_PILL.get(role, "")}" title="{_e(reason or role)}">'
+                     f'{_e(role)}</span>')
+    return " ".join(parts)
+
+
+def pick_label_html(s: dict) -> str:
+    """Bold pick label with the teammate-absence bump note (``roleBumpText``) underneath."""
+    bump = f'<div class="note role-bump">{_e(s["bump"])}</div>' if s.get("bump") else ""
+    return f'<b>{_e(s["label"])}</b>{bump}'
 
 
 CONF_PILL = {cf.TIER_HIGH: "good", cf.TIER_CONFIRMED: "info", cf.TIER_LOW: "warn", cf.TIER_BLOCKED: "bad"}
@@ -458,8 +483,10 @@ def _conf_key(x: dict):
 def _edge_rows(singles: list[dict], kind: str) -> list[list[str]]:
     rows = []
     for s in sorted((x for x in singles if x["type"] == kind and x["flag"] == "actionable"), key=_conf_key):
-        badge = f' {role_badge_html(s.get("role"), s.get("role_reason"))}' if kind == "prop" and s.get("role") else ""
-        rows.append([_e(s["game"]), f'<b>{_e(s["label"])}</b>{badge}', confluence_badge_html(s),
+        rb = role_badge_html(s.get("role"), s.get("role_reason"), s.get("tier"), s.get("tier_reason"))             if kind == "prop" else ""
+        badge = f' {rb}' if rb else ""
+        label = pick_label_html(s) if kind == "prop" else f'<b>{_e(s["label"])}</b>'
+        rows.append([_e(s["game"]), f'{label}{badge}', confluence_badge_html(s),
                      f'{s["p"]:.3f}' if s["p"] is not None else "",
                      f'{s["nv"]:.3f}' if s["nv"] is not None else "",
                      _e(f'{BOOK_DISPLAY.get(s["book"], s["book"])} {_am(s["am"])}'),
@@ -544,7 +571,8 @@ def static_props_html(singles: list[dict]) -> str:
     """Server-rendered Player Props & Monte Carlo table, role badge included."""
     rows = []
     for s in sorted((x for x in singles if x["type"] == "prop" and x["flag"] == "actionable"), key=_conf_key):
-        rows.append([_e(s["game"]), f'<b>{_e(s["label"])}</b>', role_badge_html(s.get("role"), s.get("role_reason")),
+        rows.append([_e(s["game"]), pick_label_html(s),
+                     role_badge_html(s.get("role"), s.get("role_reason"), s.get("tier"), s.get("tier_reason")),
                      confluence_badge_html(s),
                      f'{s["pmin"]:.1f}' if s.get("pmin") is not None else "",
                      f'{s["p"]:.3f}' if s["p"] is not None else "", f'{s["nv"]:.3f}' if s["nv"] is not None else "",

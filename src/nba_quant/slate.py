@@ -242,6 +242,9 @@ def project_slate(date=None, *, team_featured: pd.DataFrame | None = None,
     players["role_status"] = ""          # set by apply_role_context; empty = unconfirmed, never REGULAR
     players["role_reason"] = ""
     players["role_basis"] = ""
+    players["role_tier"] = ""            # 5-tier rotation role (models.rotation_role), set by apply_role_context
+    players["role_bump_text"] = ""
+    players["role_tier_reason"] = ""
     return Slate(date=date, games=gm.sort_values("event_id").reset_index(drop=True), players=players,
                  team_model=team_model, sims=sims, n_sims=n_sims, feats=feats, prop_model=prop_model, seed=seed)
 
@@ -301,6 +304,7 @@ def apply_role_context(slate: Slate, lineups: dict[str, list[str]] | None, injur
     model = getattr(slate, "prop_model", None)
     rows = np.flatnonzero(pl["role_basis"].astype(str).ne("").to_numpy())
     if feats is None or model is None or not len(rows) or not getattr(slate, "sims", None):
+        _apply_role_tiers(pl, key_players, injuries)
         return slate
     f2 = feats.copy()
     f2["ROLE_BASIS"] = pl["role_basis"].to_numpy()
@@ -317,7 +321,18 @@ def apply_role_context(slate: Slate, lineups: dict[str, list[str]] | None, injur
     full_sims = {s: slate.sims[s] for s in PROP_STATS}
     _fill_projection_cols(pl, full_proj, full_sims, feats, rows)
     pl.loc[pl.index[known], "starter"] = f2.loc[known, "STARTER"].to_numpy()
+    _apply_role_tiers(pl, key_players, injuries)
     return slate
+
+
+def _apply_role_tiers(pl: pd.DataFrame, key_players: pd.DataFrame | None, injuries: pd.DataFrame | None) -> None:
+    """``role_tier`` (STARTER / ROTATION / SPOT_START / ROLE_BUMP / LIMITED), ``role_bump_text`` and
+    ``role_tier_reason`` from the role-conditioned projections (display / export only)."""
+    from nba_quant.models.rotation_role import classify_rotation_roles
+    tiers = classify_rotation_roles(pl, key_players, injuries)
+    pl["role_tier"] = tiers["ROLE"].to_numpy()
+    pl["role_bump_text"] = tiers["ROLE_BUMP_TEXT"].to_numpy()
+    pl["role_tier_reason"] = tiers["ROLE_TIER_REASON"].to_numpy()
 
 
 def model_probs_for_offers(slate: Slate, offers: pd.DataFrame) -> pd.DataFrame:
@@ -329,11 +344,13 @@ def model_probs_for_offers(slate: Slate, offers: pd.DataFrame) -> pd.DataFrame:
     pl = slate.players.set_index(["event_id", "player"])["row"]
     games = slate.games.set_index("event_id")
     roles = slate.players["role_status"] if "role_status" in slate.players else None
+    tiers = slate.players["role_tier"] if "role_tier" in slate.players else None
+    bumps = slate.players["role_bump_text"] if "role_bump_text" in slate.players else None
     out = []
     for r in keys.itertuples(index=False):
         p = np.nan
         team = ""
-        role = ""
+        role = tier = bump = ""
         if r.event_id in games.index:
             g = games.loc[r.event_id]
             if r.market == "h2h":
@@ -352,10 +369,13 @@ def model_probs_for_offers(slate: Slate, offers: pd.DataFrame) -> pd.DataFrame:
                 p = o if r.selection == "over" else u
                 team = slate.players.at[row, "team"]
                 role = "" if roles is None else str(roles.iloc[row] or "")
+                tier = "" if tiers is None else str(tiers.iloc[row] or "")
+                bump = "" if bumps is None else str(bumps.iloc[row] or "")
             if r.market in ("h2h", "spreads"):
                 team = g["home"] if r.selection == "home" else g["away"]
         out.append({"event_id": r.event_id, "market": r.market, "player": r.player, "line": r.line,
                     "selection": r.selection, "model_p_raw": p, "team": team, "role_status": role,
+                    "role_tier": tier, "role_bump_text": bump,
                     "game_label": games.at[r.event_id, "game_label"] if r.event_id in games.index else ""})
     return pd.DataFrame(out)
 

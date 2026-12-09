@@ -147,6 +147,8 @@ def prop_row(r: dict) -> dict:
         "noVigSource": _v(r.get("novig_source", r.get("entry_novig_source"))),
         "modelProbRaw": _r(r.get("model_p_raw")), "modelProb": _r(r.get("model_p")), "edge": _r(r.get("edge")),
         "stake": _r(r.get("stake"), 2) or 0.0, "role": _v(r.get("role_status")) or "",
+        # additive, optional: 5-tier rotation role + teammate-absence bump note (null when absent)
+        "roleTier": _v(r.get("role_tier")) or None, "roleBumpText": _v(r.get("role_bump_text")) or None,
         "confluenceScore": _r(r.get("confluence_score"), 2), "confluenceTier": _v(r.get("confluence_tier")),
         "hybridScore": _r(r.get("hybrid_score"), 1), "hybridTier": _v(r.get("hybrid_tier")),
         "matchupGrade": _v(r.get("matchup_grade")), "playTypes": _v(r.get("dpt")) or [],

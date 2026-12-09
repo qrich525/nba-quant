@@ -104,6 +104,12 @@ table.tbl{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeri
 .pill{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;background:var(--chip);color:var(--muted)}
 .pill.good,.pill.pass{background:var(--good-soft);color:var(--good)}.pill.bad,.pill.fail{background:var(--bad-soft);color:var(--bad)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.info{background:var(--accent-soft);color:var(--accent)}
 .pill.guard{background:#b45309;color:#fff}
+.pill.tier{font-weight:600;letter-spacing:.02em}
+.pill.tier-slate{background:rgba(100,116,139,.14);color:#64748b}
+.pill.tier-amber{background:rgba(245,158,11,.18);color:#d97706}
+.pill.tier-cyan{background:rgba(6,182,212,.16);color:#0891b2}
+.pill.tier-rose{background:rgba(244,63,94,.15);color:#e11d48}
+.note.role-bump{color:#0891b2;font-size:11.5px;margin-top:2px}
 .empty{color:var(--muted);font-style:italic;padding:12px;background:var(--panel);border:1px dashed var(--line);border-radius:10px}
 details.x{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:8px 0}
 details.x>summary{cursor:pointer;padding:9px 12px;font-weight:600;list-style:none}
@@ -360,6 +366,11 @@ const riskPill = s => !s ? `<span class="pill good">pass</span>` : s.indexOf("GU
 const srcPill = (s,n) => s==="pinnacle" ? `<span class="pill info">Pinnacle</span>` : s==="on_consensus" ? `<span class="pill good">ON consensus (${n})</span>` : s==="single_book" ? `<span class="pill warn">single book</span>` : `<span class="pill">none</span>`;
 const ROLE_CLS = {"⬆️ PROMOTED":"good", "⬇️ DEMOTED":"bad", "⚠️ ROLE UNCONFIRMED":"warn", "REGULAR":""};
 const rolePill = (r, why) => r ? `<span class="pill role ${ROLE_CLS[r]||""}" title="${esc(why||r)}">${esc(r)}</span>` : "";
+const TIER_CLS = {"STARTER":"tier-slate", "ROTATION":"tier-slate", "SPOT_START":"tier-amber", "ROLE_BUMP":"tier-cyan", "LIMITED":"tier-rose"};
+const tierPill = (t, why) => t ? `<span class="pill role tier ${TIER_CLS[t]||"tier-slate"}" title="${esc(why||t)}">${esc(t)}</span>` : "";
+// rotation tier first; the role-change status only when it says something (generic REGULAR hidden once a tier is known)
+const roleCell = r => [tierPill(r.tier, r.tier_reason), (r.role && !(r.tier && r.role==="REGULAR")) ? rolePill(r.role, r.role_reason) : ""].filter(Boolean).join(" ");
+const pickCell = r => `<b>${esc(r.label)}</b>`+(r.bump?`<div class="note role-bump">${esc(r.bump)}</div>`:"");
 const priceCell = x => x.book ? `${esc(BOOK_NAME[x.book])} <b>${esc(am(x.am))}</b> <span class="note">${x.dec.toFixed(2)}</span>` : `<span class="note">none of your books</span>`;
 
 const confScore = x => fin(x.r.cscore) ? x.r.cscore : -1;
@@ -367,9 +378,9 @@ function visible(rows){ return rows.filter(x=> state.showAll || x.flag==="action
 const CONF_CLS = {"🔥 HIGH CONFLUENCE":"good", "✅ CONFIRMED":"info", "⚠️ LOW CONFLUENCE":"warn", "⛔ BLOCKED":"bad"};
 const confCell = r => !r.cbadge ? "" : `<span class="pill conf ${CONF_CLS[r.ctier]||""}" title="${esc(r.ctier+"\n"+(r.cchecks||[]).map(c=>`${c.icon} ${c.label} (${c.points>=0?"+":""}${c.points.toFixed(1)}): ${c.detail}`).join("\n"))}">${esc(r.cbadge)}</span>`+((r.ctier==="⚠️ LOW CONFLUENCE"||r.ctier==="⛔ BLOCKED")?' <span class="pill warn">watch only</span>':"")+`<div class="note conf-sum">${esc(r.csum||"")}</div>`;
 function edgeCols(kind){
-  const c = [{h:"Game", f:x=>esc(x.r.game)}, {h:"Pick", f:x=>`<b>${esc(x.r.label)}</b>`},
+  const c = [{h:"Game", f:x=>esc(x.r.game)}, {h:"Pick", f:x=>kind==="prop"?pickCell(x.r):`<b>${esc(x.r.label)}</b>`},
              {h:"Confluence", title:"5-pillar pre-alert checklist: Sharp anchor · Lineup · Role · Rest/Matchup · Role depth. >= 4.0 HIGH, 3.0-3.5 CONFIRMED, < 3.0 watch-only at $0. Hover for detail.", f:x=>confCell(x.r)}];
-  if(kind==="prop") c.push({h:"Role", title:"Tonight's role vs. last game: PROMOTED / DEMOTED / ROLE UNCONFIRMED (held at $0 until the lineup posts) / REGULAR", f:x=>rolePill(x.r.role, x.r.role_reason)},
+  if(kind==="prop") c.push({h:"Role", title:"Rotation tier: STARTER / ROTATION (normal), SPOT_START (rare starter tonight), ROLE_BUMP (teammate OUT boost), LIMITED (< 16 min or minutes restriction). Plus tonight's role change: PROMOTED / DEMOTED / ROLE UNCONFIRMED (held at $0 until the lineup posts)", f:x=>roleCell(x.r)},
                            {h:"Proj min", num:true, f:x=>esc(fin(x.r.pmin)?x.r.pmin.toFixed(1):"")},
                            {h:"Proj", num:true, title:"Projected mean", f:x=>esc(fin(x.r.proj)?x.r.proj.toFixed(1):"")},
                            {h:"Sim p10 / p50 / p90", num:true, f:x=>esc((x.r.q||[]).map(v=>fin(v)?g(v):"–").join(" / "))},
