@@ -13510,7 +13510,14 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-10T23:42:20.915022+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 0,
+    "confirmed_teams": []
+   }
   }
  }
 }
