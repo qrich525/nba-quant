@@ -1123,6 +1123,35 @@
    "equity_after": null,
    "regime_after": null,
    "settled_at": null
+  },
+  "57c6cc26692cf595": {
+   "risk_shadow_eligible": true,
+   "risk_shadow_stake": 7.5,
+   "risk_shadow_blocked_reason": null,
+   "risk_shadow_regime": "NORMAL",
+   "risk_shadow_paper_stake": 0.0,
+   "entry_id": "57c6cc26692cf595",
+   "slate_date": "2026-12-10",
+   "wave_id": "wave_2100",
+   "event_id": "401937113",
+   "game_label": "OKC @ PHX",
+   "market": "h2h",
+   "player": "",
+   "team": "PHX",
+   "selection": "home",
+   "line": null,
+   "edge": 0.09701673274132672,
+   "entry_decimal": 2.48,
+   "main_stake": 15.0,
+   "placed_at": "2026-12-11T01:22:57.851238+00:00",
+   "settled": false,
+   "grade": null,
+   "main_pnl": null,
+   "shadow_pnl": null,
+   "paper_pnl": null,
+   "equity_after": null,
+   "regime_after": null,
+   "settled_at": null
   }
  }
 }
