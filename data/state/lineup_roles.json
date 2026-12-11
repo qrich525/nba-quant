@@ -27416,7 +27416,14 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-11T02:42:49.221392+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 0,
+    "confirmed_teams": []
+   }
   }
  }
 }
