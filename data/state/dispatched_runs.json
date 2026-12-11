@@ -4499,6 +4499,78 @@
     "error": null,
     "at": "2026-12-11T05:02:46.526378+00:00"
    }
+  },
+  "2026-12-10|wave_2200|grade_clv": {
+   "date": "2026-12-10",
+   "wave_id": "wave_2200",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-12-11T15:03:05.006586+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_2200",
+    "graded": 13,
+    "parlays_graded": 4,
+    "grades": {
+     "LOSS": 7,
+     "WIN": 5,
+     "VOID": 1
+    },
+    "not_final": [],
+    "mean_clv_prob": -0.0003,
+    "live_counts": {
+     "n": 168,
+     "open": 0,
+     "closed": 0,
+     "graded": 168
+    },
+    "hybrid": {
+     "shadow_graded": 20,
+     "record": {
+      "n": 64,
+      "open": 0,
+      "graded": 64,
+      "wins": 28,
+      "losses": 34,
+      "pushes": 0,
+      "voids": 2,
+      "hitRate": 0.4516,
+      "units": -8.53,
+      "roi": -0.1376
+     }
+    },
+    "risk_shadow": {
+     "settled": 13,
+     "summary": "Uncapped Core Quant: 52 picks, ROI -6.6%, max DD 12.4% | Risk-Guarded Shadow: 21 picks, ROI -3.6%, max DD 3.4% (NORMAL, DD 3.0%)",
+     "uncapped": {
+      "picks": 52,
+      "roi": -0.0657,
+      "max_drawdown_pct": 0.1238,
+      "equity": 952.96
+     },
+     "shadow": {
+      "picks": 21,
+      "roi": -0.0363,
+      "max_drawdown_pct": 0.034,
+      "equity": 994.83,
+      "paper_pnl": 0.0
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.0304
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 13,
+    "n_shadow": 64,
+    "error": null,
+    "at": "2026-12-11T15:03:05.006586+00:00"
+   }
   }
  },
  "alerts": {
@@ -4872,9 +4944,21 @@
    "attempts": 1,
    "sent_at": "2026-12-11T02:23:59+00:00",
    "updated_at": "2026-12-11T02:23:59+00:00"
+  },
+  "2026-12-10|slate|grade_clv": {
+   "status": "sent",
+   "kind": "grade_clv",
+   "n_messages": 3,
+   "attempts": 1,
+   "sent_at": "2026-12-11T15:03:15+00:00",
+   "clv_milestones": [
+    150
+   ],
+   "updated_at": "2026-12-11T15:03:15+00:00"
   }
  },
  "clv_milestones_notified": [
-  75
+  75,
+  150
  ]
 }
