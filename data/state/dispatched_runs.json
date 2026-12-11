@@ -4429,6 +4429,76 @@
     "error": null,
     "at": "2026-12-11T04:02:40.288911+00:00"
    }
+  },
+  "2026-12-10|wave_2100|grade_clv": {
+   "date": "2026-12-10",
+   "wave_id": "wave_2100",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-12-11T05:02:46.526378+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_2100",
+    "graded": 1,
+    "parlays_graded": 0,
+    "grades": {
+     "LOSS": 1
+    },
+    "not_final": [],
+    "mean_clv_prob": 0.0071,
+    "live_counts": {
+     "n": 168,
+     "open": 0,
+     "closed": 13,
+     "graded": 155
+    },
+    "hybrid": {
+     "shadow_graded": 1,
+     "record": {
+      "n": 64,
+      "open": 20,
+      "graded": 44,
+      "wins": 24,
+      "losses": 20,
+      "pushes": 0,
+      "voids": 0,
+      "hitRate": 0.5455,
+      "units": 1.18,
+      "roi": 0.0269
+     }
+    },
+    "risk_shadow": {
+     "settled": 1,
+     "summary": "Uncapped Core Quant: 39 picks, ROI -3.5%, max DD 9.9% | Risk-Guarded Shadow: 15 picks, ROI -1.0%, max DD 2.8% (NORMAL, DD 2.6%)",
+     "uncapped": {
+      "picks": 39,
+      "roi": -0.0353,
+      "max_drawdown_pct": 0.0994,
+      "equity": 980.67
+     },
+     "shadow": {
+      "picks": 15,
+      "roi": -0.0096,
+      "max_drawdown_pct": 0.0277,
+      "equity": 998.96,
+      "paper_pnl": 0.0
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.0264
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 0,
+    "n_shadow": 64,
+    "error": null,
+    "at": "2026-12-11T05:02:46.526378+00:00"
+   }
   }
  },
  "alerts": {
