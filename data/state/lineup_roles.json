@@ -46368,6 +46368,714 @@
      "closeNoVigProb": null
     }
    ]
+  },
+  "2026-12-12|tip_1700|pretip_delta": {
+   "date": "2026-12-12",
+   "wave_id": "tip_1700",
+   "event_ids": [
+    "401910090"
+   ],
+   "saved_at": "2026-12-12T21:27:18.347737+00:00",
+   "players": [
+    {
+     "event_id": "401910090",
+     "team": "MIL",
+     "player": "Kyle Kuzma",
+     "proj_min": 27.86,
+     "proj_pts": 13.49,
+     "starter_rate_l10": 1.0,
+     "l10_min": 27.6,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "STARTER",
+     "role_bump_text": "",
+     "role_tier_reason": "started >= 50% of last 10"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MIL",
+     "player": "Tyler Herro",
+     "proj_min": 33.07,
+     "proj_pts": 21.1,
+     "starter_rate_l10": 1.0,
+     "l10_min": 33.9,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "ROLE_BUMP",
+     "role_bump_text": "Kuzma, Turner OUT \u00b7 +2.0 PTS split",
+     "role_tier_reason": "usual starter; +0.0 min / +2.6 USG% with Kyle Kuzma, Myles Turner OUT"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MIL",
+     "player": "Pete Nance",
+     "proj_min": 18.49,
+     "proj_pts": 6.2,
+     "starter_rate_l10": 0.2,
+     "l10_min": 17.625,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "ROTATION",
+     "role_bump_text": "",
+     "role_tier_reason": "started < 50% of last 10"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MIL",
+     "player": "AJ Green",
+     "proj_min": 15.49,
+     "proj_pts": 6.86,
+     "starter_rate_l10": 0.0,
+     "l10_min": 13.5,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "LIMITED",
+     "role_bump_text": "",
+     "role_tier_reason": "15.5 projected min (< 16)"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MIL",
+     "player": "Jaime Jaquez Jr.",
+     "proj_min": 29.0,
+     "proj_pts": 13.38,
+     "starter_rate_l10": 0.7,
+     "l10_min": 27.3,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "ROLE_BUMP",
+     "role_bump_text": "Kuzma, Turner OUT \u00b7 +1.3 PTS split \u00b7 +1.7 MIN",
+     "role_tier_reason": "usual starter; +1.7 min / +1.8 USG% with Kyle Kuzma, Myles Turner OUT"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MIL",
+     "player": "Ryan Rollins",
+     "proj_min": 27.83,
+     "proj_pts": 12.32,
+     "starter_rate_l10": 0.9,
+     "l10_min": 27.1,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "ROLE_BUMP",
+     "role_bump_text": "Kuzma, Turner OUT \u00b7 +1.2 PTS split",
+     "role_tier_reason": "usual starter; +0.7 min / +2.1 USG% with Kyle Kuzma, Myles Turner OUT"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MIL",
+     "player": "Ousmane Dieng",
+     "proj_min": 17.1,
+     "proj_pts": 7.01,
+     "starter_rate_l10": 0.1,
+     "l10_min": 18.3,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "SPOT_START",
+     "role_bump_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Kuzma, Turner OUT \u00b7 +0.7 PTS split",
+     "role_tier_reason": "started 10% of last 10, in tonight's projected starting five"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MIL",
+     "player": "Brayden Burries",
+     "proj_min": 22.33,
+     "proj_pts": 11.43,
+     "starter_rate_l10": 0.2,
+     "l10_min": 25.2,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "\u2b06\ufe0f PROMOTED",
+     "role_tier": "ROLE_BUMP",
+     "role_bump_text": "Kuzma, Turner OUT \u00b7 +1.1 PTS split",
+     "role_tier_reason": "usual rotation; +0.0 min / +2.2 USG% with Kyle Kuzma, Myles Turner OUT"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MIL",
+     "player": "Kel'el Ware",
+     "proj_min": 29.16,
+     "proj_pts": 13.32,
+     "starter_rate_l10": 0.5,
+     "l10_min": 26.3,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "\u26a0\ufe0f ROLE UNCONFIRMED",
+     "role_tier": "ROLE_BUMP",
+     "role_bump_text": "Kuzma, Turner OUT \u00b7 +1.2 PTS split \u00b7 +2.9 MIN",
+     "role_tier_reason": "usual starter; +2.9 min / +1.7 USG% with Kyle Kuzma, Myles Turner OUT"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MIL",
+     "player": "Nate Ament",
+     "proj_min": 17.92,
+     "proj_pts": 6.17,
+     "starter_rate_l10": 0.3,
+     "l10_min": 19.5,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "\u26a0\ufe0f ROLE UNCONFIRMED",
+     "role_tier": "ROTATION",
+     "role_bump_text": "",
+     "role_tier_reason": "started < 50% of last 10"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MEM",
+     "player": "Ty Jerome",
+     "proj_min": 27.46,
+     "proj_pts": 18.23,
+     "starter_rate_l10": 1.0,
+     "l10_min": 27.8,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "STARTER",
+     "role_bump_text": "",
+     "role_tier_reason": "started >= 50% of last 10"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MEM",
+     "player": "Scotty Pippen Jr.",
+     "proj_min": 15.95,
+     "proj_pts": 8.25,
+     "starter_rate_l10": 0.4,
+     "l10_min": 16.666666666666668,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "LIMITED",
+     "role_bump_text": "",
+     "role_tier_reason": "15.9 projected min (< 16)"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MEM",
+     "player": "Isaiah Stewart",
+     "proj_min": 17.47,
+     "proj_pts": 9.36,
+     "starter_rate_l10": 0.2,
+     "l10_min": 19.0,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "\u26a0\ufe0f ROLE UNCONFIRMED",
+     "role_tier": "ROLE_BUMP",
+     "role_bump_text": "Jerome, Boozer OUT \u00b7 +1.3 PTS split",
+     "role_tier_reason": "usual rotation; +0.0 min / +3.2 USG% with Ty Jerome, Cameron Boozer OUT"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MEM",
+     "player": "Cam Spencer",
+     "proj_min": 32.82,
+     "proj_pts": 16.58,
+     "starter_rate_l10": 0.2,
+     "l10_min": 28.0,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "\u26a0\ufe0f ROLE UNCONFIRMED",
+     "role_tier": "SPOT_START",
+     "role_bump_text": "Jerome, Boozer OUT \u00b7 +2.2 PTS split \u00b7 +4.8 MIN",
+     "role_tier_reason": "started 20% of last 10, 32.8 projected min with Ty Jerome OUT"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MEM",
+     "player": "Quinten Post",
+     "proj_min": 9.47,
+     "proj_pts": 3.3,
+     "starter_rate_l10": 0.0,
+     "l10_min": 7.6,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "LIMITED",
+     "role_bump_text": "",
+     "role_tier_reason": "9.5 projected min (< 16)"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MEM",
+     "player": "Kris Murray",
+     "proj_min": 26.3,
+     "proj_pts": 7.85,
+     "starter_rate_l10": 0.8,
+     "l10_min": 25.2,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "STARTER",
+     "role_bump_text": "",
+     "role_tier_reason": "started >= 50% of last 10"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MEM",
+     "player": "Olivier-Maxence Prosper",
+     "proj_min": 12.1,
+     "proj_pts": 5.81,
+     "starter_rate_l10": 0.0,
+     "l10_min": 15.6,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "LIMITED",
+     "role_bump_text": "",
+     "role_tier_reason": "12.1 projected min (< 16)"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MEM",
+     "player": "Zach Edey",
+     "proj_min": 21.48,
+     "proj_pts": 9.48,
+     "starter_rate_l10": 1.0,
+     "l10_min": 19.2,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "ROLE_BUMP",
+     "role_bump_text": "Jerome, Boozer OUT \u00b7 +1.3 PTS split \u00b7 +2.3 MIN",
+     "role_tier_reason": "usual starter; +2.3 min / +2.1 USG% with Ty Jerome, Cameron Boozer OUT"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MEM",
+     "player": "Jahmai Mashack",
+     "proj_min": 14.19,
+     "proj_pts": 2.97,
+     "starter_rate_l10": 0.1,
+     "l10_min": 14.8,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "LIMITED",
+     "role_bump_text": "",
+     "role_tier_reason": "14.2 projected min (< 16)"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MEM",
+     "player": "Taylor Hendricks",
+     "proj_min": 21.14,
+     "proj_pts": 9.53,
+     "starter_rate_l10": 0.1,
+     "l10_min": 23.0,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "ROLE_BUMP",
+     "role_bump_text": "Jerome, Boozer OUT \u00b7 +1.3 PTS split",
+     "role_tier_reason": "usual rotation; +0.0 min / +2.4 USG% with Ty Jerome, Cameron Boozer OUT"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MEM",
+     "player": "Javon Small",
+     "proj_min": 14.71,
+     "proj_pts": 6.87,
+     "starter_rate_l10": 0.0,
+     "l10_min": 16.4,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "LIMITED",
+     "role_bump_text": "",
+     "role_tier_reason": "14.7 projected min (< 16)"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MEM",
+     "player": "Cedric Coward",
+     "proj_min": 30.21,
+     "proj_pts": 16.75,
+     "starter_rate_l10": 1.0,
+     "l10_min": 29.3,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "ROLE_BUMP",
+     "role_bump_text": "Jerome, Boozer OUT \u00b7 +2.2 PTS split",
+     "role_tier_reason": "usual starter; +0.9 min / +3.7 USG% with Ty Jerome, Cameron Boozer OUT"
+    },
+    {
+     "event_id": "401910090",
+     "team": "MEM",
+     "player": "Jaylen Wells",
+     "proj_min": 26.4,
+     "proj_pts": 11.35,
+     "starter_rate_l10": 1.0,
+     "l10_min": 25.0,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "ROLE_BUMP",
+     "role_bump_text": "Jerome, Boozer OUT \u00b7 +1.5 PTS split",
+     "role_tier_reason": "usual starter; +1.4 min / +2.2 USG% with Ty Jerome, Cameron Boozer OUT"
+    }
+   ],
+   "key_players": [
+    {
+     "team": "MEM",
+     "player": "Cedric Coward",
+     "avg_min": 29.3,
+     "usage_share": 0.16803323494041764,
+     "starter_rate": 1.0,
+     "missed_last": 0
+    },
+    {
+     "team": "MEM",
+     "player": "Cam Spencer",
+     "avg_min": 28.0,
+     "usage_share": 0.12590649028825482,
+     "starter_rate": 0.2,
+     "missed_last": 0
+    },
+    {
+     "team": "MEM",
+     "player": "Ty Jerome",
+     "avg_min": 27.125,
+     "usage_share": 0.1830098427007635,
+     "starter_rate": 0.8,
+     "missed_last": 1
+    },
+    {
+     "team": "MEM",
+     "player": "Cameron Boozer",
+     "avg_min": 27.0,
+     "usage_share": 0.09399021663172606,
+     "starter_rate": 0.1,
+     "missed_last": 9
+    },
+    {
+     "team": "MEM",
+     "player": "Kris Murray",
+     "avg_min": 25.2,
+     "usage_share": 0.06111293320214278,
+     "starter_rate": 0.8,
+     "missed_last": 0
+    },
+    {
+     "team": "MEM",
+     "player": "Jaylen Wells",
+     "avg_min": 25.0,
+     "usage_share": 0.08498232571699284,
+     "starter_rate": 1.0,
+     "missed_last": 0
+    },
+    {
+     "team": "MEM",
+     "player": "Taylor Hendricks",
+     "avg_min": 23.0,
+     "usage_share": 0.08494588389635949,
+     "starter_rate": 0.1,
+     "missed_last": 0
+    },
+    {
+     "team": "MEM",
+     "player": "Isaiah Stewart",
+     "avg_min": 19.444444444444443,
+     "usage_share": 0.09654583180764066,
+     "starter_rate": 0.1,
+     "missed_last": 0
+    },
+    {
+     "team": "MEM",
+     "player": "Scotty Pippen Jr.",
+     "avg_min": 19.0,
+     "usage_share": 0.10081071554458934,
+     "starter_rate": 0.0,
+     "missed_last": 0
+    },
+    {
+     "team": "MEM",
+     "player": "Zach Edey",
+     "avg_min": 18.571428571428573,
+     "usage_share": 0.060348424786146465,
+     "starter_rate": 0.7,
+     "missed_last": 0
+    },
+    {
+     "team": "MEM",
+     "player": "Jahmai Mashack",
+     "avg_min": 16.625,
+     "usage_share": 0.01685701233439927,
+     "starter_rate": 0.1,
+     "missed_last": 0
+    },
+    {
+     "team": "MEM",
+     "player": "Javon Small",
+     "avg_min": 15.88888888888889,
+     "usage_share": 0.07999188311688311,
+     "starter_rate": 0.0,
+     "missed_last": 0
+    },
+    {
+     "team": "MEM",
+     "player": "Olivier-Maxence Prosper",
+     "avg_min": 15.555555555555555,
+     "usage_share": 0.06282404406999352,
+     "starter_rate": 0.0,
+     "missed_last": 0
+    },
+    {
+     "team": "MEM",
+     "player": "Lawson Lovering",
+     "avg_min": 10.4,
+     "usage_share": 0.027407352832829884,
+     "starter_rate": 0.1,
+     "missed_last": 1
+    },
+    {
+     "team": "MEM",
+     "player": "Quinten Post",
+     "avg_min": 7.333333333333333,
+     "usage_share": 0.0308252427184466,
+     "starter_rate": 0.0,
+     "missed_last": 0
+    },
+    {
+     "team": "MEM",
+     "player": "Jerami Grant",
+     "avg_min": 5.0,
+     "usage_share": 0.02620545073375262,
+     "starter_rate": 0.0,
+     "missed_last": 9
+    },
+    {
+     "team": "MEM",
+     "player": "Karim Lopez",
+     "avg_min": 4.0,
+     "usage_share": 0.022559104854719365,
+     "starter_rate": 0.0,
+     "missed_last": 6
+    },
+    {
+     "team": "MIL",
+     "player": "Tyler Herro",
+     "avg_min": 35.0,
+     "usage_share": 0.20045611827618745,
+     "starter_rate": 0.9,
+     "missed_last": 0
+    },
+    {
+     "team": "MIL",
+     "player": "Kyle Kuzma",
+     "avg_min": 28.0,
+     "usage_share": 0.12452107279693486,
+     "starter_rate": 0.8,
+     "missed_last": 0
+    },
+    {
+     "team": "MIL",
+     "player": "Jaime Jaquez Jr.",
+     "avg_min": 27.5,
+     "usage_share": 0.1125027660986944,
+     "starter_rate": 0.7,
+     "missed_last": 0
+    },
+    {
+     "team": "MIL",
+     "player": "Ryan Rollins",
+     "avg_min": 27.1,
+     "usage_share": 0.12866969224223512,
+     "starter_rate": 0.9,
+     "missed_last": 0
+    },
+    {
+     "team": "MIL",
+     "player": "Kel'el Ware",
+     "avg_min": 26.3,
+     "usage_share": 0.10097858459792936,
+     "starter_rate": 0.5,
+     "missed_last": 0
+    },
+    {
+     "team": "MIL",
+     "player": "Brayden Burries",
+     "avg_min": 25.2,
+     "usage_share": 0.12377676925258826,
+     "starter_rate": 0.2,
+     "missed_last": 0
+    },
+    {
+     "team": "MIL",
+     "player": "Myles Turner",
+     "avg_min": 24.8,
+     "usage_share": 0.08671970185623164,
+     "starter_rate": 0.5,
+     "missed_last": 4
+    },
+    {
+     "team": "MIL",
+     "player": "Ousmane Dieng",
+     "avg_min": 23.8,
+     "usage_share": 0.08320866281969082,
+     "starter_rate": 0.0,
+     "missed_last": 0
+    },
+    {
+     "team": "MIL",
+     "player": "Pete Nance",
+     "avg_min": 19.571428571428573,
+     "usage_share": 0.05142309245054501,
+     "starter_rate": 0.1,
+     "missed_last": 0
+    },
+    {
+     "team": "MIL",
+     "player": "Nate Ament",
+     "avg_min": 19.5,
+     "usage_share": 0.05733229329173167,
+     "starter_rate": 0.3,
+     "missed_last": 0
+    },
+    {
+     "team": "MIL",
+     "player": "AJ Green",
+     "avg_min": 13.444444444444445,
+     "usage_share": 0.044928225870410024,
+     "starter_rate": 0.0,
+     "missed_last": 0
+    },
+    {
+     "team": "MIL",
+     "player": "Kasparas Jakucionis",
+     "avg_min": 11.0,
+     "usage_share": 0.07108542783541044,
+     "starter_rate": 0.0,
+     "missed_last": 1
+    },
+    {
+     "team": "MIL",
+     "player": "Gary Trent Jr.",
+     "avg_min": 10.666666666666666,
+     "usage_share": 0.026558073654390935,
+     "starter_rate": 0.1,
+     "missed_last": 4
+    },
+    {
+     "team": "MIL",
+     "player": "Caris LeVert",
+     "avg_min": 8.857142857142858,
+     "usage_share": 0.015555444405541938,
+     "starter_rate": 0.0,
+     "missed_last": 1
+    },
+    {
+     "team": "MIL",
+     "player": "Jericho Sims",
+     "avg_min": 5.666666666666667,
+     "usage_share": 0.01106295620437956,
+     "starter_rate": 0.0,
+     "missed_last": 1
+    }
+   ],
+   "injuries": [
+    {
+     "team": "MEM",
+     "player": "Ty Jerome",
+     "status": "OUT",
+     "raw_status": "Out/OUT",
+     "note": "Jerome will miss at least three weeks due to a moderate right hamstring strain, NBA reporter Marc Stein reports."
+    },
+    {
+     "team": "MEM",
+     "player": "Cameron Boozer",
+     "status": "OUT",
+     "raw_status": "Out/OUT",
+     "note": "Boozer (ankle) will be re-evaluated in four weeks, Brett Siegel of ClutchPoints.com reports."
+    },
+    {
+     "team": "MEM",
+     "player": "GG Jackson",
+     "status": "OUT",
+     "raw_status": "Out/OUT",
+     "note": "Jackson underwent a procedure Wednesday to repair a broken fifth metatarsal in his left foot. He is expected to recover fully and will be re-evaluated in approximately three months."
+    },
+    {
+     "team": "MEM",
+     "player": "Richie Saunders",
+     "status": "OUT",
+     "raw_status": "Out/OUT",
+     "note": "Saunders signed a two-way contract with the Grizzlies on Saturday, Shams Charania of ESPN reports."
+    },
+    {
+     "team": "MIL",
+     "player": "Gary Trent Jr.",
+     "status": "QUESTIONABLE",
+     "raw_status": "Day-To-Day/GTD",
+     "note": "Trent (adductor) is listed as questionable for Saturday's game at Memphis."
+    },
+    {
+     "team": "MIL",
+     "player": "Kyle Kuzma",
+     "status": "OUT",
+     "raw_status": "Out/OUT",
+     "note": "Kuzma (adductor) is out for Saturday's game at Memphis."
+    },
+    {
+     "team": "MIL",
+     "player": "Myles Turner",
+     "status": "OUT",
+     "raw_status": "Out/OUT",
+     "note": "The Bucks announced Monday that Turner sustained a sprained right MCL sprain according to Marc J. Spears of ESPN.com during Saturday's 119-111 win over Oklahoma City. An MRI confirmed the injury, and Turner will undergo treatment before being re-evaluated in six weeks."
+    }
+   ],
+   "lineups": {
+    "confirmed": {},
+    "projected": {
+     "MEM": [
+      "Scotty Pippen Jr.",
+      "Cedric Coward",
+      "Jaylen Wells",
+      "Kris Murray",
+      "Zach Edey"
+     ],
+     "MIL": [
+      "Ryan Rollins",
+      "Tyler Herro",
+      "Jaime Jaquez Jr.",
+      "Ousmane Dieng",
+      "Kel'el Ware"
+     ]
+    }
+   },
+   "tracked": {},
+   "export_props": []
   }
  }
 }
