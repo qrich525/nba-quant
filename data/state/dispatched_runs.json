@@ -4678,6 +4678,42 @@
     "error": null,
     "at": "2026-12-12T00:22:34.138307+00:00"
    }
+  },
+  "2026-12-11|wave_2000|closing_snapshot": {
+   "date": "2026-12-11",
+   "wave_id": "wave_2000",
+   "mode": "closing_snapshot",
+   "status": "ok",
+   "dispatched_at": "2026-12-12T00:42:20.613932+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "closing_snapshot",
+    "wave_id": "wave_2000",
+    "closed": 7,
+    "no_quote": 0,
+    "mean_clv_prob": -0.0006,
+    "methods": {
+     "exact_line": 7
+    },
+    "credits_remaining": 18589,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "confirmed_teams": [],
+     "new_confirmed": [],
+     "official_sources": {},
+     "tier_changes": 0,
+     "tracked_alerts": 0,
+     "props_changed": 0,
+     "changes": [],
+     "injuries": "fresh",
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
