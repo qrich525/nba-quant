@@ -5083,6 +5083,133 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-12-12|tip_1900|pretip_delta": {
+   "date": "2026-12-12",
+   "wave_id": "tip_1900",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-12T23:26:49.774285+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_1900",
+    "games": 1,
+    "offers": 558,
+    "gate": "WARN",
+    "guarded": [
+     "401910090"
+    ],
+    "questionable": [],
+    "staked": 5,
+    "stake_total": 71.08,
+    "parlays": 0,
+    "ledger_new": 5,
+    "ledger_dup": 0,
+    "ledger_held": 0,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 1.0,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 18491,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 118,
+     "tiers": {
+      "WATCH_LOW": 90,
+      "MODEL_ONLY": 24,
+      "STRONG_CONFLUENCE": 3,
+      "DIAMOND_HYBRID": 1
+     },
+     "shadow_new": 4,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 5,
+     "taken": 2,
+     "shadow_stake": 15.0,
+     "main_stake": 71.08,
+     "blocked": {
+      "game_cap": 3
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.031013
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "CHA",
+      "WAS"
+     ],
+     "sources": {
+      "CHA": "espn_depth",
+      "WAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 20,
+     "tracked": 3,
+     "spot_starts": 0
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 4,
+     "qualifying": 5,
+     "new": [
+      "Moussa Diabate Over 9.5 Points",
+      "Brandon Miller Under 4.5 Rebounds"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 29,
+    "n_shadow": 4,
+    "error": null,
+    "at": "2026-12-12T23:26:49.774285+00:00"
+   }
   }
  },
  "alerts": {
@@ -5491,6 +5618,14 @@
    "attempts": 1,
    "sent_at": "2026-12-12T19:14:14+00:00",
    "updated_at": "2026-12-12T19:14:14+00:00"
+  },
+  "2026-12-12|tip_1900|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-12T23:27:33+00:00",
+   "updated_at": "2026-12-12T23:27:33+00:00"
   }
  },
  "clv_milestones_notified": [
