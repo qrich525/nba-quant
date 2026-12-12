@@ -67,12 +67,14 @@ def test_tipoff_close_is_scheduled_per_tip_time_in_the_final_window():
     assert ws.run_window(t, "tipoff_close") == (et(19, 15), et(19, 25))
     # g2/g3 sit in wave_1900, whose closing_snapshot (T-20..T-10 of 7:00 PM) is 40-50 min before their tip
     assert list(waves["wave_id"]) == ["wave_1900", "wave_2200"]
-    assert ws.due_runs(waves, et(19, 20), tips=tips) == [("tip_1930", "tipoff_close")]
-    assert ws.due_runs(waves, et(18, 50), tips=tips) == [("wave_1900", "closing_snapshot"), ("tip_1900", "tipoff_close")]
-    assert ws.due_runs(waves, et(19, 10), tips=tips) == []                     # between windows
-    assert ws.due_runs(waves, et(19, 28), tips=tips) == [("tip_1930", "tipoff_close")]   # late start, still pre-tip
-    assert ws.due_runs(waves, et(19, 30), tips=tips) == []                     # tipped: never a live price
-    assert ws.due_runs(waves, et(19, 20)) == []                                # no tips frame -> wave modes only
+    legacy = ("closing_snapshot", "tipoff_close")                              # manual-only since the 3-stage flow
+    assert ws.due_runs(waves, et(19, 20), modes=legacy, tips=tips) == [("tip_1930", "tipoff_close")]
+    assert ws.due_runs(waves, et(18, 50), modes=legacy, tips=tips) == [("wave_1900", "closing_snapshot"),
+                                                                       ("tip_1900", "tipoff_close")]
+    assert ws.due_runs(waves, et(19, 10), modes=legacy, tips=tips) == []       # between windows
+    assert ws.due_runs(waves, et(19, 28), modes=legacy, tips=tips) == [("tip_1930", "tipoff_close")]  # late start
+    assert ws.due_runs(waves, et(19, 30), modes=legacy, tips=tips) == []       # tipped: never a live price
+    assert ws.due_runs(waves, et(19, 20), modes=legacy) == []                  # no tips frame -> wave modes only
 
 
 def test_a_10_minute_cron_always_lands_one_tick_inside_the_window():

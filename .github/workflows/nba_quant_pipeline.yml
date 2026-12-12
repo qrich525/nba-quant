@@ -2,7 +2,7 @@
 #
 # Triggers
 #   * repository_dispatch (event_type "nba-quant-cron"): the Cloudflare Worker in cloudflare/
-#     fires every 10 minutes during NBA game windows (no GitHub cron drift). Runs --mode auto;
+#     fires every 5 minutes during NBA game windows (no GitHub cron drift). Runs --mode auto;
 #     client_payload may carry {"mode", "dry_run_alerts", "force"} for manual overrides.
 #   * workflow_dispatch: manual run from the Actions tab.
 #
@@ -17,10 +17,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Pipeline mode (auto = run whatever wave window is open)"
+        description: "Pipeline mode (auto = run whatever stage window is open; the last three are legacy)"
         required: true
         type: choice
-        options: ['auto', 'full_slate', 'closing_snapshot', 'tipoff_close', 'grade_clv']
+        options: ['auto', 'morning_slate', 'pretip_delta', 'lineup_close', 'grade_clv', 'full_slate', 'closing_snapshot', 'tipoff_close']
         default: 'auto'
       dry_run_alerts:
         description: "Print the Telegram payloads instead of sending them"
@@ -33,7 +33,7 @@ on:
         type: boolean
         default: false
       wave:
-        description: "Optional wave id for manual modes, e.g. wave_1900, or tip_1930 for tipoff_close (blank = whichever is due)"
+        description: "Optional unit for manual modes: tip_1930 (pretip_delta / lineup_close / tipoff_close), wave_1900 (grade_clv / full_slate / closing_snapshot); blank = whichever is due"
         required: false
         type: string
         default: ''
@@ -83,10 +83,10 @@ jobs:
 
       - name: Validate inputs
         run: |
-          case "$MODE" in auto|full_slate|closing_snapshot|tipoff_close|grade_clv) ;; *) echo "::error::bad mode '$MODE'"; exit 1;; esac
+          case "$MODE" in auto|morning_slate|pretip_delta|lineup_close|grade_clv|full_slate|closing_snapshot|tipoff_close) ;; *) echo "::error::bad mode '$MODE'"; exit 1;; esac
           case "$DRY_RUN_ALERTS" in true|false) ;; *) echo "::error::dry_run_alerts must be true/false"; exit 1;; esac
           case "$FORCE" in true|false) ;; *) echo "::error::force must be true/false"; exit 1;; esac
-          if [ -n "$WAVE" ] && ! printf '%s' "$WAVE" | grep -Eq '^(wave|tip)_[0-9]{4}(_[0-9])?$'; then
+          if [ -n "$WAVE" ] && ! printf '%s' "$WAVE" | grep -Eq '^((wave|tip)_[0-9]{4}(_[0-9])?|slate)$'; then
             echo "::error::bad wave id"; exit 1
           fi
           echo "mode=$MODE dry_run_alerts=$DRY_RUN_ALERTS force=$FORCE wave=${WAVE:-<due>}"
@@ -181,6 +181,7 @@ jobs:
           [ -f data/state/dispatched_runs.json ] && paths+=(data/state/dispatched_runs.json)
           [ -f data/state/risk_shadow_ledger.json ] && paths+=(data/state/risk_shadow_ledger.json)
           [ -f data/state/lineup_roles.json ] && paths+=(data/state/lineup_roles.json)
+          [ -f data/state/morning_slate.json ] && paths+=(data/state/morning_slate.json)
           if [ ${#paths[@]} -eq 0 ]; then echo "no state files"; exit 0; fi
           git add -f "${paths[@]}"
           if git diff --cached --quiet; then echo "state unchanged"; exit 0; fi

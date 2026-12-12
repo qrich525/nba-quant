@@ -307,8 +307,8 @@ def test_surprise_t20_starter_triggers_spot_start_repush_and_telegram_delta(tmp_
                         telegram_session=tele, alert_sleep=lambda s: None, prop_tracker=True,
                         prop_tracker_settings=pts.PropTrackerSettings(url="https://pt.test", secret=FAKE_SECRET),
                         prop_tracker_session=prop_sess)
-    assert ws.due_runs(waves, ctx.now) == [("wave_1900", "closing_snapshot")]     # T-18m: inside T-20..T-10
-    res = ws.dispatch(ctx, "auto", games=games)
+    assert ws.due_runs(waves, ctx.now, modes=("closing_snapshot",)) == [("wave_1900", "closing_snapshot")]
+    res = ws.dispatch(ctx, "closing_snapshot", "wave_1900", games=games)     # legacy manual mode
     r = [x for x in res if x.get("mode") == "closing_snapshot"][0]
     rf = r["role_refresh"]
     assert rf["status"] == "ok" and rf["odds_credits"] == 0 and rf["new_confirmed"] == ["DET"]
@@ -317,10 +317,11 @@ def test_surprise_t20_starter_triggers_spot_start_repush_and_telegram_delta(tmp_
     assert r["note"].startswith("role refresh only")                              # no odds pulled at closing_snapshot
     assert calls == [["401909326", "401909327"]]
 
-    # Prop Tracker re-push: same entryId, updated roleTier / roleBumpText, mode closing_snapshot
+    # Prop Tracker re-push: same entryId, updated roleTier / roleBumpText; the receiver only knows
+    # full_slate / grade_clv, so it goes out as a full_slate upsert (runKey keeps the real mode)
     assert len(prop_sess.calls) == 1 and r["prop_tracker"]["status"] == "sent"
     body = prop_sess.calls[0]["json"]
-    assert body["mode"] == "closing_snapshot" and body["runKey"] == "2026-11-27|wave_1900|closing_snapshot"
+    assert body["mode"] == "full_slate" and body["runKey"] == "2026-11-27|wave_1900|closing_snapshot"
     joe = [p for p in body["props"] if p["entryId"] == "e-joe"][0]
     assert joe["roleTier"] == rr.ROLE_SPOT_START
     assert joe["roleBumpText"] == "Confirmed starter · started 2/10 L10"
@@ -389,4 +390,5 @@ def test_full_slate_saves_role_snapshot_and_window_is_t20_to_t10(tmp_path):
     _, waves = ws.group_waves(ws.fetch_schedule(DAY, fixture_dir=FIX))
     w = waves.iloc[0].to_dict()
     assert ws.run_window(w, "closing_snapshot") == (et(18, 40), et(18, 50))
-    assert ws.due_runs(waves, et(18, 39)) == [] and ws.due_runs(waves, et(18, 51)) == []
+    cs = ("closing_snapshot",)
+    assert ws.due_runs(waves, et(18, 39), modes=cs) == [] and ws.due_runs(waves, et(18, 51), modes=cs) == []

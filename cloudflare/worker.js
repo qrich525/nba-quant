@@ -1,8 +1,8 @@
 // nba-quant-cron: Cloudflare Worker heartbeat for the NBA Quant GitHub Actions pipeline.
-// Every 10 minutes in NBA game windows (wrangler.toml [triggers]) it sends a GitHub
+// Every 5 minutes in NBA game windows (wrangler.toml [triggers]) it sends a GitHub
 // repository_dispatch event (event_type "nba-quant-cron"); the workflow runs
 // `wave_scheduler --mode auto`, which only does work (and spends Odds API credits) when a
-// wave's full_slate / closing_snapshot / grade_clv window is open and not yet dispatched.
+// morning_slate / pretip_delta / lineup_close / grade_clv window is open and not yet dispatched.
 // Secret: GITHUB_PAT (wrangler secret put GITHUB_PAT). Setup: ../DEPLOYMENT.md
 import { WORKER_NAME, cronPayload, dispatch, log, missingConfig } from "./dispatch.js";
 

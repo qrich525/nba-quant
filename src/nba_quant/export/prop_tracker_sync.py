@@ -18,6 +18,8 @@ Payload (``schemaVersion`` 1)::
     {
       "schemaVersion": 1, "source": "nba-quant", "runKey": "2026-11-27|wave_1900|full_slate",
       "slateDate": "2026-11-27", "mode": "full_slate" | "grade_clv", "waveId": "wave_1900",
+      (morning_slate / pretip_delta / lineup_close / closing_snapshot runs are sent as
+      mode "full_slate"; their runKey ends in the scheduler mode)
       "generatedAt": "<ISO-8601 UTC>",
       "props": [PropRow, ...],
       "shadowSummary": {"allTime": Record, "slate": Record, "byTier": {"DIAMOND_HYBRID": Record,
@@ -190,6 +192,16 @@ def select_props(scored: pd.DataFrame | None, *, min_score: float = MIN_EXPORT_S
     return [prop_row(r) for r in s.drop(columns="_s").to_dict(orient="records")]
 
 
+# The receiver (Prop Tracker /api/quant/ingest) only accepts ``full_slate`` and ``grade_clv``.
+# Every pricing / lineup run upserts props, so it goes out as ``full_slate`` (the receiver prunes
+# only within the games a payload covers); ``runKey`` keeps the scheduler's own mode.
+WIRE_MODE = {"grade_clv": "grade_clv"}
+
+
+def wire_mode(mode: str) -> str:
+    return WIRE_MODE.get(mode, "full_slate")
+
+
 def build_payload(*, slate_date: str, mode: str, wave_id: str | None, props: list[dict],
                   shadow: pd.DataFrame | None, generated_at=None) -> dict:
     from nba_quant.pipeline.hybrid_ledger import shadow_summary
@@ -200,7 +212,8 @@ def build_payload(*, slate_date: str, mode: str, wave_id: str | None, props: lis
     gen = pd.Timestamp(generated_at) if generated_at is not None else pd.Timestamp.now(tz="UTC")
     gen = gen.tz_localize("UTC") if gen.tzinfo is None else gen.tz_convert("UTC")
     return {"schemaVersion": SCHEMA_VERSION, "source": "nba-quant",
-            "runKey": f"{slate_date}|{wave_id or 'slate'}|{mode}", "slateDate": str(slate_date), "mode": mode,
+            "runKey": f"{slate_date}|{wave_id or 'slate'}|{mode}", "slateDate": str(slate_date),
+            "mode": wire_mode(mode),
             "waveId": wave_id, "generatedAt": gen.isoformat(), "props": props,
             "shadowSummary": shadow_summary(shadow, slate_date), "shadowPicks": picks}
 

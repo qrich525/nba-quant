@@ -138,8 +138,9 @@ def prop_label(market, selection, line) -> str:
 
 def save_snapshot(state_path: Path, *, day, wave: dict, slate_players: pd.DataFrame, key_players, injuries,
                   confirmed: dict | None, projected: dict | None, final: pd.DataFrame | None,
-                  export_props: list[dict] | None, now=None) -> dict:
-    """Record this wave's role inputs + tiers for the ``closing_snapshot`` refresh. Returns the record."""
+                  export_props: list[dict] | None, now=None, mode: str = "full_slate") -> dict:
+    """Record this unit's role inputs + tiers for the later starting-five refresh
+    (``closing_snapshot`` / ``lineup_close``), keyed ``date|unit|mode``. Returns the record."""
     from nba_quant.pipeline.wave_scheduler import run_key
     wave_ids = {str(e) for e in wave["event_ids"]}
     pl = slate_players[slate_players["event_id"].astype(str).isin(wave_ids)] if len(slate_players) else slate_players
@@ -154,9 +155,26 @@ def save_snapshot(state_path: Path, *, day, wave: dict, slate_players: pd.DataFr
            "export_props": [p for p in (export_props or []) if str(p.get("eventId")) in wave_ids]}
     path = snapshot_path(state_path)
     store = load_store(path)
-    store["waves"][run_key(day, wave["wave_id"], "full_slate")] = rec
+    if final is not None and len(final) and "event_id" in final:
+        rec["tracked"] = tracked_players(final[final["event_id"].astype(str).isin(wave_ids)], export_props)
+    store["waves"][run_key(day, wave["wave_id"], mode)] = rec
     save_store(store, path, today=day)
     return rec
+
+
+def subset(rec: dict, event_ids) -> dict:
+    """``rec`` cut down to ``event_ids`` (a tip cluster inside the ``morning_slate`` record)."""
+    ids = {str(e) for e in event_ids}
+    players = [p for p in rec.get("players") or [] if str(p.get("event_id")) in ids]
+    teams = {str(p.get("team")) for p in players}
+    lu = rec.get("lineups") or {}
+    return {**rec, "event_ids": sorted(ids & set(map(str, rec.get("event_ids") or ids))), "players": players,
+            "key_players": [r for r in rec.get("key_players") or [] if str(r.get("team")) in teams],
+            "injuries": [r for r in rec.get("injuries") or [] if str(r.get("team")) in teams],
+            "lineups": {k: {t: v for t, v in (lu.get(k) or {}).items() if t in teams}
+                        for k in ("confirmed", "projected")},
+            "tracked": {k: v for k, v in (rec.get("tracked") or {}).items() if str(v.get("team")) in teams},
+            "export_props": [p for p in rec.get("export_props") or [] if str(p.get("eventId")) in ids]}
 
 
 # --------------------------------------------------------------------------- #

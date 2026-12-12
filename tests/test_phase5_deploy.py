@@ -347,7 +347,9 @@ def workflow():
 def test_workflow_triggers_and_inputs():
     on = workflow()["on"]
     inp = on["workflow_dispatch"]["inputs"]
-    assert inp["mode"]["options"] == ["auto", "full_slate", "closing_snapshot", "tipoff_close", "grade_clv"]
+    assert inp["mode"]["options"] == ["auto", "morning_slate", "pretip_delta", "lineup_close", "grade_clv",
+                                      "full_slate", "closing_snapshot", "tipoff_close"]
+    assert set(inp["mode"]["options"]) == {"auto", *ws.ALL_MODES}                   # in step with the scheduler
     assert inp["mode"]["default"] == "auto"
     assert inp["dry_run_alerts"]["type"] == "boolean" and inp["dry_run_alerts"]["default"] is False
     assert inp["force"]["type"] == "boolean" and inp["force"]["default"] is False
@@ -385,6 +387,7 @@ def test_workflow_steps_order_and_commands():
         assert run["env"][k] == f"${{{{ secrets.{k} }}}}"
     commit = steps[idx("Commit ledger")]["run"]
     assert "[skip ci]" in commit and "data/ledger" in commit and "data/state/dispatched_runs.json" in commit
+    assert "data/state/morning_slate.json" in commit and "data/state/lineup_roles.json" in commit
     assert "git push origin HEAD:main" in commit
     # rebase onto a main that moved during the run, before every push attempt
     assert commit.index("git pull --rebase --autostash origin main") < commit.index("git push origin HEAD:main")
@@ -418,7 +421,7 @@ def test_worker_config_and_dispatch_payload():
     worker = (CF / "worker.js").read_text(encoding="utf-8")
     assert re.search(r'^name = "nba-quant-cron"$', toml, re.M) and 'main = "worker.js"' in toml
     crons = re.search(r"^crons = (\[.*\])$", toml, re.M).group(1)
-    assert json.loads(crons) == ["*/10 15-23,0-5 * * *"]
+    assert json.loads(crons) == ["*/5 15-23,0-5 * * *"]
     js_crons = re.search(r"export const CRONS = (\[.*\]);", js).group(1)
     assert json.loads(js_crons) == json.loads(crons)                                 # kept in sync
     assert 'export const EVENT_TYPE = "nba-quant-cron"' in js

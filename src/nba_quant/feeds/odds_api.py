@@ -8,11 +8,14 @@
                player_assists, player_threes, player_points_rebounds_assists
 
 Credit cost is ``markets x regions`` per call: 3 x 2 = 6 for the mainline batch
-and 5 x 2 = 10 per event for props, so an 11-game night pulled in three waves
-costs roughly 3 x 6 + 11 x 10 = 128 credits for ``full_slate`` and about the same
-again for ``tipoff_close`` (one final snapshot per tip time, T-15m .. T-5m: 6 credits
-per distinct tip time + 10 per event with open props; ``closing_snapshot`` no longer
-pulls odds).
+and 5 x 2 = 10 per event for props. The 3-stage daily flow on an 11-game night
+with five distinct tip times costs roughly:
+
+* ``morning_slate`` (once, ~12 PM ET): 6 + 11 x 10 = 116 credits (every game, one batch);
+* ``pretip_delta`` (T-35m .. T-30m per tip cluster): 5 x 6 + 11 x 10 = 140 credits, each
+  cluster pulling props for its own games only;
+* ``lineup_close`` (T-20m .. T-10m per tip cluster): 6 per cluster with open entries + 10 per
+  event with open props (the starting-five check itself is free).
 
 Hygiene:
 
@@ -449,11 +452,12 @@ def fetch_snapshot(client: OddsApiClient, day, games: pd.DataFrame, *, wave_id: 
 
 def mock_snapshot(path: Path, *, run_type: str, wave_id: str, fetched_at: datetime | None = None) -> dict:
     """Replay a recorded snapshot. ``path`` is a JSON file or a directory holding
-    ``odds_{run_type}.json`` (``tipoff_close`` falls back to ``odds_closing_snapshot.json``;
-    anything else to ``odds_full_slate.json``)."""
+    ``odds_{run_type}.json`` (``tipoff_close`` / ``lineup_close`` fall back to
+    ``odds_closing_snapshot.json``; anything else to ``odds_full_slate.json``)."""
     p = Path(path)
     if p.is_dir():
-        chain = [run_type] + (["closing_snapshot"] if run_type == "tipoff_close" else []) + ["full_slate"]
+        close = run_type in ("tipoff_close", "lineup_close")
+        chain = [run_type] + (["tipoff_close", "closing_snapshot"] if close else []) + ["full_slate"]
         p = next((p / f"odds_{r}.json" for r in chain if (p / f"odds_{r}.json").exists()), p / "odds_full_slate.json")
     snap = load_snapshot(p)
     snap = {**snap, "mock": True, "run_type": run_type, "wave_id": wave_id}

@@ -395,11 +395,14 @@ def test_run_windows_and_due_runs():
     assert ws.run_window(w, "full_slate") == (et(18, 15), et(18, 30))
     assert ws.run_window(w, "closing_snapshot") == (et(18, 40), et(18, 50))
     assert ws.run_window(w, "grade_clv") == (et(22, 30), None)
-    assert ws.due_runs(waves, et(18, 20)) == [("wave_1900", "full_slate")]
-    assert ws.due_runs(waves, et(18, 50)) == [("wave_1900", "closing_snapshot")]
-    assert ws.due_runs(waves, et(18, 35)) == []
+    legacy = ("full_slate", "closing_snapshot", "grade_clv")      # manual-only modes keep their wave windows
+    assert ws.due_runs(waves, et(18, 20), modes=legacy) == [("wave_1900", "full_slate")]
+    assert ws.due_runs(waves, et(18, 50), modes=legacy) == [("wave_1900", "closing_snapshot")]
+    assert ws.due_runs(waves, et(18, 35), modes=legacy) == []
     assert ("wave_1900", "grade_clv") in ws.due_runs(waves, et(9, 0, day=28))
-    assert ws.due_runs(waves, et(21, 20)) == [("wave_2200", "full_slate")]
+    assert ws.due_runs(waves, et(21, 20), modes=legacy) == [("wave_2200", "full_slate")]
+    # --mode auto schedules the 3-stage flow only (no tips frame -> morning_slate + wave modes)
+    assert ws.due_runs(waves, et(18, 20)) == [("slate", "morning_slate")]
 
 
 # --------------------------------------------------------------------------- #
@@ -578,9 +581,13 @@ def replace_ctx(ctx, **kw):
 def test_auto_mode_runs_only_what_is_due(tmp_path):
     ctx = make_ctx(tmp_path, et(18, 20))
     res = ws.dispatch(ctx, "auto")
-    assert [(r["wave_id"], r["mode"]) for r in res] == [("wave_1900", "full_slate")]
+    assert [(r["wave_id"], r["mode"]) for r in res] == [("slate", "morning_slate")]
+    # 6:27 PM: tip_1900's pre-tip delta (T-35..T-30 of 7:00 PM); the morning window has closed
+    res = ws.dispatch(make_ctx(tmp_path, et(18, 27)), "auto")
+    assert [(r["wave_id"], r["mode"]) for r in res] == [("tip_1900", "pretip_delta")]
     ctx2 = make_ctx(tmp_path, et(18, 35))
-    assert ws.dispatch(ctx2, "auto") == []
+    again = ws.dispatch(ctx2, "auto")                     # tip_1900 still in its late grace, already done
+    assert [(r["wave_id"], r["status"]) for r in again] == [("tip_1900", "skipped")]
     assert ws.dispatch(ctx2, "full_slate")[0]["status"] == "skipped"          # no wave inside its window
 
 

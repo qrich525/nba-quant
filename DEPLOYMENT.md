@@ -5,7 +5,7 @@ Three pieces run the engine in the cloud:
 | Piece | File | Role |
 |---|---|---|
 | GitHub Actions | `.github/workflows/nba_quant_pipeline.yml` | pytest gate, wave scheduler, Telegram alerts, state commit, Pages deploy |
-| Cloudflare Worker | `cloudflare/worker.js`, `cloudflare/dispatch.js`, `cloudflare/wrangler.toml` | every 10 min (15:00-05:59 UTC) sends `repository_dispatch` `nba-quant-cron` |
+| Cloudflare Worker | `cloudflare/worker.js`, `cloudflare/dispatch.js`, `cloudflare/wrangler.toml` | every 5 min (15:00-05:59 UTC) sends `repository_dispatch` `nba-quant-cron` |
 | Cloudflare Pages | project `nba-quant` | serves `dist/index.html` at https://nba-quant.pages.dev |
 
 No credential lives in the repo. Everything below is set in GitHub or Cloudflare.
@@ -19,7 +19,7 @@ git push -u origin main
 
 If the repo is under a different owner than `qrich525`, change `GITHUB_OWNER` in
 `cloudflare/wrangler.toml`. A **public** repo gets unlimited Actions minutes; a private one
-uses about 1 min per idle tick (~90 ticks/day), more than the 2,000 free minutes a month.
+uses about 1 min per idle tick (~180 ticks/day), far more than the 2,000 free minutes a month.
 
 ## 2. GitHub repository secrets
 
@@ -78,7 +78,7 @@ Log events: `dispatched`, `dispatch_retry` (429 / 5xx / network, 2 retries), `di
 ```bash
 python -m pytest -v
 python -m nba_quant.secrets_check
-python -m nba_quant.pipeline.wave_scheduler --date 2026-11-27 --wave wave_1900 --mode full_slate --mock-odds data/raw/fixtures/2026-11-27 --fixtures data/raw/fixtures/2026-11-27 --dry-run-alerts
+python -m nba_quant.pipeline.wave_scheduler --date 2026-11-27 --mode morning_slate --mock-odds data/raw/fixtures/2026-11-27 --fixtures data/raw/fixtures/2026-11-27 --dry-run-alerts
 ```
 
 `node --test cloudflare/worker.test.mjs` runs the Worker tests (CI runs them too).
@@ -89,12 +89,24 @@ python -m nba_quant.pipeline.wave_scheduler --date 2026-11-27 --wave wave_1900 -
 2. Actions restores the cache, then `wave_scheduler --check-only` reads only the ESPN
    schedule (today and yesterday) and `dispatched_runs.json`. Nothing due: the job ends there.
 3. Something due: `pytest -v` must pass, ESPN logs refresh incrementally, and the scheduler
-   runs `full_slate` (T-45m..T-30m) / `closing_snapshot` (T-20m..T-10m, right after the
-   league's T-30m starter lock) / `grade_clv` for each due wave. `closing_snapshot` first
-   re-checks official starters (cdn.nba.com box score, ESPN summary; 0 Odds API credits) and
-   re-runs the rotation-role tiers saved by `full_slate` in `data/state/lineup_roles.json`.
-4. Telegram: one alert per `full_slate` wave, a short `role_update` only when a staked or
-   DIAMOND (80+) player's role tier changed at `closing_snapshot`, and one `grade_clv` daily
-   recap when the date's last wave is graded. Each `(date, wave_id, mode)` alert is sent at most once (the
+   runs the 3-stage daily flow:
+   * `morning_slate` once per date (from 12:00 PM ET, or 2 h before an earlier first tip, until
+     the first cluster's T-35m): every game and prop market in one Odds API batch, Monte Carlo +
+     hybrid scoring, the full-day dashboard and Prop Tracker ingest. Nothing is logged to the
+     ledgers; its 5.0/5 Core and DIAMOND 80+ picks go to `data/state/morning_slate.json`.
+   * `pretip_delta` per tip cluster (T-35m..T-30m, still due until T-20m): odds, injuries and
+     lineups for that cluster's games only; stakes logged to the ledger; its games re-pushed to
+     Prop Tracker and merged into the dashboard.
+   * `lineup_close` per tip cluster (T-20m..T-10m, still due until T-1m): official starters
+     (cdn.nba.com box score, ESPN summary; 0 Odds API credits) re-run the role tiers saved by
+     `pretip_delta` in `data/state/lineup_roles.json`, then the final pre-tipoff odds snapshot
+     sets the true close (`clv_pct` / `clv_prob`). It replaces `closing_snapshot` + `tipoff_close`.
+   * `grade_clv` per wave (3 h after its last tip, or the next morning).
+   The legacy `full_slate` / `closing_snapshot` / `tipoff_close` modes still run when asked for
+   by name, never from `--mode auto`.
+4. Telegram: one `morning_slate` summary per date; a `pretip_delta` alert only for newly
+   surfaced qualifying picks (5.0/5 Core or DIAMOND 80+) or OUT / DEMOTED downgrades of morning
+   picks; a short `role_update` only when a staked or DIAMOND (80+) player's role tier changed at
+   `lineup_close`; and one `grade_clv` daily recap when the date's last wave is graded. Each `(date, wave_id, mode)` alert is sent at most once (the
    `alerts` section of `dispatched_runs.json`); a failed send is retried on the next tick.
 5. Ledger and dispatch state are committed to `main`; `dist/` is deployed to Pages.

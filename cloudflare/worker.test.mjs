@@ -52,6 +52,11 @@ test("missing config and dry run never call fetch", async () => {
   assert.equal(f.calls.length, 0);
 });
 
+test("cron ticks every 5 minutes so each 5-minute pretip_delta window gets one", () => {
+  assert.deepEqual(CRONS, ["*/5 15-23,0-5 * * *"]);
+  assert.equal(cronPayload(Date.UTC(2026, 11, 12, 23, 25, 45), CRONS[0]).client_payload.tick_utc, "2026-12-12T23:25:45Z");
+});
+
 test("worker exposes scheduled + fetch handlers", () => {
   assert.equal(typeof worker.scheduled, "function");
   assert.equal(typeof worker.fetch, "function");

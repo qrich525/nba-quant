@@ -1,8 +1,15 @@
 """Telegram alerts for the wave scheduler (ported from ``nfl-quant``'s ``src/alerts/notify.py``).
 
-Three alerts, all HTML (``parse_mode=HTML``) with a plain-text fallback:
+Alerts, all HTML (``parse_mode=HTML``) with a plain-text fallback:
 
-* ``full_slate`` (one per wave): wave id + first tip, risk gate badge
+* ``morning_slate`` (one per slate date, ~12 PM ET): the whole day's tip
+  clusters, risk gate, guarded games, the qualifying picks (5.0/5 Core Quant
+  confluence or 💎 DIAMOND 80+ hybrid) and the top staked previews
+  (:func:`format_morning_slate`). Stakes are logged later, per cluster.
+* ``pretip_delta`` (per tip cluster, T-35m .. T-30m, only when it has something
+  to say): newly surfaced qualifying picks and OUT / DEMOTED downgrades on picks
+  the morning summary surfaced (:func:`format_pretip_delta`).
+* ``full_slate`` (legacy, one per wave): wave id + first tip, risk gate badge
   (🟢 PASS / 🟡 WARN / 🔴 FAIL with the failing checks), ``⚠️ GUARDED`` games,
   the top +EV straight plays (book, American odds, model edge %, recommended
   fractional-Kelly stake) and a link to the dashboard.
@@ -12,7 +19,7 @@ Three alerts, all HTML (``parse_mode=HTML``) with a plain-text fallback:
   usually the next morning): ``W-L-VOID`` record, net units / ROI, average
   realized CLV % and live CLV-tracking progress (``X / 10 live bets``), then
   *every* graded straight bet and graded parlay ticket.
-* ``role_update`` (``closing_snapshot``, at most one per wave, only when it has
+* ``role_update`` (``lineup_close`` per tip cluster, or legacy ``closing_snapshot``, only when it has
   something to say): a staked or ``DIAMOND`` (80+) player's rotation-role tier
   changed once official starters posted (:func:`format_role_update`).
 
@@ -420,12 +427,110 @@ def format_full_slate(data: dict, dashboard_url: str = DEFAULT_DASHBOARD_URL, to
     return pack_messages(blocks, footer)
 
 
+# --------------------------------------------------------------------------- #
+# 3-stage daily flow: morning slate summary + pre-tip delta
+# --------------------------------------------------------------------------- #
+def _qual_tags(p: dict) -> str:
+    tags = []
+    if "core" in (p.get("why") or []):
+        tags.append(f"🔥 Core {esc(p.get('confluence_badge') or '5.0/5')}")
+    h = _num(p.get("hybrid_score"))
+    if h is not None and h >= 80:
+        tags.append(f"💎 Hybrid {h:.0f}")
+    return " · ".join(tags)
+
+
+def qualifying_card(p: dict, i: int, kelly_mult=0.25, bankroll: float | None = None) -> str:
+    """A staked pick keeps the full play card; a hybrid-only pick shows book, price and edge."""
+    tags = _qual_tags(p)
+    if (_num(p.get("stake")) or 0) > 0:
+        card = play_card({**p, "confluence_badge": None}, i, kelly_mult, bankroll)
+    else:
+        head = f"{_keycap(i)} <b>{esc(p.get('label'))}</b>{role_tag(p.get('role'))}"
+        if p.get("game"):
+            head += f" · {esc(p.get('game'))}"
+        card = (f"{head}\n   📖 {esc(p.get('book'))} <b>{esc(fmt_american(p.get('american')))}</b> · "
+                f"Edge <b>{esc(fmt_pct(p.get('edge')))}</b> · <i>not staked</i>")
+    return f"{card}\n   {tags}" if tags else card
+
+
+def format_morning_slate(data: dict, dashboard_url: str = DEFAULT_DASHBOARD_URL, top_n: int = 10) -> list[str]:
+    """Stage 1 summary: the day's clusters, gate, guarded games, qualifying picks and top staked previews."""
+    clusters = data.get("clusters") or []
+    header = (f"🌅 <b>NBA Quant · Morning slate</b>\n"
+              f"📅 {esc(_date_label(data.get('date')))} · {int(data.get('games') or 0)} game(s) in "
+              f"{len(clusters)} tip cluster(s)")
+    src = _source_note(data.get("odds_source"))
+    if src:
+        header += f"\n{src}"
+    lines = [f"🕖 <b>{esc(c.get('tip_et'))}</b> ({int(c.get('n_games') or 0)}): {esc(', '.join(c.get('games') or []))}"
+             for c in clusters]
+    blocks = [header] + (list_blocks("<b>⏱️ TIP CLUSTERS</b>", lines) if lines else [])
+    blocks += [gate_block(data.get("gate") or {}),
+               guarded_block(data.get("guarded") or [], data.get("questionable") or [])]
+    qual = data.get("qualifying") or []
+    blocks.append(f"<b>🎯 QUALIFYING PICKS</b> ({len(qual)}: {int(data.get('n_core') or 0)} Core 5.0/5 · "
+                  f"{int(data.get('n_diamond') or 0)} 💎 Diamond 80+)\n{DIVIDER}")
+    if qual:
+        blocks.extend(qualifying_card(p, i, data.get("kelly_mult", 0.25), data.get("bankroll"))
+                      for i, p in enumerate(qual[:top_n], 1))
+        if len(qual) > top_n:
+            blocks.append(f"<i>+{len(qual) - top_n} more on the dashboard.</i>")
+    else:
+        blocks.append("<i>No 5.0/5 Core or Diamond 80+ picks yet.</i>")
+    plays = sorted((p for p in data.get("plays") or [] if alert_eligible(p)), key=confluence_sort_key)
+    n_staked = int(data.get("staked") if data.get("staked") is not None else len(plays))
+    bankroll = _num(data.get("bankroll")) or 0.0
+    total = _num(data.get("stake_total")) or 0.0
+    exp = f" ({total / bankroll:.1%} of {fmt_money(bankroll)} bankroll)" if bankroll else ""
+    blocks.append(f"💰 Preview exposure: <b>{esc(fmt_money(total))}</b>{esc(exp)} across {n_staked} single(s)")
+    blocks.append("<i>Preview: stakes are re-priced and logged per cluster at T-30m. You will hear again only for "
+                  "new qualifying picks or OUT / DEMOTED downgrades.</i>")
+    return pack_messages(blocks, f"📊 {link(dashboard_url, 'Open the NBA Quant dashboard')}")
+
+
+def format_pretip_delta(data: dict, dashboard_url: str = DEFAULT_DASHBOARD_URL) -> list[str]:
+    """Stage 2 delta for one tip cluster: new qualifying picks and downgrades of morning picks."""
+    wave_id = data.get("wave_id") or "tip"
+    tip = data.get("first_tip_et") or ""
+    head = (f"⚡ <b>Pre-tip update · {esc(tip or wave_id)}</b> · <code>{esc(wave_id)}</code> · "
+            f"{int(data.get('games') or 0)} game(s)")
+    src = _source_note(data.get("odds_source"))
+    if src:
+        head += f"\n{src}"
+    if not data.get("baseline"):
+        head += "\n<i>No morning slate on file: every qualifying pick is listed.</i>"
+    blocks = [head]
+    gate = data.get("gate") or {}
+    if str(gate.get("status") or "").upper() in ("WARN", "FAIL"):
+        blocks.append(gate_block(gate))
+    new = data.get("new") or []
+    if new:
+        blocks.append(f"<b>🆕 NEW QUALIFYING PICKS</b> ({len(new)})\n{DIVIDER}")
+        blocks.extend(qualifying_card(p, i, data.get("kelly_mult", 0.25), data.get("bankroll"))
+                      for i, p in enumerate(new, 1))
+    downs = data.get("downgrades") or []
+    if downs:
+        lines = []
+        for d in downs:
+            icon = "🚫" if d.get("status") == "OUT" else "⬇️"
+            ln = f"{icon} <b>{esc(d.get('label'))}</b> · <b>{esc(d.get('status'))}</b>"
+            if d.get("game"):
+                ln += f" · {esc(d.get('game'))}"
+            detail = str(d.get("detail") or "")
+            if detail and d.get("status") == "OUT":
+                ln += f"\n   {esc(_cut_tg(detail, 160))}"
+            lines.append(ln)
+        blocks.extend(list_blocks(f"<b>🔻 DOWNGRADES</b> ({len(downs)}): morning picks to drop", lines))
+    return pack_messages(blocks, f"📊 {link(dashboard_url, 'Open the NBA Quant dashboard')}")
+
+
 TIER_ICON = {"SPOT_START": "🟠", "ROLE_BUMP": "🔷", "STARTER": "⚪", "ROTATION": "⚪", "LIMITED": "🔻"}
 
 
 def format_role_update(data: dict, dashboard_url: str = DEFAULT_DASHBOARD_URL) -> list[str]:
-    """Concise ``closing_snapshot`` lineup delta: tracked (staked / DIAMOND 80+) players whose
-    rotation-role tier changed since ``full_slate``. Stakes are not changed by this alert."""
+    """Concise ``lineup_close`` / ``closing_snapshot`` lineup delta: tracked (staked / DIAMOND 80+)
+    players whose rotation-role tier changed since the pricing run. Stakes are not changed by this alert."""
     wave_id = data.get("wave_id") or "wave"
     tip = data.get("first_tip_et") or ""
     head = f"🔄 <b>Lineup update · {esc(tip or wave_id)}</b> · <code>{esc(wave_id)}</code>"

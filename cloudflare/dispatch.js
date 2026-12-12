@@ -6,8 +6,10 @@ export const WORKER_NAME = "nba-quant-cron";
 export const EVENT_TYPE = "nba-quant-cron";
 export const AUTO_MODE = "auto";
 // Keep in sync with wrangler.toml [triggers].crons (UTC). 15:00-05:59 UTC covers the
-// morning grade_clv recap (10 AM ET) through the last West Coast closing_snapshot.
-export const CRONS = ["*/10 15-23,0-5 * * *"];
+// morning grade_clv recap (10 AM ET) and the 12 PM ET morning_slate through the last West
+// Coast lineup_close. Every 5 minutes so each 5-minute pretip_delta window (T-35m..T-30m)
+// gets a tick inside it.
+export const CRONS = ["*/5 15-23,0-5 * * *"];
 export const RETRY_DELAYS_MS = [1000, 3000];
 const REQUIRED = ["GITHUB_PAT", "GITHUB_OWNER", "GITHUB_REPO"];
 const NAME_RE = /^[A-Za-z0-9_.-]{1,100}$/;
