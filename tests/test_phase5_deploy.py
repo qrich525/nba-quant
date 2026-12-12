@@ -347,7 +347,7 @@ def workflow():
 def test_workflow_triggers_and_inputs():
     on = workflow()["on"]
     inp = on["workflow_dispatch"]["inputs"]
-    assert inp["mode"]["options"] == ["auto", "full_slate", "closing_snapshot", "grade_clv"]
+    assert inp["mode"]["options"] == ["auto", "full_slate", "closing_snapshot", "tipoff_close", "grade_clv"]
     assert inp["mode"]["default"] == "auto"
     assert inp["dry_run_alerts"]["type"] == "boolean" and inp["dry_run_alerts"]["default"] is False
     assert inp["force"]["type"] == "boolean" and inp["force"]["default"] is False

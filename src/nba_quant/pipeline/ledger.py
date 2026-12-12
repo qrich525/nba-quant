@@ -1,5 +1,6 @@
-"""Predictions ledger: entry odds at ``full_slate``, closing odds at ``closing_snapshot``,
-results and realized CLV at ``grade_clv``.
+"""Predictions ledger: entry odds at ``full_slate``, true pre-tipoff closing odds at
+``tipoff_close`` (one snapshot per tip time, T-15m .. T-5m), results and realized CLV
+at ``grade_clv``.
 
 Stored as JSON lines at ``data/ledger/predictions_ledger.jsonl`` (one staked
 single per line; rewritten atomically). Each entry has a stable ``entry_id``
@@ -19,6 +20,24 @@ entry line any more, the closing fair price at the new market line is moved
 to the entry line with a normal approximation (``close_method =
 "line_shift_normal"``; sigma from the Phase 2 team model for spreads / totals,
 ``~1.1 * sqrt(line)`` for props).
+
+Closing snapshot: ``close_kind = "tipoff"`` marks a close taken in the final
+pre-tipoff window (``close_mins_to_tip`` minutes before that game's tip);
+``"provisional"`` marks the older wave-level ``closing_snapshot`` close
+(~T-20m of the wave's first tip), which a tipoff close always replaces and
+never the other way round. A later snapshot with no quote never wipes an
+earlier close.
+
+Risk Gate holds: actionable props the pricer would have staked but the Risk
+Gate held at $0.00 (``⚠️ ROLE UNCONFIRMED``, OVER on ``⬇️ DEMOTED``, UNDER on
+``⬆️ PROMOTED``) are logged with ``stake = 0``, ``status = "HELD"``,
+``gate_reason`` and the pre-gate ``theoretical_stake``. They are graded like
+any pick (their ``status`` stays ``HELD``; ``graded_at`` marks them done) and get
+CLV whenever their game's props are pulled anyway, but they are never live
+bets: :func:`live_entries` drops them, so live ROI, win rate, CLV tab and
+counts only ever see staked picks. Picks blocked by the risk shadow
+simulator's correlation caps stay live (the shadow never changes a stake);
+they only get ``gate_reason = "SHADOW <cap>"`` for the same audit.
 
 Grading: moneyline / spread / total from the final score, props from the
 player's box-score line (``PRA = PTS + REB + AST``, ``FG3M`` for threes). A
@@ -60,11 +79,30 @@ ENTRY_COLS = ["entry_id", "slate_date", "wave_id", "placed_at", "event_id", "gam
               "player", "team", "selection", "line", "book", "entry_american", "entry_decimal", "entry_novig_p",
               "entry_novig_source", "model_p_raw", "model_p", "edge", "stake", "odds_source", "status",
               "confluence_score", "confluence_tier", "confluence_checks", "role_status",
-              "close_at", "close_line", "close_novig_p", "close_novig_source", "close_method", "close_best_american",
+              "gate_reason", "theoretical_stake",
+              "close_at", "close_kind", "close_mins_to_tip", "close_line", "close_novig_p", "close_novig_source", "close_method", "close_best_american",
               "clv_prob", "clv_pct", "result", "grade", "actual", "final_score", "graded_at"]
 DEFAULT_SIGMA = {"spreads": 12.0, "totals": 17.0}
 WIN, LOSS, PUSH, VOID = "WIN", "LOSS", "PUSH", "VOID"
 RESULT = {WIN: 1.0, LOSS: 0.0, PUSH: 0.5, VOID: 0.5}
+HELD = "HELD"
+GATE_ROLE_UNCONFIRMED, GATE_DEMOTED, GATE_PROMOTED = "ROLE UNCONFIRMED", "DEMOTED", "PROMOTED"
+SHADOW_GATE_CAPS = ("player_cap", "game_cap", "team_direction_cap")
+CLOSE_TIPOFF, CLOSE_PROVISIONAL = "tipoff", "provisional"
+
+
+def is_held(ledger: pd.DataFrame) -> pd.Series:
+    """True for Risk-Gate HELD rows (``status == "HELD"``): never a live bet."""
+    if ledger is None or not len(ledger) or "status" not in ledger:
+        return pd.Series(False, index=getattr(ledger, "index", None), dtype=bool)
+    return ledger["status"].astype(str).eq(HELD)
+
+
+def live_entries(ledger: pd.DataFrame) -> pd.DataFrame:
+    """Staked picks only (HELD rows dropped): the base for live ROI / win rate / CLV."""
+    if ledger is None or ledger.empty:
+        return ledger
+    return ledger[~is_held(ledger)]
 
 
 # --------------------------------------------------------------------------- #
@@ -159,30 +197,128 @@ def log_entries(ledger: pd.DataFrame, priced: pd.DataFrame, *, slate_date: str, 
             dup += 1
             continue
         have.add(eid)
-        new.append({
-            "entry_id": eid, "slate_date": str(slate_date), "wave_id": wave_id,
-            "placed_at": pd.Timestamp(placed_at).isoformat(), "event_id": str(r["event_id"]),
-            "game_label": r.get("game_label") or "", "market": r["market"], "market_type": r.get("market_type"),
-            "player": r.get("player") or "", "team": r.get("team") or "", "selection": r["selection"],
-            "line": _jsonable(r.get("line")), "book": r.get("best_book"),
-            "entry_american": _jsonable(r.get("best_american")), "entry_decimal": _jsonable(r.get("best_decimal")),
-            "entry_novig_p": _jsonable(r.get("novig_p")), "entry_novig_source": r.get("novig_source"),
-            "model_p_raw": _jsonable(r.get("model_p_raw")), "model_p": _jsonable(r.get("model_p")),
-            "edge": _jsonable(r.get("edge")), "stake": _jsonable(r.get("stake")), "odds_source": odds_source,
-            "status": "open",
-            # confluence gate + role badge at entry, so CLV / ROI can be sliced by tier and badge
-            "confluence_score": _jsonable(r.get("confluence_score")),
-            "confluence_tier": _jsonable(r.get("confluence_tier")),
-            "confluence_checks": _checks_jsonable(r.get("confluence_checks")),
-            "role_status": (_jsonable(r.get("role_status")) or "") if r.get("market_type") == "prop" else "",
-        })
-    if new:
-        add = pd.DataFrame(new)
-        for c in ENTRY_COLS:
-            if c not in add:
-                add[c] = None
-        ledger = add[ENTRY_COLS] if ledger.empty else pd.concat([ledger, add[ENTRY_COLS]], ignore_index=True)
-    return ledger, len(new), dup
+        new.append(_entry_row(r, eid, slate_date=slate_date, wave_id=wave_id, placed_at=placed_at,
+                              odds_source=odds_source))
+    return _append(ledger, new), len(new), dup
+
+
+def _entry_row(r: dict, eid: str, *, slate_date, wave_id, placed_at, odds_source) -> dict:
+    return {
+        "entry_id": eid, "slate_date": str(slate_date), "wave_id": wave_id,
+        "placed_at": pd.Timestamp(placed_at).isoformat(), "event_id": str(r["event_id"]),
+        "game_label": r.get("game_label") or "", "market": r["market"], "market_type": r.get("market_type"),
+        "player": r.get("player") or "", "team": r.get("team") or "", "selection": r["selection"],
+        "line": _jsonable(r.get("line")), "book": r.get("best_book"),
+        "entry_american": _jsonable(r.get("best_american")), "entry_decimal": _jsonable(r.get("best_decimal")),
+        "entry_novig_p": _jsonable(r.get("novig_p")), "entry_novig_source": r.get("novig_source"),
+        "model_p_raw": _jsonable(r.get("model_p_raw")), "model_p": _jsonable(r.get("model_p")),
+        "edge": _jsonable(r.get("edge")), "stake": _jsonable(r.get("stake")), "odds_source": odds_source,
+        "status": "open",
+        # confluence gate + role badge at entry, so CLV / ROI can be sliced by tier and badge
+        "confluence_score": _jsonable(r.get("confluence_score")),
+        "confluence_tier": _jsonable(r.get("confluence_tier")),
+        "confluence_checks": _checks_jsonable(r.get("confluence_checks")),
+        "role_status": (_jsonable(r.get("role_status")) or "") if r.get("market_type") == "prop" else "",
+    }
+
+
+def _append(ledger: pd.DataFrame, new: list[dict]) -> pd.DataFrame:
+    if not new:
+        return ledger
+    add = pd.DataFrame(new)
+    for c in ENTRY_COLS:
+        if c not in add:
+            add[c] = None
+    return add[ENTRY_COLS] if ledger.empty else pd.concat([ledger, add[ENTRY_COLS]], ignore_index=True)
+
+
+def _role_block_label(checks) -> str | None:
+    """``OVER on DEMOTED`` / ``UNDER on PROMOTED`` hard block from the confluence role pillar, if any."""
+    if checks is None or isinstance(checks, (float, str)):
+        return None
+    try:
+        items = list(checks)
+    except TypeError:
+        return None
+    for c in items:
+        c = dict(c) if not isinstance(c, dict) else c
+        if c.get("key") == "role" and c.get("block"):
+            lab = str(c.get("label") or "").upper()
+            if "DEMOTED" in lab:
+                return GATE_DEMOTED
+            if "PROMOTED" in lab:
+                return GATE_PROMOTED
+    return None
+
+
+def gate_hold_reason(r: dict) -> str | None:
+    """Why the Risk Gate held this prop at $0.00 (ROLE UNCONFIRMED / DEMOTED / PROMOTED), else None."""
+    from nba_quant.pricing.risk_gate import ROLE_HOLD_FLAG
+    if r.get("market_type") != "prop":
+        return None
+    if bool(_jsonable(r.get("role_hold"))) or str(r.get("role_status") or "") == ROLE_HOLD_FLAG:
+        return GATE_ROLE_UNCONFIRMED
+    return _role_block_label(r.get("confluence_checks"))
+
+
+def held_candidates(priced: pd.DataFrame) -> pd.DataFrame:
+    """Actionable props the pricer would have staked that the Risk Gate held at $0.00.
+
+    Adds ``gate_reason`` and ``theoretical_stake`` (the pre-gate stake, when known)."""
+    if priced is None or priced.empty:
+        return pd.DataFrame()
+    p = priced[(priced.get("market_type") == "prop") & (pd.to_numeric(priced["stake"], errors="coerce").fillna(0) <= 0)]
+    if "edge_flag" in p:
+        from nba_quant.pricing.ontario_pricer import FLAG_OK
+        p = p[p["edge_flag"].astype(str) == FLAG_OK]
+    if "stake_pre_confluence" in p:
+        p = p[pd.to_numeric(p["stake_pre_confluence"], errors="coerce").fillna(0) > 0]
+    if p.empty:
+        return pd.DataFrame()
+    p = p.copy()
+    p["gate_reason"] = [gate_hold_reason(r) for r in p.to_dict(orient="records")]
+    p = p[p["gate_reason"].notna()]
+    p["theoretical_stake"] = pd.to_numeric(p["stake_pre_confluence"], errors="coerce") \
+        if "stake_pre_confluence" in p else np.nan
+    return p
+
+
+def log_held(ledger: pd.DataFrame, priced: pd.DataFrame, *, slate_date: str, wave_id: str,
+             event_ids, placed_at: datetime, odds_source: str) -> tuple[pd.DataFrame, int]:
+    """Append Risk-Gate held props in ``event_ids`` as ``stake = 0`` / ``status = "HELD"`` rows
+    (deduplicated by ``entry_id``). Returns (ledger, n_new)."""
+    ledger = empty_ledger() if ledger is None else ledger
+    held = held_candidates(priced)
+    if held.empty:
+        return ledger, 0
+    held = held[held["event_id"].astype(str).isin(set(map(str, event_ids)))]
+    have = set(ledger["entry_id"].astype(str)) if len(ledger) else set()
+    new = []
+    for r in held.to_dict(orient="records"):
+        eid = entry_id(slate_date, r["event_id"], r["market"], r.get("player"), r["selection"], r.get("line"))
+        if eid in have:
+            continue
+        have.add(eid)
+        row = _entry_row(r, eid, slate_date=slate_date, wave_id=wave_id, placed_at=placed_at,
+                         odds_source=odds_source)
+        row.update(stake=0.0, status=HELD, gate_reason=r["gate_reason"],
+                   theoretical_stake=_jsonable(r.get("theoretical_stake")))
+        new.append(row)
+    return _append(ledger, new), len(new)
+
+
+def tag_shadow_gate(ledger: pd.DataFrame, evals: dict[str, dict] | None) -> pd.DataFrame:
+    """``gate_reason = "SHADOW <cap>"`` on live picks the risk shadow's correlation caps blocked.
+    Stake and status are untouched (the shadow never changes a live stake)."""
+    if ledger is None or ledger.empty or not evals:
+        return ledger
+    led = ledger.copy()
+    led["gate_reason"] = led["gate_reason"].astype(object)
+    for i, eid in led["entry_id"].astype(str).items():
+        why = (evals.get(eid) or {}).get("risk_shadow_blocked_reason")
+        if why in SHADOW_GATE_CAPS and not is_held(led.loc[[i]]).iloc[0]:
+            led.at[i, "gate_reason"] = f"SHADOW {why}"
+    return led
 
 
 # --------------------------------------------------------------------------- #
@@ -257,32 +393,59 @@ def closing_fair(offers: pd.DataFrame, event_id, market, player, line, selection
     return out
 
 
+def _has(v) -> bool:
+    return v is not None and not (isinstance(v, float) and math.isnan(v))
+
+
 def close_entries(ledger: pd.DataFrame, close_offers: pd.DataFrame, *, event_ids, now: datetime,
-                  cfg: PricingConfig = PricingConfig(), sigma: dict | None = None) -> tuple[pd.DataFrame, int, int]:
+                  cfg: PricingConfig = PricingConfig(), sigma: dict | None = None,
+                  kind: str = CLOSE_TIPOFF, tips: dict | None = None) -> tuple[pd.DataFrame, int, int]:
     """Fill closing no-vig probability and CLV for open entries in ``event_ids``.
 
-    Returns (ledger, n_closed, n_without_quote)."""
+    ``kind`` is ``"tipoff"`` (final pre-tipoff snapshot; replaces any earlier close) or
+    ``"provisional"`` (never replaces a tipoff close). ``tips`` maps event id -> tip time
+    for ``close_mins_to_tip``. A snapshot without a quote never wipes an earlier close.
+    Ungraded HELD rows in these events are closed too (their status stays HELD).
+    Returns (ledger, n_closed, n_without_quote) counted over live entries only."""
     if ledger is None or ledger.empty:
         return ledger, 0, 0
     led = ledger.copy()
+    for c in ("close_kind", "close_mins_to_tip"):
+        led[c] = led[c].astype(object) if c in led else None
     ev = set(map(str, event_ids))
+    tips = {str(k): pd.Timestamp(v) for k, v in (tips or {}).items() if v is not None}
+    now_ts = pd.Timestamp(now)
+    now_ts = now_ts.tz_localize("UTC") if now_ts.tzinfo is None else now_ts
     n_ok = n_miss = 0
     for i, r in led.iterrows():
-        if str(r["event_id"]) not in ev or r["status"] not in ("open", "closed"):
+        held = r["status"] == HELD
+        if str(r["event_id"]) not in ev or not (r["status"] in ("open", "closed") or (held and not _has(r.get("graded_at")))):
             continue
+        if kind != CLOSE_TIPOFF and r.get("close_kind") == CLOSE_TIPOFF:
+            continue                                   # a provisional pull never overrides the true close
         line = r["line"] if r["line"] is not None and not (isinstance(r["line"], float) and math.isnan(r["line"])) else np.nan
         cf = closing_fair(close_offers, r["event_id"], r["market"], r["player"], line, r["selection"],
                           cfg=cfg, sigma=sigma)
+        if cf["close_novig_p"] is None:
+            if not held:
+                n_miss += 1
+            if not _has(r.get("close_novig_p")):
+                led.at[i, "close_method"] = cf["close_method"]
+                led.at[i, "close_novig_source"] = cf["close_novig_source"]
+            continue
         for k, v in cf.items():
             led.at[i, k] = v
-        led.at[i, "close_at"] = pd.Timestamp(now).isoformat()
-        if cf["close_novig_p"] is None:
-            n_miss += 1
-            continue
-        n_ok += 1
-        led.at[i, "status"] = "closed"
+        led.at[i, "close_at"] = now_ts.isoformat()
+        led.at[i, "close_kind"] = kind
+        tip = tips.get(str(r["event_id"]))
+        if tip is not None:
+            tip = tip.tz_localize("UTC") if tip.tzinfo is None else tip
+            led.at[i, "close_mins_to_tip"] = round((tip - now_ts).total_seconds() / 60.0, 1)
         led.at[i, "clv_prob"] = float(cf["close_novig_p"]) - float(r["entry_novig_p"])
         led.at[i, "clv_pct"] = float(r["entry_decimal"]) * float(cf["close_novig_p"]) - 1
+        if not held:
+            n_ok += 1
+            led.at[i, "status"] = "closed"
     return led, n_ok, n_miss
 
 
@@ -352,7 +515,8 @@ def grade_entries(ledger: pd.DataFrame, finals: dict[str, dict], *, now: datetim
     led = ledger.copy()
     n = 0
     for i, r in led.iterrows():
-        if r["status"] == "graded":
+        held = r["status"] == HELD
+        if r["status"] == "graded" or (held and _has(r.get("graded_at"))):
             continue
         f = finals.get(str(r["event_id"]))
         g, actual = grade_selection(r["market"], r["selection"], r["line"], f, r["player"])
@@ -363,7 +527,8 @@ def grade_entries(ledger: pd.DataFrame, finals: dict[str, dict], *, now: datetim
         led.at[i, "actual"] = actual
         led.at[i, "final_score"] = f"{f['away']} {f['away_pts']:g} @ {f['home']} {f['home_pts']:g}"
         led.at[i, "graded_at"] = pd.Timestamp(now).isoformat()
-        led.at[i, "status"] = "graded"
+        if not held:                                   # HELD rows keep their status: theoretical outcome only
+            led.at[i, "status"] = "graded"
         if r.get("close_novig_p") is not None and not pd.isna(r.get("close_novig_p")):
             led.at[i, "clv_prob"] = float(r["close_novig_p"]) - float(r["entry_novig_p"])
             led.at[i, "clv_pct"] = float(r["entry_decimal"]) * float(r["close_novig_p"]) - 1
@@ -391,6 +556,7 @@ def ledger_for_clv_tab(ledger: pd.DataFrame) -> pd.DataFrame:
     """Entries with a closing price, in ``pricing.clv.LEDGER_COLS`` shape."""
     if ledger is None or ledger.empty:
         return pd.DataFrame()
+    ledger = live_entries(ledger)
     t = ledger[pd.to_numeric(ledger["close_novig_p"], errors="coerce").notna()].copy()
     if t.empty:
         return pd.DataFrame()
@@ -407,11 +573,14 @@ def ledger_for_clv_tab(ledger: pd.DataFrame) -> pd.DataFrame:
 
 
 def ledger_counts(ledger: pd.DataFrame) -> dict:
+    """Live (staked) counts; Risk-Gate HELD rows are reported apart and never in ``n``."""
     if ledger is None or ledger.empty:
-        return {"n": 0, "open": 0, "closed": 0, "graded": 0}
-    st = ledger["status"].value_counts()
-    return {"n": int(len(ledger)), "open": int(st.get("open", 0)), "closed": int(st.get("closed", 0)),
-            "graded": int(st.get("graded", 0))}
+        return {"n": 0, "open": 0, "closed": 0, "graded": 0, "held": 0, "held_graded": 0}
+    held = is_held(ledger)
+    st = ledger.loc[~held, "status"].value_counts()
+    hg = ledger.loc[held, "graded_at"].map(_has) if held.any() else pd.Series(dtype=bool)
+    return {"n": int((~held).sum()), "open": int(st.get("open", 0)), "closed": int(st.get("closed", 0)),
+            "graded": int(st.get("graded", 0)), "held": int(held.sum()), "held_graded": int(hg.sum())}
 
 
 def now_utc() -> datetime:

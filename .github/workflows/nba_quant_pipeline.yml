@@ -20,7 +20,7 @@ on:
         description: "Pipeline mode (auto = run whatever wave window is open)"
         required: true
         type: choice
-        options: ['auto', 'full_slate', 'closing_snapshot', 'grade_clv']
+        options: ['auto', 'full_slate', 'closing_snapshot', 'tipoff_close', 'grade_clv']
         default: 'auto'
       dry_run_alerts:
         description: "Print the Telegram payloads instead of sending them"
@@ -33,7 +33,7 @@ on:
         type: boolean
         default: false
       wave:
-        description: "Optional wave id for manual modes, e.g. wave_1900 (blank = whichever is due)"
+        description: "Optional wave id for manual modes, e.g. wave_1900, or tip_1930 for tipoff_close (blank = whichever is due)"
         required: false
         type: string
         default: ''
@@ -83,10 +83,10 @@ jobs:
 
       - name: Validate inputs
         run: |
-          case "$MODE" in auto|full_slate|closing_snapshot|grade_clv) ;; *) echo "::error::bad mode '$MODE'"; exit 1;; esac
+          case "$MODE" in auto|full_slate|closing_snapshot|tipoff_close|grade_clv) ;; *) echo "::error::bad mode '$MODE'"; exit 1;; esac
           case "$DRY_RUN_ALERTS" in true|false) ;; *) echo "::error::dry_run_alerts must be true/false"; exit 1;; esac
           case "$FORCE" in true|false) ;; *) echo "::error::force must be true/false"; exit 1;; esac
-          if [ -n "$WAVE" ] && ! printf '%s' "$WAVE" | grep -Eq '^wave_[0-9]{4}(_[0-9])?$'; then
+          if [ -n "$WAVE" ] && ! printf '%s' "$WAVE" | grep -Eq '^(wave|tip)_[0-9]{4}(_[0-9])?$'; then
             echo "::error::bad wave id"; exit 1
           fi
           echo "mode=$MODE dry_run_alerts=$DRY_RUN_ALERTS force=$FORCE wave=${WAVE:-<due>}"

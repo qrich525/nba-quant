@@ -535,10 +535,20 @@ def test_wave_pipeline_end_to_end_with_dedup_and_force(tmp_path):
     assert len(lg.load_ledger(ctx.ledger_path)) == len(led)
     assert json.loads(ctx.state_path.read_text())["runs"]["2026-11-27|wave_1900|full_slate"]["n_dispatches"] == 2
 
-    # closing snapshot
-    c = ws.dispatch(replace_ctx(ctx, now=et(18, 50).to_pydatetime()), "closing_snapshot", "wave_1900")[0]
-    assert c["status"] == "ok" and c["closed"] == len(led) - 1 and c["no_quote"] == 1
+    # closing snapshot: role refresh only (no odds pulled, nothing closed)
+    c = ws.dispatch(replace_ctx(ctx, now=et(18, 45).to_pydatetime()), "closing_snapshot", "wave_1900")[0]
+    assert c["status"] == "ok" and c["closed"] == 0 and "tipoff_close" in c["note"]
+    assert lg.load_ledger(ctx.ledger_path)["close_novig_p"].isna().all()
+    # tipoff close per tip time: 401909327 tips 7:30 PM, so tip_1900 has nothing open and pulls no odds
+    c = ws.dispatch(replace_ctx(ctx, now=et(18, 50).to_pydatetime()), "tipoff_close", "tip_1900")[0]
+    assert c["closed"] == 0 and "no odds pulled" in c["note"]
+    # the final pre-tipoff snapshot (T-10m of 7:30 PM) sets close + CLV
+    c = ws.dispatch(replace_ctx(ctx, now=et(19, 20).to_pydatetime()), "tipoff_close", "tip_1930")[0]
+    assert c["status"] == "ok" and c["closed"] == len(led) - 1 and c["no_quote"] == 1 and not c["outside_window"]
+    assert c["mins_to_tip"] == pytest.approx(10.0)
     led = lg.load_ledger(ctx.ledger_path).set_index("player", drop=False)
+    closed = led[led["close_novig_p"].notna()]
+    assert (closed["close_kind"] == "tipoff").all() and (closed["close_mins_to_tip"] == 10.0).all()
     assert led.loc["Myles Turner", "close_method"] == "no_close_quote"
     ml = led[led.market == "h2h"].iloc[0]
     assert ml["close_novig_source"] == "pinnacle" and ml["clv_prob"] > 0

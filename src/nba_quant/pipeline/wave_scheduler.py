@@ -1,4 +1,4 @@
-"""Wave-aware daily orchestrator: ``full_slate`` -> ``closing_snapshot`` -> ``grade_clv``.
+"""Wave-aware daily orchestrator: ``full_slate`` -> ``closing_snapshot`` -> ``tipoff_close`` -> ``grade_clv``.
 
 NBA nights tip off in waves (7:00 / 7:30 / 8:00 / 10:00 PM ET) and late
 scratches land ~30 minutes before tip, so every wave is priced, closed and
@@ -14,13 +14,22 @@ graded on its own clock:
   Earlier waves' logged stakes count against the daily slate cap
   (``PricingConfig.max_slate_exposure``; uncapped at 1.0 during calibration).
 * ``closing_snapshot`` (T-20m .. T-10m, right after the league's ~T-30m
-  starter lock): closing mainline + prop odds; open ledger entries get
-  ``close_novig_p`` and CLV. First, at 0 Odds API credits, the official
+  starter lock): role refresh only by default (0 Odds API credits); with
+  ``RunContext.provisional_close`` it also pulls a provisional close
+  (``close_kind = "provisional"``). At 0 Odds API credits, the official
   starting fives (cdn.nba.com / ESPN) re-run the rotation-role tiers saved at
   ``full_slate`` (``nba_quant.pipeline.lineup_refresh``): changed
   ``roleTier`` / ``roleBumpText`` are re-pushed to Prop Tracker, and a Telegram
   ``role_update`` goes out only when a staked or DIAMOND (80+) player's tier
   changed.
+* ``tipoff_close`` (T-15m .. T-5m before *each* tip time, not the wave's
+  first tip; ids ``tip_1930`` ...): the one final pre-tipoff odds snapshot per
+  game. Open ledger entries get ``close_novig_p``, ``clv_prob`` and ``clv_pct``
+  from it (``close_kind = "tipoff"``, ``close_mins_to_tip``). Mainline batch
+  (6 credits) per tip time + 10 credits per event with open props, so it
+  costs what the old ``closing_snapshot`` pull did, plus 6 credits for each
+  extra tip time inside a wave. A run that starts late (queue delay) still
+  closes up to T-1m (``outside_window`` is then true).
 * **Starting fives.** ``full_slate`` also pulls official / projected starters
   (``nba_quant.data.starting_lineups``: cdn.nba.com box score, ESPN summary,
   ESPN depth chart; never stats.nba.com). Official fives join the confirmed
@@ -91,9 +100,12 @@ STATE_DIR = DATA_DIR / "state"
 STATE_PATH = STATE_DIR / "dispatched_runs.json"
 PAYLOAD_PATH = STATE_DIR / "last_report_payload.json"
 WAVE_GAP = timedelta(minutes=45)
-MODES = ("full_slate", "closing_snapshot", "grade_clv")
+MODES = ("full_slate", "closing_snapshot", "tipoff_close", "grade_clv")
 WINDOWS = {"full_slate": (timedelta(minutes=45), timedelta(minutes=30)),
-           "closing_snapshot": (timedelta(minutes=20), timedelta(minutes=10))}
+           "closing_snapshot": (timedelta(minutes=20), timedelta(minutes=10)),
+           "tipoff_close": (timedelta(minutes=15), timedelta(minutes=5))}
+TIP_MODES = ("tipoff_close",)                  # scheduled per tip time (``tip_HHMM``), not per wave
+LATE_GRACE = {"tipoff_close": timedelta(minutes=4)}   # a late-starting run still closes before tip
 GRADE_AFTER_LAST_TIP = timedelta(hours=3)
 LOCK_STALE = timedelta(minutes=20)
 ET = oa.ET
@@ -162,6 +174,21 @@ def group_waves(games: pd.DataFrame, gap: timedelta = WAVE_GAP) -> tuple[pd.Data
     return g, waves
 
 
+def group_tips(games: pd.DataFrame) -> pd.DataFrame:
+    """One unit per distinct tip time (``tip_HHMM`` ET), shaped like the waves frame, for ``tipoff_close``."""
+    g = games.sort_values(["tip_utc", "event_id"]).reset_index(drop=True)
+    if g.empty:
+        return pd.DataFrame(columns=["wave_id", "first_tip", "last_tip", "n_games", "event_ids"])
+    tips = (g.groupby("tip_utc", sort=True)
+            .agg(n_games=("event_id", "size"), event_ids=("event_id", list)).reset_index())
+    tips["first_tip"] = tips["tip_utc"]
+    tips["last_tip"] = tips["tip_utc"]
+    tips["wave_id"] = ["tip_" + pd.Timestamp(t).tz_convert(ET).strftime("%H%M") for t in tips["tip_utc"]]
+    if tips["wave_id"].duplicated().any():
+        tips["wave_id"] = tips["wave_id"] + "_" + tips.groupby("wave_id").cumcount().astype(str)
+    return tips[["wave_id", "first_tip", "last_tip", "n_games", "event_ids"]]
+
+
 def run_window(wave: pd.Series | dict, mode: str) -> tuple[pd.Timestamp, pd.Timestamp | None]:
     first, last = pd.Timestamp(wave["first_tip"]), pd.Timestamp(wave["last_tip"])
     if mode in WINDOWS:
@@ -172,16 +199,26 @@ def run_window(wave: pd.Series | dict, mode: str) -> tuple[pd.Timestamp, pd.Time
     raise ValueError(f"unknown mode {mode!r}")
 
 
-def due_runs(waves: pd.DataFrame, now: datetime, modes=MODES) -> list[tuple[str, str]]:
-    """(wave_id, mode) whose window contains ``now`` (grade_clv: any time after it opens)."""
+def due_runs(waves: pd.DataFrame, now: datetime, modes=MODES, tips: pd.DataFrame | None = None) -> list[tuple[str, str]]:
+    """(wave_id, mode) whose window contains ``now`` (grade_clv: any time after it opens).
+
+    Tip modes (``tipoff_close``) run per tip time from ``tips`` (:func:`group_tips`) and stay
+    due for ``LATE_GRACE`` after their window so a late-starting run still closes before tip."""
     now = pd.Timestamp(now)
     now = now.tz_localize("UTC") if now.tzinfo is None else now
     out = []
     for w in waves.to_dict(orient="records"):
         for m in modes:
+            if m in TIP_MODES:
+                continue
             a, b = run_window(w, m)
             if a <= now and (b is None or now <= b):
                 out.append((w["wave_id"], m))
+    for m in [m for m in modes if m in TIP_MODES]:
+        for t in ([] if tips is None else tips.to_dict(orient="records")):
+            a, b = run_window(t, m)
+            if a <= now <= b + LATE_GRACE.get(m, timedelta(0)):
+                out.append((t["wave_id"], m))
     return out
 
 
@@ -304,6 +341,9 @@ class RunContext:
     # official / projected starting fives (cdn.nba.com + ESPN, 0 credits) and the closing_snapshot role refresh
     starting_lineups: bool = True
     lineups_fn: Callable | None = None              # (ctx, games, injuries) -> StartingLineups (tests)
+    # Odds pull at closing_snapshot (~T-20m of the wave's first tip). Off: the true close comes from
+    # tipoff_close (T-15m .. T-5m per tip time), so the old pull would only spend credits twice.
+    provisional_close: bool = False
 
 
 def parlay_ledger_path(ctx: RunContext) -> Path:
@@ -330,10 +370,12 @@ def _risk_shadow_wave(ctx: RunContext, led: pd.DataFrame, date_s: str, wave_ids)
         path = risk_shadow_path(ctx)
         state = rs.load_state(path)
         mine = led[(led["slate_date"].astype(str) == date_s) & led["event_id"].astype(str).isin(set(wave_ids))]
+        mine = lg.live_entries(mine)
         evals = rs.evaluate_wave(state, mine, cfg=ctx.cfg)
         if evals:
             rs.save_state(state, path)
             led = rs.annotate_ledger(led, evals)
+            led = lg.tag_shadow_gate(led, evals)      # gate_reason on correlation-capped live picks
         return led, rs.wave_summary(evals, state)
     except Exception as e:  # noqa: BLE001 - the shadow simulator never fails the main pipeline
         logger.error("risk shadow evaluation failed: %s: %s", type(e).__name__, e)
@@ -530,6 +572,9 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
     src = "live" if live else ("mock" if meta.get("mock") else "fixture")
     led, n_new, n_dup = lg.log_entries(led, final, slate_date=date_s, wave_id=wave["wave_id"], event_ids=wave_ids,
                                        placed_at=ctx.now, odds_source=src)
+    # Risk-Gate holds (ROLE UNCONFIRMED / DEMOTED / PROMOTED): stake 0, status HELD, graded for the gate audit
+    led, n_held = lg.log_held(led, final, slate_date=date_s, wave_id=wave["wave_id"], event_ids=wave_ids,
+                              placed_at=ctx.now, odds_source=src)
     led, risk_shadow = _risk_shadow_wave(ctx, led, date_s, wave_ids)
     lg.save_ledger(led, ctx.ledger_path)
     pled, n_par = lg.log_parlays(lg.load_parlays(parlay_ledger_path(ctx)), tickets, slate_date=date_s,
@@ -558,7 +603,8 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
             "gate": gate["status"], "guarded": [g for g in guards.loc[guards["guarded"], "event_id"]],
             "questionable": [w for ws in guards["warnings"] for w in ws],
             "staked": int(len(staked)), "stake_total": round(float(staked["stake"].sum()), 2),
-            "parlays": int(len(tickets)), "ledger_new": n_new, "ledger_dup": n_dup, "parlays_logged": n_par,
+            "parlays": int(len(tickets)), "ledger_new": n_new, "ledger_dup": n_dup, "ledger_held": n_held,
+            "parlays_logged": n_par,
             "props_skipped_guarded": sorted(pre_guarded & set(wave_ids)),
             "slate_room_pct": round(room, 4), "unprojected_games": unprojected, "sample": not live, "html": str(html_path),
             "credits_remaining": meta.get("credits_remaining"), "dropped_books": meta.get("dropped_books"),
@@ -689,25 +735,48 @@ def run_closing_snapshot(ctx: RunContext, games: pd.DataFrame, wave: dict) -> di
         extra["alert_data"] = roles["alert_data"]
     if roles.get("export_props"):
         extra["export_data"] = {"props": roles["export_props"]}
+    if not ctx.provisional_close:
+        return {"mode": "closing_snapshot", "wave_id": wave["wave_id"], "closed": 0, "no_quote": 0,
+                "note": "role refresh only; closing odds come from tipoff_close (T-15m..T-5m per tip)", **extra}
+    res = _close_odds(ctx, games, wave, "closing_snapshot", lg.CLOSE_PROVISIONAL)
+    return {**res, **extra}
+
+
+def _close_odds(ctx: RunContext, games: pd.DataFrame, unit: dict, mode: str, kind: str) -> dict:
+    """Pull one odds snapshot for ``unit``'s events with open live entries and close them (``kind``)."""
+    ids = [str(e) for e in unit["event_ids"]]
     led = lg.load_ledger(ctx.ledger_path)
-    open_ids = set(led.loc[led["status"].isin(["open", "closed"]) & led["event_id"].astype(str).isin(wave_ids),
+    open_ids = set(led.loc[led["status"].isin(["open", "closed"]) & led["event_id"].astype(str).isin(ids),
                            "event_id"].astype(str)) if len(led) else set()
     if not open_ids:
-        return {"mode": "closing_snapshot", "wave_id": wave["wave_id"], "closed": 0, "no_quote": 0,
-                "note": "no open ledger entries in this wave; no odds pulled", **extra}
-    snap = _odds_snapshot(ctx, games, wave["wave_id"], "closing_snapshot",
-                          sorted(set(led.loc[(led["market_type"] == "prop") & led["event_id"].isin(open_ids),
-                                             "event_id"])))
+        return {"mode": mode, "wave_id": unit["wave_id"], "closed": 0, "no_quote": 0,
+                "note": "no open ledger entries; no odds pulled"}
+    live = led["status"].isin(["open", "closed"])
+    prop_ids = sorted(set(led.loc[live & (led["market_type"] == "prop") & led["event_id"].astype(str).isin(open_ids),
+                                  "event_id"].astype(str)))
+    snap = _odds_snapshot(ctx, games, unit["wave_id"], mode, prop_ids)
     offers, meta = oa.parse_snapshot(snap, games, player_names=led["player"].dropna().unique())
+    tips = dict(zip(games["event_id"].astype(str), games["tip_utc"])) if "tip_utc" in games else {}
     led, n_ok, n_miss = lg.close_entries(led, offers, event_ids=open_ids, now=ctx.now, cfg=ctx.cfg,
-                                         sigma=_team_sigma(ctx))
+                                         sigma=_team_sigma(ctx), kind=kind, tips=tips)
     lg.save_ledger(led, ctx.ledger_path)
     html = _rerender_clv(ctx, led)
-    w = led[led["event_id"].isin(open_ids) & led["clv_prob"].notna()]
-    return {"mode": "closing_snapshot", "wave_id": wave["wave_id"], "closed": n_ok, "no_quote": n_miss,
+    mine = lg.live_entries(led)
+    mine = mine[mine["event_id"].astype(str).isin(open_ids)]
+    w = mine[mine["clv_prob"].notna()]
+    credits = [c.get("last") for c in (snap.get("credits") or []) if isinstance(c, dict)]
+    return {"mode": mode, "wave_id": unit["wave_id"], "closed": n_ok, "no_quote": n_miss,
             "mean_clv_prob": round(float(pd.to_numeric(w["clv_prob"]).mean()), 4) if len(w) else None,
-            "methods": led.loc[led["event_id"].isin(open_ids), "close_method"].value_counts().to_dict(),
-            "credits_remaining": meta.get("credits_remaining"), "html": str(html) if html else None, **extra}
+            "methods": mine["close_method"].value_counts().to_dict(),
+            "prop_events": len(prop_ids), "credits_used": sum(c for c in credits if isinstance(c, (int, float))),
+            "credits_remaining": meta.get("credits_remaining"), "html": str(html) if html else None}
+
+
+def run_tipoff_close(ctx: RunContext, games: pd.DataFrame, tip: dict) -> dict:
+    """Final pre-tipoff odds snapshot (T-15m .. T-5m) for the games tipping at ``tip``: the true close."""
+    res = _close_odds(ctx, games, tip, "tipoff_close", lg.CLOSE_TIPOFF)
+    res["mins_to_tip"] = round((pd.Timestamp(tip["first_tip"]) - pd.Timestamp(ctx.now)).total_seconds() / 60.0, 1)
+    return res
 
 
 def _starting_lineups(ctx: RunContext, games: pd.DataFrame, injuries):
@@ -824,7 +893,8 @@ def fetch_finals(event_ids, games: pd.DataFrame, *, fixture_dir: Path | None = N
 def run_grade_clv(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
     wave_ids = [str(e) for e in wave["event_ids"]]
     led = lg.load_ledger(ctx.ledger_path)
-    todo = sorted(set(led.loc[(led["status"] != "graded") & led["event_id"].astype(str).isin(wave_ids),
+    held_done = lg.is_held(led) & led["graded_at"].notna() if len(led) else None
+    todo = sorted(set(led.loc[(led["status"] != "graded") & ~held_done & led["event_id"].astype(str).isin(wave_ids),
                               "event_id"].astype(str))) if len(led) else []
     finals = fetch_finals(todo, games, fixture_dir=ctx.fixtures, client=ctx.espn_client) if todo else {}
     led, n = lg.grade_entries(led, finals, now=ctx.now)
@@ -849,12 +919,15 @@ def run_grade_clv(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
     export_props = []
     if ctx.prop_tracker and len(led):
         from nba_quant.export.prop_tracker_sync import prop_row
-        mine = led[(led["market_type"] == "prop") & led["event_id"].astype(str).isin(wave_ids)]
+        mine = lg.live_entries(led)
+        mine = mine[(mine["market_type"] == "prop") & mine["event_id"].astype(str).isin(wave_ids)]
         export_props = [prop_row(r) for r in mine.to_dict(orient="records")]
     return {"mode": "grade_clv", "wave_id": wave["wave_id"], "graded": n, "parlays_graded": n_par,
             "grades": w["grade"].value_counts().to_dict(), "not_final": pending,
             "mean_clv_prob": round(float(pd.to_numeric(w["clv_prob"], errors="coerce").mean()), 4)
             if len(w) and pd.to_numeric(w["clv_prob"], errors="coerce").notna().any() else None,
+            "held_graded": int((lg.is_held(led) & led["event_id"].astype(str).isin(wave_ids)
+                                & led["graded_at"].notna()).sum()) if len(led) else 0,
             "live_counts": lg.ledger_counts(led), "hybrid": shadow_res, "risk_shadow": risk_shadow, "html": str(html) if html else None,
             "export_data": {"props": export_props}}
 
@@ -879,7 +952,8 @@ def _grade_hybrid(ctx: RunContext, games: pd.DataFrame, wave_ids, finals: dict) 
         return {"error": type(e).__name__}
 
 
-RUNNERS = {"full_slate": run_full_slate, "closing_snapshot": run_closing_snapshot, "grade_clv": run_grade_clv}
+RUNNERS = {"full_slate": run_full_slate, "closing_snapshot": run_closing_snapshot, "tipoff_close": run_tipoff_close,
+           "grade_clv": run_grade_clv}
 
 
 def export_prop_tracker(ctx: RunContext, res: dict) -> dict | None:
@@ -977,14 +1051,17 @@ def _dispatch(ctx: RunContext, mode: str, wave_id: str | None, *, games: pd.Data
     if games.empty:
         return [{"status": "skipped", "note": f"no games on {ctx.day.date()}"}]
     games, waves = group_waves(games)
+    tips = group_tips(games)
     if mode == "auto":
-        todo = due_runs(waves, ctx.now)
+        todo = due_runs(waves, ctx.now, tips=tips)
     elif wave_id:
-        if wave_id not in set(waves["wave_id"]):
-            raise ValueError(f"{wave_id} not on {ctx.day.date()}; waves: {list(waves['wave_id'])}")
+        units = tips if mode in TIP_MODES else waves
+        if wave_id not in set(units["wave_id"]):
+            raise ValueError(f"{wave_id} not on {ctx.day.date()}; {'tips' if mode in TIP_MODES else 'waves'}: "
+                             f"{list(units['wave_id'])}")
         todo = [(wave_id, mode)]
     else:
-        todo = [(w, m) for w, m in due_runs(waves, ctx.now, modes=(mode,))]
+        todo = [(w, m) for w, m in due_runs(waves, ctx.now, modes=(mode,), tips=tips)]
         if not todo:
             return [{"status": "skipped", "mode": mode, "note": "no wave is inside its run window; pass --wave"}]
     state = DispatchState(ctx.state_path)
@@ -995,7 +1072,8 @@ def _dispatch(ctx: RunContext, mode: str, wave_id: str | None, *, games: pd.Data
                 results.append({"status": "skipped", "mode": m, "wave_id": wid,
                                 "note": "already dispatched (use --force to re-run)"})
                 continue
-            wave = waves.set_index("wave_id").loc[wid].to_dict() | {"wave_id": wid}
+            units = tips if m in TIP_MODES else waves
+            wave = units.set_index("wave_id").loc[wid].to_dict() | {"wave_id": wid}
             a, b = run_window(wave, m)
             now = pd.Timestamp(ctx.now)
             outside = now < a or (b is not None and now > b)
@@ -1031,8 +1109,8 @@ def pending_runs(ctx: RunContext, games: pd.DataFrame | None, prev_games: pd.Dat
     for day, g, modes in ((prev_day, prev_games, ("grade_clv",)), (ctx.day, games, MODES)):
         if g is None or not len(g):
             continue
-        _, waves = group_waves(g)
-        for wid, m in due_runs(waves, ctx.now, modes=modes):
+        gw, waves = group_waves(g)
+        for wid, m in due_runs(waves, ctx.now, modes=modes, tips=group_tips(gw)):
             if ctx.force or not state.done(day, wid, m):
                 out.append(run_key(day, wid, m))
     return out
@@ -1095,13 +1173,17 @@ def _print_waves(day, games, waves) -> None:
               f"[{', '.join(f'{r.away}@{r.home} {f(r.tip_utc)}' for r in tips.itertuples())}]")
         print(f"      full_slate {f(fs[0])}-{f(fs[1])} · closing_snapshot {f(cs[0])}-{f(cs[1])} · "
               f"grade_clv after {f(gr)} ET")
+        for t in group_tips(tips).to_dict(orient="records"):
+            tc = run_window(t, "tipoff_close")
+            print(f"      {t['wave_id']}: tipoff_close {f(tc[0])}-{f(tc[1])} ET ({t['n_games']} game(s))")
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="NBA wave scheduler: full_slate / closing_snapshot / grade_clv")
     ap.add_argument("--date", default=None, help="slate date (ET), default today ET")
     ap.add_argument("--mode", choices=MODES + ("auto",), default="auto")
-    ap.add_argument("--wave", default=None, help="wave id, e.g. wave_1900 (default: whichever is due)")
+    ap.add_argument("--wave", default=None,
+                    help="wave id, e.g. wave_1900, or tip id for tipoff_close, e.g. tip_1930 (default: whichever is due)")
     ap.add_argument("--now", default=None, help="override the clock (ISO time) for dry runs")
     ap.add_argument("--force", action="store_true", help="re-run even if (date, wave, mode) was dispatched")
     ap.add_argument("--mock-odds", type=Path, default=None,

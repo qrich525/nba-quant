@@ -314,7 +314,7 @@ def test_surprise_t20_starter_triggers_spot_start_repush_and_telegram_delta(tmp_
     assert rf["status"] == "ok" and rf["odds_credits"] == 0 and rf["new_confirmed"] == ["DET"]
     assert rf["tracked_alerts"] == 1 and rf["props_changed"] == 1
     assert "Isaiah Joe (DET) ROTATION->SPOT_START" in rf["changes"]
-    assert r["note"].startswith("no open ledger entries")                         # no odds pulled
+    assert r["note"].startswith("role refresh only")                              # no odds pulled at closing_snapshot
     assert calls == [["401909326", "401909327"]]
 
     # Prop Tracker re-push: same entryId, updated roleTier / roleBumpText, mode closing_snapshot
