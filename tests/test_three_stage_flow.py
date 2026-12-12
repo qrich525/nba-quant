@@ -207,8 +207,9 @@ def test_morning_slate_loads_every_game_once_and_logs_nothing(tmp_path, monkeypa
         [("slate", "morning_slate")]
     r = ws.dispatch(ctx, "auto")[0]
     assert (r["status"], r["mode"], r["wave_id"], r["games"]) == ("ok", "morning_slate", "slate", 3)
-    # one batch for the whole day; props skip only the guarded game
-    assert seen == [("slate", "morning_slate", [TIP_1930, TIP_2030])]
+    # one batch for the whole day, guarded game included so Prop Tracker lists every game
+    assert seen == [("slate", "morning_slate", [TIP_1900, TIP_1930, TIP_2030])]
+    assert r["props_skipped_guarded"] == [] and TIP_1900 in r["guarded"]
     assert r["ledger_new"] == 0 and not ctx.ledger_path.exists()      # stakes are logged at pretip_delta
     store = ws.load_morning(tmp_path / "state" / "morning_slate.json")["dates"]["2026-11-27"]
     assert store["event_ids"] == [TIP_1900, TIP_1930, TIP_2030] and "picks" in store
@@ -227,6 +228,15 @@ def test_morning_slate_loads_every_game_once_and_logs_nothing(tmp_path, monkeypa
     assert ws.dispatch(replace(ctx, now=et(13, 5).to_pydatetime()), "auto")[0]["status"] == "skipped"
     ws.dispatch(replace(ctx, force=True), "morning_slate")
     assert len(tele.calls) == 1
+
+
+def test_guarded_props_morning_off_restores_the_credit_saving_skip(tmp_path, monkeypatch):
+    seen = []
+    real = ws._odds_snapshot
+    monkeypatch.setattr(ws, "_odds_snapshot", lambda ctx, g, wid, rt, ids: seen.append(list(ids))
+                        or real(ctx, g, wid, rt, ids))
+    r = ws.dispatch(flow_ctx(tmp_path, (13, 0), alerts=False, guarded_props_morning=False), "morning_slate")[0]
+    assert seen == [[TIP_1930, TIP_2030]] and r["props_skipped_guarded"] == [TIP_1900]
 
 
 def test_pretip_delta_prices_only_its_cluster_and_alerts_only_on_changes(tmp_path, monkeypatch):
