@@ -4571,6 +4571,113 @@
     "error": null,
     "at": "2026-12-11T15:03:05.006586+00:00"
    }
+  },
+  "2026-12-11|wave_2000|full_slate": {
+   "date": "2026-12-11",
+   "wave_id": "wave_2000",
+   "mode": "full_slate",
+   "status": "ok",
+   "dispatched_at": "2026-12-12T00:22:34.138307+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "full_slate",
+    "wave_id": "wave_2000",
+    "games": 1,
+    "offers": 576,
+    "gate": "WARN",
+    "guarded": [],
+    "questionable": [
+     "Victor Wembanyama (SAS) QUESTIONABLE"
+    ],
+    "staked": 7,
+    "stake_total": 100.41,
+    "parlays": 0,
+    "ledger_new": 7,
+    "ledger_dup": 0,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 1.0,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 18605,
+    "dropped_books": [
+     "betanysports",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 122,
+     "tiers": {
+      "WATCH_LOW": 95,
+      "MODEL_ONLY": 21,
+      "STRONG_CONFLUENCE": 6
+     },
+     "shadow_new": 5,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 7,
+     "taken": 2,
+     "shadow_stake": 15.0,
+     "main_stake": 100.41,
+     "blocked": {
+      "player_cap": 1,
+      "game_cap": 4
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.030408
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "BOS",
+      "SAS"
+     ],
+     "sources": {
+      "BOS": "espn_depth",
+      "SAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 24,
+     "tracked": 4,
+     "spot_starts": 0
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 29,
+    "n_shadow": 5,
+    "error": null,
+    "at": "2026-12-12T00:22:34.138307+00:00"
+   }
   }
  },
  "alerts": {
@@ -4955,6 +5062,14 @@
     150
    ],
    "updated_at": "2026-12-11T15:03:15+00:00"
+  },
+  "2026-12-11|wave_2000|full_slate": {
+   "status": "sent",
+   "kind": "full_slate",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-12T00:23:13+00:00",
+   "updated_at": "2026-12-12T00:23:13+00:00"
   }
  },
  "clv_milestones_notified": [
