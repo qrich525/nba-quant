@@ -6138,6 +6138,132 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-12-12|tip_2200|pretip_delta": {
+   "date": "2026-12-12",
+   "wave_id": "tip_2200",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-13T02:26:43.834524+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_2200",
+    "games": 1,
+    "offers": 604,
+    "gate": "WARN",
+    "guarded": [
+     "401910094"
+    ],
+    "questionable": [],
+    "staked": 7,
+    "stake_total": 87.92,
+    "parlays": 0,
+    "ledger_new": 7,
+    "ledger_dup": 0,
+    "ledger_held": 0,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.6102,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 18299,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 136,
+     "tiers": {
+      "WATCH_LOW": 82,
+      "MODEL_ONLY": 37,
+      "STRONG_CONFLUENCE": 16,
+      "DIAMOND_HYBRID": 1
+     },
+     "shadow_new": 17,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 7,
+     "taken": 2,
+     "shadow_stake": 13.24,
+     "main_stake": 87.92,
+     "blocked": {
+      "game_cap": 5
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.031013
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "ATL",
+      "POR"
+     ],
+     "sources": {
+      "ATL": "espn_depth",
+      "POR": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 23,
+     "tracked": 6,
+     "spot_starts": 0
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 11,
+     "qualifying": 5,
+     "new": [
+      "Ja Morant Under 1.5 3PM"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 54,
+    "n_shadow": 62,
+    "error": null,
+    "at": "2026-12-13T02:26:43.834524+00:00"
+   }
   }
  },
  "alerts": {
@@ -6578,6 +6704,14 @@
    "attempts": 1,
    "sent_at": "2026-12-13T01:57:31+00:00",
    "updated_at": "2026-12-13T01:57:31+00:00"
+  },
+  "2026-12-12|tip_2200|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-13T02:27:10+00:00",
+   "updated_at": "2026-12-13T02:27:10+00:00"
   }
  },
  "clv_milestones_notified": [
