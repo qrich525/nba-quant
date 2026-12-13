@@ -2950,6 +2950,35 @@
    "equity_after": null,
    "regime_after": null,
    "settled_at": null
+  },
+  "2491c7d9d0f9f0d9": {
+   "risk_shadow_eligible": true,
+   "risk_shadow_stake": 2.7,
+   "risk_shadow_blocked_reason": null,
+   "risk_shadow_regime": "NORMAL",
+   "risk_shadow_paper_stake": 0.0,
+   "entry_id": "2491c7d9d0f9f0d9",
+   "slate_date": "2026-12-13",
+   "wave_id": "tip_1800",
+   "event_id": "401910101",
+   "game_label": "HOU @ CHI",
+   "market": "h2h",
+   "player": "",
+   "team": "CHI",
+   "selection": "home",
+   "line": null,
+   "edge": 0.07581064307528229,
+   "entry_decimal": 4.5,
+   "main_stake": 5.41,
+   "placed_at": "2026-12-13T22:27:03.194127+00:00",
+   "settled": false,
+   "grade": null,
+   "main_pnl": null,
+   "shadow_pnl": null,
+   "paper_pnl": null,
+   "equity_after": null,
+   "regime_after": null,
+   "settled_at": null
   }
  }
 }
