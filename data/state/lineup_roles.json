@@ -81896,7 +81896,70 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-13T23:42:03.072952+00:00",
+    "changes": [
+     {
+      "team": "SAS",
+      "player": "Devin Vassell",
+      "event_id": "401910102",
+      "old_tier": "STARTER",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "",
+      "new_text": "Fox, Harper, Johnson OUT \u00b7 +2.5 PTS split",
+      "reason": "usual starter; +0.0 min / +3.2 USG% with De'Aaron Fox, Dylan Harper, Keldon Johnson OUT",
+      "lineup": "projected"
+     },
+     {
+      "team": "SAS",
+      "player": "Julian Champagnie",
+      "event_id": "401910102",
+      "old_tier": "STARTER",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "",
+      "new_text": "Fox, Harper, Johnson OUT \u00b7 +2.1 PTS split",
+      "reason": "usual starter; +0.0 min / +3.3 USG% with De'Aaron Fox, Dylan Harper, Keldon Johnson OUT",
+      "lineup": "projected"
+     },
+     {
+      "team": "SAS",
+      "player": "Stephon Castle",
+      "event_id": "401910102",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Fox, Johnson OUT \u00b7 +1.6 PTS split",
+      "new_text": "Fox, Harper, Johnson OUT \u00b7 +3.6 PTS split",
+      "reason": "usual starter; +0.0 min / +5.0 USG% with De'Aaron Fox, Dylan Harper, Keldon Johnson OUT",
+      "lineup": "projected"
+     },
+     {
+      "team": "SAS",
+      "player": "Dylan Harper",
+      "event_id": "401910102",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "STARTER",
+      "old_text": "Fox, Johnson OUT \u00b7 +1.6 PTS split",
+      "new_text": "",
+      "reason": "started >= 50% of last 10",
+      "lineup": "projected"
+     },
+     {
+      "team": "SAS",
+      "player": "Victor Wembanyama",
+      "event_id": "401910102",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Fox, Johnson OUT \u00b7 +2.7 PTS split",
+      "new_text": "Fox, Harper, Johnson OUT \u00b7 +6.2 PTS split",
+      "reason": "usual starter; +0.0 min / +7.8 USG% with De'Aaron Fox, Dylan Harper, Keldon Johnson OUT",
+      "lineup": "projected"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 22,
+    "confirmed_teams": []
+   }
   }
  }
 }

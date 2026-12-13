@@ -7615,6 +7615,55 @@
     "error": null,
     "at": "2026-12-13T23:31:57.910511+00:00"
    }
+  },
+  "2026-12-13|tip_1900|lineup_close": {
+   "date": "2026-12-13",
+   "wave_id": "tip_1900",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-13T23:42:03.072952+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1900",
+    "closed": 0,
+    "no_quote": 0,
+    "note": "no open ledger entries; no odds pulled",
+    "mins_to_tip": 17.9,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1900|pretip_delta",
+     "confirmed_teams": [],
+     "new_confirmed": [],
+     "official_sources": {},
+     "tier_changes": 5,
+     "tracked_alerts": 0,
+     "props_changed": 22,
+     "changes": [
+      "Devin Vassell (SAS) STARTER->ROLE_BUMP",
+      "Julian Champagnie (SAS) STARTER->ROLE_BUMP",
+      "Stephon Castle (SAS) ROLE_BUMP->ROLE_BUMP",
+      "Dylan Harper (SAS) ROLE_BUMP->STARTER",
+      "Victor Wembanyama (SAS) ROLE_BUMP->ROLE_BUMP"
+     ],
+     "injuries": "fresh",
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 22,
+    "n_shadow": 20,
+    "error": null,
+    "at": "2026-12-13T23:42:03.072952+00:00"
+   }
   }
  },
  "alerts": {
