@@ -74255,6 +74255,667 @@
      "closeNoVigProb": null
     }
    ]
+  },
+  "2026-12-13|tip_1500|pretip_delta": {
+   "date": "2026-12-13",
+   "wave_id": "tip_1500",
+   "event_ids": [
+    "401910098"
+   ],
+   "saved_at": "2026-12-13T19:27:09.812641+00:00",
+   "players": [
+    {
+     "event_id": "401910098",
+     "team": "BOS",
+     "player": "Mike Conley",
+     "proj_min": 10.59,
+     "proj_pts": 4.78,
+     "starter_rate_l10": 0.1,
+     "l10_min": 9.88888888888889,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "LIMITED",
+     "role_bump_text": "",
+     "role_tier_reason": "10.6 projected min (< 16)"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BOS",
+     "player": "Paul George",
+     "proj_min": 30.64,
+     "proj_pts": 16.08,
+     "starter_rate_l10": 1.0,
+     "l10_min": 31.0,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "STARTER",
+     "role_bump_text": "",
+     "role_tier_reason": "started >= 50% of last 10"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BOS",
+     "player": "Derrick White",
+     "proj_min": 29.91,
+     "proj_pts": 12.77,
+     "starter_rate_l10": 1.0,
+     "l10_min": 30.9,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "ROLE_BUMP",
+     "role_bump_text": "George, Pritchard, Queta OUT \u00b7 +3.1 PTS split",
+     "role_tier_reason": "usual starter; +0.0 min / +4.7 USG% with Paul George, Payton Pritchard, Neemias Queta OUT"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BOS",
+     "player": "Jayson Tatum",
+     "proj_min": 33.85,
+     "proj_pts": 23.77,
+     "starter_rate_l10": 1.0,
+     "l10_min": 36.2,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "ROLE_BUMP",
+     "role_bump_text": "George, Pritchard, Queta OUT \u00b7 +5.7 PTS split",
+     "role_tier_reason": "usual starter; +0.0 min / +7.8 USG% with Paul George, Payton Pritchard, Neemias Queta OUT"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BOS",
+     "player": "Sam Hauser",
+     "proj_min": 16.05,
+     "proj_pts": 6.21,
+     "starter_rate_l10": 0.3,
+     "l10_min": 20.5,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "SPOT_START",
+     "role_bump_text": "Projected starter \u00b7 started 3/10 L10 \u00b7 George, Pritchard, Queta OUT \u00b7 +1.5 PTS split",
+     "role_tier_reason": "started 30% of last 10, in tonight's projected starting five"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BOS",
+     "player": "Payton Pritchard",
+     "proj_min": 28.33,
+     "proj_pts": 13.84,
+     "starter_rate_l10": 0.1,
+     "l10_min": 30.1,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "\u2b06\ufe0f PROMOTED",
+     "role_tier": "ROTATION",
+     "role_bump_text": "",
+     "role_tier_reason": "started < 50% of last 10"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BOS",
+     "player": "Luka Garza",
+     "proj_min": 10.57,
+     "proj_pts": 4.32,
+     "starter_rate_l10": 0.1,
+     "l10_min": 12.2,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "LIMITED",
+     "role_bump_text": "",
+     "role_tier_reason": "10.6 projected min (< 16)"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BOS",
+     "player": "Mitchell Robinson",
+     "proj_min": 16.95,
+     "proj_pts": 5.21,
+     "starter_rate_l10": 0.0,
+     "l10_min": 17.6,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "SPOT_START",
+     "role_bump_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 George, Pritchard, Queta OUT \u00b7 +1.3 PTS split",
+     "role_tier_reason": "started 0% of last 10, in tonight's projected starting five"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BOS",
+     "player": "Neemias Queta",
+     "proj_min": 26.43,
+     "proj_pts": 11.99,
+     "starter_rate_l10": 1.0,
+     "l10_min": 25.7,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "STARTER",
+     "role_bump_text": "",
+     "role_tier_reason": "started >= 50% of last 10"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BOS",
+     "player": "Baylor Scheierman",
+     "proj_min": 14.92,
+     "proj_pts": 5.46,
+     "starter_rate_l10": 0.1,
+     "l10_min": 16.7,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "\u26a0\ufe0f ROLE UNCONFIRMED",
+     "role_tier": "LIMITED",
+     "role_bump_text": "",
+     "role_tier_reason": "14.9 projected min (< 16)"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BOS",
+     "player": "Jordan Walsh",
+     "proj_min": 18.65,
+     "proj_pts": 6.95,
+     "starter_rate_l10": 0.7,
+     "l10_min": 13.1,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "\u26a0\ufe0f ROLE UNCONFIRMED",
+     "role_tier": "ROLE_BUMP",
+     "role_bump_text": "George, Pritchard, Queta OUT \u00b7 +1.7 PTS split \u00b7 +5.5 MIN",
+     "role_tier_reason": "usual starter; +5.5 min / +3.4 USG% with Paul George, Payton Pritchard, Neemias Queta OUT"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BOS",
+     "player": "Hugo Gonzalez",
+     "proj_min": 11.26,
+     "proj_pts": 4.02,
+     "starter_rate_l10": 0.4,
+     "l10_min": 15.6,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "\u26a0\ufe0f ROLE UNCONFIRMED",
+     "role_tier": "LIMITED",
+     "role_bump_text": "",
+     "role_tier_reason": "11.3 projected min (< 16)"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BKN",
+     "player": "Julius Randle",
+     "proj_min": 34.97,
+     "proj_pts": 21.13,
+     "starter_rate_l10": 1.0,
+     "l10_min": 35.1,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "STARTER",
+     "role_bump_text": "",
+     "role_tier_reason": "started >= 50% of last 10"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BKN",
+     "player": "Michael Porter Jr.",
+     "proj_min": 34.76,
+     "proj_pts": 18.16,
+     "starter_rate_l10": 1.0,
+     "l10_min": 34.7,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "STARTER",
+     "role_bump_text": "",
+     "role_tier_reason": "started >= 50% of last 10"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BKN",
+     "player": "Day'Ron Sharpe",
+     "proj_min": 28.6,
+     "proj_pts": 9.65,
+     "starter_rate_l10": 1.0,
+     "l10_min": 27.2,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "STARTER",
+     "role_bump_text": "",
+     "role_tier_reason": "started >= 50% of last 10"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BKN",
+     "player": "Keon Ellis",
+     "proj_min": 17.3,
+     "proj_pts": 4.69,
+     "starter_rate_l10": 0.0,
+     "l10_min": 17.3,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "ROTATION",
+     "role_bump_text": "",
+     "role_tier_reason": "started < 50% of last 10"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BKN",
+     "player": "Grant Nelson",
+     "proj_min": 14.89,
+     "proj_pts": 3.38,
+     "starter_rate_l10": 0.0,
+     "l10_min": 15.375,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "LIMITED",
+     "role_bump_text": "",
+     "role_tier_reason": "14.9 projected min (< 16)"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BKN",
+     "player": "Noah Clowney",
+     "proj_min": 25.07,
+     "proj_pts": 9.22,
+     "starter_rate_l10": 0.0,
+     "l10_min": 24.5,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "ROTATION",
+     "role_bump_text": "",
+     "role_tier_reason": "started < 50% of last 10"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BKN",
+     "player": "Mikel Brown Jr.",
+     "proj_min": 28.79,
+     "proj_pts": 14.52,
+     "starter_rate_l10": 0.8,
+     "l10_min": 27.7,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "STARTER",
+     "role_bump_text": "",
+     "role_tier_reason": "started >= 50% of last 10"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BKN",
+     "player": "Danny Wolf",
+     "proj_min": 26.46,
+     "proj_pts": 10.53,
+     "starter_rate_l10": 0.9,
+     "l10_min": 25.0,
+     "today_starter": null,
+     "projected_starter": true,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "STARTER",
+     "role_bump_text": "",
+     "role_tier_reason": "started >= 50% of last 10"
+    },
+    {
+     "event_id": "401910098",
+     "team": "BKN",
+     "player": "Egor Demin",
+     "proj_min": 19.41,
+     "proj_pts": 8.17,
+     "starter_rate_l10": 0.1,
+     "l10_min": 21.6,
+     "today_starter": null,
+     "projected_starter": false,
+     "lineup_status": "projected",
+     "role_status": "REGULAR",
+     "role_tier": "ROTATION",
+     "role_bump_text": "",
+     "role_tier_reason": "started < 50% of last 10"
+    }
+   ],
+   "key_players": [
+    {
+     "team": "BKN",
+     "player": "Julius Randle",
+     "avg_min": 35.1,
+     "usage_share": 0.21030402330238482,
+     "starter_rate": 1.0,
+     "missed_last": 0
+    },
+    {
+     "team": "BKN",
+     "player": "Michael Porter Jr.",
+     "avg_min": 34.7,
+     "usage_share": 0.15543418896777714,
+     "starter_rate": 1.0,
+     "missed_last": 0
+    },
+    {
+     "team": "BKN",
+     "player": "Mikel Brown Jr.",
+     "avg_min": 27.7,
+     "usage_share": 0.13995994902603312,
+     "starter_rate": 0.8,
+     "missed_last": 0
+    },
+    {
+     "team": "BKN",
+     "player": "Day'Ron Sharpe",
+     "avg_min": 27.2,
+     "usage_share": 0.08115783724740577,
+     "starter_rate": 1.0,
+     "missed_last": 0
+    },
+    {
+     "team": "BKN",
+     "player": "Danny Wolf",
+     "avg_min": 25.0,
+     "usage_share": 0.08530857454942654,
+     "starter_rate": 0.9,
+     "missed_last": 0
+    },
+    {
+     "team": "BKN",
+     "player": "Noah Clowney",
+     "avg_min": 24.5,
+     "usage_share": 0.08166757691607501,
+     "starter_rate": 0.0,
+     "missed_last": 0
+    },
+    {
+     "team": "BKN",
+     "player": "Egor Demin",
+     "avg_min": 21.6,
+     "usage_share": 0.11833242308392498,
+     "starter_rate": 0.1,
+     "missed_last": 0
+    },
+    {
+     "team": "BKN",
+     "player": "Nolan Traore",
+     "avg_min": 20.5,
+     "usage_share": 0.07331430610060648,
+     "starter_rate": 0.2,
+     "missed_last": 8
+    },
+    {
+     "team": "BKN",
+     "player": "Keon Ellis",
+     "avg_min": 17.3,
+     "usage_share": 0.0449663207718915,
+     "starter_rate": 0.0,
+     "missed_last": 0
+    },
+    {
+     "team": "BKN",
+     "player": "Grant Nelson",
+     "avg_min": 15.375,
+     "usage_share": 0.025893224758680635,
+     "starter_rate": 0.0,
+     "missed_last": 0
+    },
+    {
+     "team": "BKN",
+     "player": "Moritz Wagner",
+     "avg_min": 15.0,
+     "usage_share": 0.05424400792935664,
+     "starter_rate": 0.0,
+     "missed_last": 6
+    },
+    {
+     "team": "BKN",
+     "player": "Chaney Johnson",
+     "avg_min": 9.0,
+     "usage_share": 0.042101270623933235,
+     "starter_rate": 0.0,
+     "missed_last": 5
+    },
+    {
+     "team": "BKN",
+     "player": "Ben Saraf",
+     "avg_min": 9.0,
+     "usage_share": 0.04923198109491926,
+     "starter_rate": 0.0,
+     "missed_last": 5
+    },
+    {
+     "team": "BKN",
+     "player": "Terance Mann",
+     "avg_min": 4.4,
+     "usage_share": 0.007426661715558857,
+     "starter_rate": 0.0,
+     "missed_last": 1
+    },
+    {
+     "team": "BKN",
+     "player": "Josh Minott",
+     "avg_min": 4.0,
+     "usage_share": 0.012771858122901767,
+     "starter_rate": 0.0,
+     "missed_last": 0
+    },
+    {
+     "team": "BKN",
+     "player": "Tyler Bilodeau",
+     "avg_min": 3.0,
+     "usage_share": 0.012991512212021479,
+     "starter_rate": 0.0,
+     "missed_last": 0
+    },
+    {
+     "team": "BOS",
+     "player": "Jayson Tatum",
+     "avg_min": 36.22222222222222,
+     "usage_share": 0.24526171465440758,
+     "starter_rate": 0.9,
+     "missed_last": 0
+    },
+    {
+     "team": "BOS",
+     "player": "Paul George",
+     "avg_min": 31.125,
+     "usage_share": 0.16731119704849534,
+     "starter_rate": 0.8,
+     "missed_last": 0
+    },
+    {
+     "team": "BOS",
+     "player": "Derrick White",
+     "avg_min": 30.77777777777778,
+     "usage_share": 0.12492942979272521,
+     "starter_rate": 0.9,
+     "missed_last": 0
+    },
+    {
+     "team": "BOS",
+     "player": "Payton Pritchard",
+     "avg_min": 30.1,
+     "usage_share": 0.13310372044631005,
+     "starter_rate": 0.1,
+     "missed_last": 0
+    },
+    {
+     "team": "BOS",
+     "player": "Neemias Queta",
+     "avg_min": 25.7,
+     "usage_share": 0.10702113156100884,
+     "starter_rate": 1.0,
+     "missed_last": 0
+    },
+    {
+     "team": "BOS",
+     "player": "Sam Hauser",
+     "avg_min": 20.5,
+     "usage_share": 0.06088329207476769,
+     "starter_rate": 0.3,
+     "missed_last": 0
+    },
+    {
+     "team": "BOS",
+     "player": "Mitchell Robinson",
+     "avg_min": 19.4,
+     "usage_share": 0.03942469153829306,
+     "starter_rate": 0.0,
+     "missed_last": 0
+    },
+    {
+     "team": "BOS",
+     "player": "Baylor Scheierman",
+     "avg_min": 16.7,
+     "usage_share": 0.06224661859146845,
+     "starter_rate": 0.1,
+     "missed_last": 0
+    },
+    {
+     "team": "BOS",
+     "player": "Hugo Gonzalez",
+     "avg_min": 15.6,
+     "usage_share": 0.03914182183475047,
+     "starter_rate": 0.4,
+     "missed_last": 0
+    },
+    {
+     "team": "BOS",
+     "player": "Jordan Walsh",
+     "avg_min": 11.625,
+     "usage_share": 0.03440100205779726,
+     "starter_rate": 0.5,
+     "missed_last": 0
+    },
+    {
+     "team": "BOS",
+     "player": "Luka Garza",
+     "avg_min": 11.555555555555555,
+     "usage_share": 0.03528992395437262,
+     "starter_rate": 0.0,
+     "missed_last": 1
+    },
+    {
+     "team": "BOS",
+     "player": "Mike Conley",
+     "avg_min": 11.4,
+     "usage_share": 0.04019014693171997,
+     "starter_rate": 0.0,
+     "missed_last": 2
+    },
+    {
+     "team": "BOS",
+     "player": "Chris Cenac Jr.",
+     "avg_min": 10.4,
+     "usage_share": 0.030972838137472283,
+     "starter_rate": 0.0,
+     "missed_last": 4
+    },
+    {
+     "team": "BOS",
+     "player": "Ron Harper Jr.",
+     "avg_min": 8.142857142857142,
+     "usage_share": 0.02327708883919496,
+     "starter_rate": 0.0,
+     "missed_last": 1
+    },
+    {
+     "team": "BOS",
+     "player": "Devin Carter",
+     "avg_min": 4.0,
+     "usage_share": 0.016260162601626018,
+     "starter_rate": 0.0,
+     "missed_last": 8
+    }
+   ],
+   "injuries": [
+    {
+     "team": "BOS",
+     "player": "Neemias Queta",
+     "status": "OUT",
+     "raw_status": "Out/OUT",
+     "note": "Queta (rest) is listed as out for Sunday's game versus the Nets."
+    },
+    {
+     "team": "BOS",
+     "player": "Paul George",
+     "status": "OUT",
+     "raw_status": "Out/OUT",
+     "note": "George (rest) is listed as out for Sunday's game versus the Nets."
+    },
+    {
+     "team": "BOS",
+     "player": "Payton Pritchard",
+     "status": "OUT",
+     "raw_status": "Out/OUT",
+     "note": "Pritchard (personal) is listed as out for Sunday's game versus Brooklyn."
+    },
+    {
+     "team": "BKN",
+     "player": "Grant Nelson",
+     "status": "OUT",
+     "raw_status": "Out/OUT",
+     "note": "Nelson (ankle) has been ruled out for Sunday's game against Boston, C.J. Holmes of the New York Daily News reports."
+    },
+    {
+     "team": "BKN",
+     "player": "Moritz Wagner",
+     "status": "OUT",
+     "raw_status": "Out/OUT",
+     "note": "Wagner (knee) has been ruled out for Thursday's game against the Pelicans."
+    },
+    {
+     "team": "BKN",
+     "player": "Nolan Traore",
+     "status": "OUT",
+     "raw_status": "Out/OUT",
+     "note": "Traore will be re-evaluated in approximately 8-10 weeks due to a right hamstring strain, Michael Scotto of HoopsHype.com reports."
+    }
+   ],
+   "lineups": {
+    "confirmed": {},
+    "projected": {
+     "BKN": [
+      "Mikel Brown Jr.",
+      "Trey Murphy III",
+      "Danny Wolf",
+      "Julius Randle",
+      "Day'Ron Sharpe"
+     ],
+     "BOS": [
+      "Derrick White",
+      "Jordan Walsh",
+      "Jayson Tatum",
+      "Sam Hauser",
+      "Mitchell Robinson"
+     ]
+    }
+   },
+   "tracked": {},
+   "export_props": []
   }
  }
 }
