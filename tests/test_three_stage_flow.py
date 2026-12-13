@@ -239,6 +239,18 @@ def test_guarded_props_morning_off_restores_the_credit_saving_skip(tmp_path, mon
     assert seen == [[TIP_1930, TIP_2030]] and r["props_skipped_guarded"] == [TIP_1900]
 
 
+@pytest.mark.parametrize("on,ids", [(True, [TIP_1900]), (False, [])])
+def test_pretip_delta_refreshes_a_guarded_clusters_props(tmp_path, monkeypatch, on, ids):
+    seen = []
+    real = ws._odds_snapshot
+    monkeypatch.setattr(ws, "_odds_snapshot", lambda ctx, g, wid, rt, i: seen.append((wid, rt, list(i)))
+                        or real(ctx, g, wid, rt, i))
+    ctx = flow_ctx(tmp_path, (18, 27), alerts=False, guarded_props_morning=on)
+    r = ws.dispatch(ctx, "pretip_delta", "tip_1900")[0]
+    assert seen == [("tip_1900", "pretip_delta", ids)] and TIP_1900 in r["guarded"]
+    assert r["ledger_new"] == 0 and r["ledger_held"] == 0                     # guarded: nothing staked or held
+
+
 def test_pretip_delta_prices_only_its_cluster_and_alerts_only_on_changes(tmp_path, monkeypatch):
     ws.dispatch(flow_ctx(tmp_path, (13, 0), alerts=False), "morning_slate")
     # morning surfaced Giannis (now OUT) and Myles Turner; tonight Isaiah Joe newly qualifies

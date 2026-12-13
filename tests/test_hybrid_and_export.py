@@ -388,7 +388,7 @@ def test_payload_schema_is_clean_json(tmp_path):
     assert p["stat"] == "PTS" and p["hybridTier"] == hs.DIAMOND and p["playTypes"] == ["PnR Ball Handler (40%) vs #28"]
     assert [s["player"] for s in payload["shadowPicks"]] == ["Guard Star", "Wing Shooter"]
     assert payload["shadowPicks"][0]["pillars"][0] == {"key": "quant", "points": 40.0, "max": 45, "detail": None}
-    assert set(payload["shadowSummary"]) == {"allTime", "byTier", "slate"}
+    assert set(payload["shadowSummary"]) == {"allTime", "byTier", "slate", "guarded"}
     # watch-only props below the export floor stay out
     low = scored_rows().assign(hybrid_score=10.0, stake=0.0)
     assert pts.select_props(low) == []
@@ -562,3 +562,40 @@ def test_select_props_ranks_guarded_rows_by_their_unguarded_score():
                          prop(player="B", guarded=False, stake=0.0, hybrid_score=60.0, hybrid_score_ex_guard=60.0),
                          prop(player="C", guarded=True, stake=0.0, hybrid_score=20.0, hybrid_score_ex_guard=30.0)])
     assert [p["player"] for p in pts.select_props(rows)] == ["A", "B"]
+
+
+def test_guarded_diamond_is_logged_and_graded_apart_from_the_main_record():
+    from nba_quant.pipeline import hybrid_ledger as hl
+    from nba_quant.pipeline import ledger as lg
+    base = dict(event_id="g1", market="player_points", selection="over", line=20.5, best_decimal=1.91,
+                best_book="fanduel", best_american=-110, stake=0.0)
+    scored = pd.DataFrame([
+        {**base, "player": "Clean", "hybrid_tier": hs.DIAMOND, "hybrid_score": 85.0, "guarded": False},
+        {**base, "player": "Guarded", "hybrid_tier": hs.WATCH_LOW, "hybrid_score": 70.0, "guarded": True,
+         "hybrid_tier_ex_guard": hs.DIAMOND, "hybrid_score_ex_guard": 90.0},
+        {**base, "player": "GuardedLow", "hybrid_tier": hs.WATCH_LOW, "hybrid_score": 30.0, "guarded": True,
+         "hybrid_tier_ex_guard": hs.WATCH_LOW, "hybrid_score_ex_guard": 40.0}])
+    shadow, n = hl.log_shadow(None, scored, slate_date="2026-12-14", wave_id="tip_1900", event_ids=["g1"],
+                              placed_at=pd.Timestamp("2026-12-14T23:00Z"), odds_source="live")
+    assert n == 2
+    g = shadow.set_index("player")
+    assert g.loc["Guarded", "hybrid_tier"] == hs.DIAMOND and bool(g.loc["Guarded", "guarded"])
+    assert g.loc["Guarded", "hybrid_score"] == 90.0 and not g.loc["Clean", "guarded"]
+    shadow["status"], shadow["grade"], shadow["units"] = "graded", [lg.WIN, lg.LOSS], [0.91, -1.0]
+    s = hl.shadow_summary(shadow, "2026-12-14")
+    assert (s["byTier"][hs.DIAMOND]["wins"], s["byTier"][hs.DIAMOND]["losses"]) == (1, 0)
+    assert s["allTime"]["n"] == 1 and s["slate"]["n"] == 1
+    assert (s["guarded"]["byTier"][hs.DIAMOND]["wins"], s["guarded"]["byTier"][hs.DIAMOND]["losses"]) == (0, 1)
+    # Prop Tracker's HYBRID_ANALYZER book gets only the clean pick
+    body = pts.build_payload(slate_date="2026-12-14", mode="grade_clv", wave_id="wave_1900", props=[], shadow=shadow)
+    assert [p["player"] for p in body["shadowPicks"]] == ["Clean"]
+    # old ledger rows without the column count as unguarded
+    assert hl.shadow_summary(shadow.drop(columns="guarded"))["allTime"]["n"] == 2
+
+
+def test_guarded_rows_are_not_logged_as_risk_gate_holds():
+    from nba_quant.pipeline import ledger as lg
+    p = pd.DataFrame([{"market_type": "prop", "stake": 0.0, "stake_pre_confluence": 10.0, "edge_flag": "actionable",
+                       "role_hold": True, "guarded": True, "confluence_checks": []}])
+    assert lg.held_candidates(p).empty
+    assert len(lg.held_candidates(p.assign(guarded=False))) == 1

@@ -15,8 +15,9 @@ only the games of one tip-off cluster each:
   the ledgers: stakes are logged at ``pretip_delta``, closest to the starter lock.
   Its qualifying picks (5.0/5 Core Quant confluence or DIAMOND 80+ hybrid) are
   saved to ``data/state/morning_slate.json`` as the delta baseline. Games the
-  injury report already guards still get their props pulled here (stakes stay
-  $0), so Prop Tracker shows every game of the day; the evening stages skip them.
+  injury report already guards still get their props pulled here and again at
+  ``pretip_delta`` (stakes stay $0), so Prop Tracker shows every game of the day
+  and a guarded game's ranking is refreshed with near-final injuries / lineups.
 * **Stage 2, ``pretip_delta``** (T-35m .. T-30m before each cluster's tip, still
   due until T-20m if a run starts late): fresh injuries / lineups and odds for
   that cluster's games only (props for its non-guarded events), priced and logged
@@ -397,9 +398,12 @@ class RunContext:
     # Odds pull at closing_snapshot (~T-20m of the wave's first tip). Off: the true close comes from
     # tipoff_close (T-15m .. T-5m per tip time), so the old pull would only spend credits twice.
     provisional_close: bool = False
-    # morning_slate pulls props for injury-guarded games too (stakes stay $0) so Prop Tracker lists every
-    # game of the day (~10 credits a guarded game, once a day). pretip_delta / lineup_close still skip them.
+    # morning_slate and pretip_delta pull props for injury-guarded games too (stakes stay $0) so Prop Tracker
+    # lists every game and re-ranks it near tip (~10 credits a guarded game per run). False: skip them again.
     guarded_props_morning: bool = True
+
+
+GUARDED_PROP_MODES = ("morning_slate", "pretip_delta")    # runs that still price an injury-guarded game's props
 
 
 def parlay_ledger_path(ctx: RunContext) -> Path:
@@ -622,7 +626,7 @@ def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: s
     from nba_quant.pricing import risk_gate as rg
     pre = rg.lineup_guard(slate.games, kp, feed.injuries, feed.lineups)
     pre_guarded = set(pre.loc[pre["guarded"], "event_id"].astype(str))
-    if run_type == "morning_slate" and ctx.guarded_props_morning:
+    if run_type in GUARDED_PROP_MODES and ctx.guarded_props_morning:
         pre_guarded = set()
     prop_ids = [e for e in wave_ids if e not in pre_guarded]
     snap = _odds_snapshot(ctx, sg, wave["wave_id"], run_type, prop_ids)
@@ -1248,7 +1252,8 @@ def _grade_hybrid(ctx: RunContext, games: pd.DataFrame, wave_ids, finals: dict) 
         shadow, n = hl.grade_shadow(shadow, finals, now=ctx.now)
         if n:
             hl.save_shadow(shadow, path)
-        return {"shadow_graded": n, "record": hl.shadow_summary(shadow, ctx.day.strftime("%Y-%m-%d"))["slate"]}
+        summ = hl.shadow_summary(shadow, ctx.day.strftime("%Y-%m-%d"))
+        return {"shadow_graded": n, "record": summ["slate"], "guarded_record": summ["guarded"]["byTier"]}
     except Exception as e:  # noqa: BLE001
         logger.error("shadow ledger grading failed: %s: %s", type(e).__name__, e)
         return {"error": type(e).__name__}

@@ -273,6 +273,8 @@ def held_candidates(priced: pd.DataFrame) -> pd.DataFrame:
         p = p[p["edge_flag"].astype(str) == FLAG_OK]
     if "stake_pre_confluence" in p:
         p = p[pd.to_numeric(p["stake_pre_confluence"], errors="coerce").fillna(0) > 0]
+    if "guarded" in p:                         # an injury-guarded game is the guard's $0, not a Risk-Gate hold
+        p = p[~p["guarded"].fillna(False).astype(bool)]
     if p.empty:
         return pd.DataFrame()
     p = p.copy()

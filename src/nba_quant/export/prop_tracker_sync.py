@@ -245,7 +245,8 @@ def build_payload(*, slate_date: str, mode: str, wave_id: str | None, props: lis
     from nba_quant.pipeline.hybrid_ledger import shadow_summary
     picks = []
     if shadow is not None and len(shadow):
-        today = shadow[shadow["slate_date"].astype(str) == str(slate_date)]
+        from nba_quant.pipeline.hybrid_ledger import guarded_mask
+        today = shadow[(shadow["slate_date"].astype(str) == str(slate_date)) & ~guarded_mask(shadow)]
         picks = [shadow_pick(r) for r in today.to_dict(orient="records")]
     gen = pd.Timestamp(generated_at) if generated_at is not None else pd.Timestamp.now(tz="UTC")
     gen = gen.tz_localize("UTC") if gen.tzinfo is None else gen.tz_convert("UTC")

@@ -8,6 +8,10 @@ Tracking is flat 1 unit at the entry price, so the shadow record measures the
 hybrid score itself, independent of Kelly sizing and the slate cap. Entry ids
 match the main ledger's (``ledger.entry_id``), so a forced re-run never logs a
 pick twice and the two ledgers join on ``entry_id``.
+
+A prop in an injury-guarded game is logged at its as-if-unguarded tier with
+``guarded = True`` and kept out of the main record (``allTime`` / ``byTier`` /
+``slate``): :func:`shadow_summary` reports it on its own under ``guarded``.
 """
 
 from __future__ import annotations
@@ -28,7 +32,7 @@ SHADOW_COLS = ["entry_id", "slate_date", "wave_id", "placed_at", "event_id", "ga
                "selection", "line", "book", "entry_american", "entry_decimal", "entry_novig_p", "novig_source",
                "model_p_raw", "model_p", "edge", "main_stake", "role_status", "confluence_score", "confluence_tier",
                "hybrid_score", "hybrid_tier", "hybrid_pillars", "matchup_grade", "dpt", "dsz", "odds_source",
-               "status", "grade", "result", "actual", "units", "final_score", "graded_at"]
+               "status", "grade", "result", "actual", "units", "final_score", "graded_at", "guarded"]
 
 
 def empty_shadow() -> pd.DataFrame:
@@ -73,7 +77,10 @@ def log_shadow(shadow: pd.DataFrame, scored: pd.DataFrame, *, slate_date: str, w
     ev = set(map(str, event_ids))
     new = []
     for r in scored.to_dict(orient="records"):
-        if r.get("hybrid_tier") not in SHADOW_TIERS or str(r.get("event_id")) not in ev:
+        guarded = _is_guarded(r.get("guarded"))
+        tier = r.get("hybrid_tier_ex_guard") if guarded else r.get("hybrid_tier")
+        score = r.get("hybrid_score_ex_guard") if guarded else r.get("hybrid_score")
+        if tier not in SHADOW_TIERS or str(r.get("event_id")) not in ev:
             continue
         if lg._jsonable(r.get("best_decimal")) is None:
             continue
@@ -93,13 +100,28 @@ def log_shadow(shadow: pd.DataFrame, scored: pd.DataFrame, *, slate_date: str, w
             "main_stake": lg._jsonable(r.get("stake")) or 0.0, "role_status": lg._jsonable(r.get("role_status")) or "",
             "confluence_score": lg._jsonable(r.get("confluence_score")),
             "confluence_tier": lg._jsonable(r.get("confluence_tier")),
-            "hybrid_score": lg._jsonable(r.get("hybrid_score")), "hybrid_tier": r.get("hybrid_tier"),
+            "hybrid_score": lg._jsonable(score), "hybrid_tier": tier, "guarded": guarded,
             "hybrid_pillars": _clean(r.get("hybrid_pillars")), "matchup_grade": r.get("matchup_grade"),
             "dpt": _clean(r.get("dpt")), "dsz": _clean(r.get("dsz")), "odds_source": odds_source, "status": "open"})
     if new:
         add = pd.DataFrame(new).reindex(columns=SHADOW_COLS)
         shadow = add if shadow.empty else pd.concat([shadow, add], ignore_index=True)
     return shadow, len(new)
+
+
+def _is_guarded(v) -> bool:
+    try:
+        return bool(v) and not pd.isna(v)
+    except (TypeError, ValueError):
+        return bool(v)
+
+
+def guarded_mask(df: pd.DataFrame) -> pd.Series:
+    if df is None:
+        return pd.Series(dtype=bool)
+    if "guarded" not in df:
+        return pd.Series(False, index=df.index, dtype=bool)
+    return df["guarded"].map(_is_guarded).astype(bool)
 
 
 def units_for(grade: str, decimal) -> float:
@@ -151,7 +173,10 @@ def shadow_summary(shadow: pd.DataFrame, slate_date: str | None = None) -> dict:
                 "roi": round(units / risked, 4) if risked else None}
 
     df = shadow if shadow is not None else empty_shadow()
-    out = {"allTime": block(df), "byTier": {t: block(df[df["hybrid_tier"] == t]) for t in (DIAMOND, STRONG)}}
+    gm = guarded_mask(df)
+    clean, gd = df[~gm], df[gm]
+    out = {"allTime": block(clean), "byTier": {t: block(clean[clean["hybrid_tier"] == t]) for t in (DIAMOND, STRONG)},
+           "guarded": {"allTime": block(gd), "byTier": {t: block(gd[gd["hybrid_tier"] == t]) for t in (DIAMOND, STRONG)}}}
     if slate_date is not None:
-        out["slate"] = block(df[df["slate_date"].astype(str) == str(slate_date)])
+        out["slate"] = block(clean[clean["slate_date"].astype(str) == str(slate_date)])
     return out
