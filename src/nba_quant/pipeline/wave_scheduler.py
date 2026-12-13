@@ -14,7 +14,9 @@ only the games of one tip-off cluster each:
   Telegram slate summary (key ``date|slate|morning_slate``). It logs nothing to
   the ledgers: stakes are logged at ``pretip_delta``, closest to the starter lock.
   Its qualifying picks (5.0/5 Core Quant confluence or DIAMOND 80+ hybrid) are
-  saved to ``data/state/morning_slate.json`` as the delta baseline.
+  saved to ``data/state/morning_slate.json`` as the delta baseline. Games the
+  injury report already guards still get their props pulled here (stakes stay
+  $0), so Prop Tracker shows every game of the day; the evening stages skip them.
 * **Stage 2, ``pretip_delta``** (T-35m .. T-30m before each cluster's tip, still
   due until T-20m if a run starts late): fresh injuries / lineups and odds for
   that cluster's games only (props for its non-guarded events), priced and logged
@@ -395,6 +397,9 @@ class RunContext:
     # Odds pull at closing_snapshot (~T-20m of the wave's first tip). Off: the true close comes from
     # tipoff_close (T-15m .. T-5m per tip time), so the old pull would only spend credits twice.
     provisional_close: bool = False
+    # morning_slate pulls props for injury-guarded games too (stakes stay $0) so Prop Tracker lists every
+    # game of the day (~10 credits a guarded game, once a day). pretip_delta / lineup_close still skip them.
+    guarded_props_morning: bool = True
 
 
 def parlay_ledger_path(ctx: RunContext) -> Path:
@@ -612,10 +617,13 @@ def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: s
                        wave["wave_id"], unprojected)
     sg = slate.games.merge(games[["event_id", "tip_utc"]], on="event_id", how="left")
     kp = ctx.key_players_fn(ctx, slate) if ctx.key_players_fn else _default_key_players(ctx, slate)
-    # games already guarded by the injury report are staked at $0, so don't spend prop credits on them
+    # games already guarded by the injury report are staked at $0, so the evening runs don't spend prop
+    # credits on them; morning_slate still loads them once so the day's board (Prop Tracker) is complete
     from nba_quant.pricing import risk_gate as rg
     pre = rg.lineup_guard(slate.games, kp, feed.injuries, feed.lineups)
     pre_guarded = set(pre.loc[pre["guarded"], "event_id"].astype(str))
+    if run_type == "morning_slate" and ctx.guarded_props_morning:
+        pre_guarded = set()
     prop_ids = [e for e in wave_ids if e not in pre_guarded]
     snap = _odds_snapshot(ctx, sg, wave["wave_id"], run_type, prop_ids)
     offers, meta = oa.parse_snapshot(snap, sg, player_names=slate.players["player"])
