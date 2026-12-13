@@ -5574,6 +5574,131 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-12-12|tip_2030|pretip_delta": {
+   "date": "2026-12-12",
+   "wave_id": "tip_2030",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-13T00:56:57.936280+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_2030",
+    "games": 1,
+    "offers": 596,
+    "gate": "WARN",
+    "guarded": [],
+    "questionable": [],
+    "staked": 6,
+    "stake_total": 87.55,
+    "parlays": 0,
+    "ledger_new": 6,
+    "ledger_dup": 0,
+    "ledger_held": 3,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.799,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 18395,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 138,
+     "tiers": {
+      "WATCH_LOW": 97,
+      "MODEL_ONLY": 33,
+      "STRONG_CONFLUENCE": 8
+     },
+     "shadow_new": 8,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 6,
+     "taken": 2,
+     "shadow_stake": 15.0,
+     "main_stake": 87.55,
+     "blocked": {
+      "player_cap": 2,
+      "game_cap": 2
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.031013
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "MIA",
+      "NYK"
+     ],
+     "sources": {
+      "MIA": "espn_depth",
+      "NYK": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 25,
+     "tracked": 5,
+     "spot_starts": 1
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 2,
+     "qualifying": 3,
+     "new": [
+      "Davion Mitchell Under 1.5 3PM",
+      "Klay Thompson Under 3.5 3PM"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 51,
+    "n_shadow": 20,
+    "error": null,
+    "at": "2026-12-13T00:56:57.936280+00:00"
+   }
   }
  },
  "alerts": {
@@ -5990,6 +6115,14 @@
    "attempts": 1,
    "sent_at": "2026-12-12T23:27:33+00:00",
    "updated_at": "2026-12-12T23:27:33+00:00"
+  },
+  "2026-12-12|tip_2030|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-13T00:57:24+00:00",
+   "updated_at": "2026-12-13T00:57:24+00:00"
   }
  },
  "clv_milestones_notified": [
