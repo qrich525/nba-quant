@@ -416,6 +416,7 @@ def evaluate_confluence(priced: pd.DataFrame, *, games: pd.DataFrame | None = No
         for r in guards.to_dict(orient="records"):
             gd[str(r["event_id"])] = (bool(r.get("guarded")), str(r.get("reason") or ""))
     scores, tiers, checks_col, sums, badges, blocks, mults, roles_col = [], [], [], [], [], [], [], []
+    ex_scores, ex_tiers, ex_blocks = [], [], []
     for row in out.to_dict(orient="records"):
         eid = str(row.get("event_id"))
         g = gmap.get(eid)
@@ -459,6 +460,13 @@ def evaluate_confluence(priced: pd.DataFrame, *, games: pd.DataFrame | None = No
         score = float(min(5.0, max(0.0, sum(c["points"] for c in checks))))
         blocked = any(c["block"] for c in checks)
         tier = tier_for(score, blocked, cfg)
+        # display only: the same row scored as if the injury guard were clear (Prop Tracker ranking)
+        ex = [pillar_lineup(row, False) if (guarded and c["key"] == "lineup") else c for c in checks]
+        ex_score = float(min(5.0, max(0.0, sum(c["points"] for c in ex))))
+        ex_block = any(c["block"] for c in ex)
+        ex_scores.append(ex_score)
+        ex_tiers.append(tier_for(ex_score, ex_block, cfg))
+        ex_blocks.append(ex_block)
         scores.append(score)
         tiers.append(tier)
         checks_col.append(checks)
@@ -474,6 +482,9 @@ def evaluate_confluence(priced: pd.DataFrame, *, games: pd.DataFrame | None = No
     out["confluence_badge"] = badges
     out["confluence_block"] = blocks
     out["confluence_mult"] = mults
+    out["confluence_score_ex_guard"] = ex_scores
+    out["confluence_tier_ex_guard"] = ex_tiers
+    out["confluence_block_ex_guard"] = ex_blocks
     return out
 
 

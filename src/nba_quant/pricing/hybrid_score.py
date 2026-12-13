@@ -293,6 +293,7 @@ def score_props(final: pd.DataFrame, profiles: dict | None, *, players: pd.DataF
             pmap.setdefault((str(p["event_id"]), str(p["player"])), p)
     spreads = game_spreads(final, games)
     cols = {c: [] for c in HYBRID_COLS}
+    ex_scores, ex_tiers = [], []
     for row in props.to_dict(orient="records"):
         stat = PROP_MARKET_STAT.get(row.get("market"), "PTS")
         p = pmap.get((str(row.get("event_id")), str(row.get("player") or "")))
@@ -303,6 +304,21 @@ def score_props(final: pd.DataFrame, profiles: dict | None, *, players: pd.DataF
                                   spreads.get(str(row.get("event_id"))), cfg)]
         score = round(float(np.clip(sum(x["points"] for x in pillars), 0, 100)), 1)
         blocked = bool(row.get("confluence_block")) or bool(row.get("guarded"))
+        # display only: the score / tier as if the injury guard were clear (Prop Tracker ranking for a
+        # guarded game; stakes and the shadow ledger keep the guarded values)
+        if bool(row.get("guarded")):
+            clear = {**row, "guarded": False}
+            role_ex = pillar_role(clear, stat, p)
+            ex_score = round(float(np.clip(score - pillars[1]["points"] + role_ex["points"], 0, 100)), 1)
+            ex_block = row.get("confluence_block_ex_guard")
+            if ex_block is None or (isinstance(ex_block, float) and np.isnan(ex_block)):
+                ex_block = row.get("confluence_block")
+            ex_block = bool(ex_block) if isinstance(ex_block, (bool, np.bool_)) else False
+            ex_scores.append(ex_score)
+            ex_tiers.append(tier_for(ex_score, ex_block, cfg))
+        else:
+            ex_scores.append(score)
+            ex_tiers.append(tier_for(score, blocked, cfg))
         cols["hybrid_score"].append(score)
         cols["hybrid_tier"].append(tier_for(score, blocked, cfg))
         cols["hybrid_pillars"].append(pillars)
@@ -312,4 +328,6 @@ def score_props(final: pd.DataFrame, profiles: dict | None, *, players: pd.DataF
         cols["dsz"].append([d.get("label") for d in (prof or {}).get("dsz") or []])
     for c, v in cols.items():
         props[c] = v
+    props["hybrid_score_ex_guard"] = ex_scores
+    props["hybrid_tier_ex_guard"] = ex_tiers
     return props.sort_values("hybrid_score", ascending=False, kind="mergesort").reset_index(drop=True)

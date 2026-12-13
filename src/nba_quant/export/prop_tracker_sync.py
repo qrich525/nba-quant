@@ -42,6 +42,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+import numpy as np
 import pandas as pd
 import requests
 
@@ -133,11 +134,37 @@ def _r(v, nd=4):
     return round(float(v), nd) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
+def _guarded(r: dict) -> bool:
+    g = r.get("guarded")
+    return isinstance(g, (bool, np.bool_)) and bool(g)
+
+
+def _ranked(r: dict, col: str):
+    """A guarded game's prop is ranked as if the injury guard were clear (``<col>_ex_guard``): stake stays $0."""
+    if _guarded(r):
+        v = _v(r.get(f"{col}_ex_guard"))
+        if v is not None:
+            return v
+    return r.get(col)
+
+
+def guard_note(r: dict) -> str | None:
+    if not _guarded(r):
+        return None
+    why = str(_v(r.get("guard_reason")) or "").split(":", 1)[-1].strip()
+    return f"GUARDED, $0 stake{': ' + why if why else ''}"
+
+
 def prop_row(r: dict) -> dict:
-    """One priced prop selection (``full_slate``) or graded main-ledger prop (``grade_clv``)."""
+    """One priced prop selection (``full_slate``) or graded main-ledger prop (``grade_clv``).
+
+    A guarded game's prop carries its as-if-unguarded confluence / hybrid ranking, ``status = "GUARDED"``
+    and the guard reason in ``roleBumpText``; its stake stays $0."""
     from nba_quant.pricing.ontario_pricer import MARKET_LABEL, PROP_MARKET_STAT
     mk = r.get("market")
-    return {
+    note = guard_note(r)
+    bump = _v(r.get("role_bump_text")) or None
+    row = {
         "entryId": _v(r.get("entry_id")), "eventId": str(r.get("event_id") or ""),
         "game": _v(r.get("game_label")) or "", "player": _v(r.get("player")) or "", "team": _v(r.get("team")) or "",
         "market": mk, "marketLabel": MARKET_LABEL.get(mk, mk), "stat": PROP_MARKET_STAT.get(mk),
@@ -158,6 +185,13 @@ def prop_row(r: dict) -> dict:
         "status": _v(r.get("status")) or "priced", "grade": _v(r.get("grade")), "actual": _r(r.get("actual"), 2),
         "clvProb": _r(r.get("clv_prob")), "closeNoVigProb": _r(r.get("close_novig_p")),
     }
+    if note:
+        row.update(confluenceScore=_r(_ranked(r, "confluence_score"), 2),
+                   confluenceTier=_v(_ranked(r, "confluence_tier")),
+                   hybridScore=_r(_ranked(r, "hybrid_score"), 1), hybridTier=_v(_ranked(r, "hybrid_tier")),
+                   roleBumpText=f"{note} · {bump}" if bump else note,
+                   status=row["status"] if row["grade"] else "GUARDED")
+    return row
 
 
 def shadow_pick(r: dict) -> dict:
@@ -185,9 +219,13 @@ def select_props(scored: pd.DataFrame | None, *, min_score: float = MIN_EXPORT_S
         return []
     s = scored.copy()
     score = pd.to_numeric(s.get("hybrid_score"), errors="coerce").fillna(0)
+    if "hybrid_score_ex_guard" in s:            # a guarded game is ranked as if the guard were clear
+        score = score.where(~s["guarded"].fillna(False).astype(bool) if "guarded" in s else True,
+                            pd.to_numeric(s["hybrid_score_ex_guard"], errors="coerce").fillna(0))
     stake = pd.to_numeric(s.get("stake"), errors="coerce").fillna(0)
-    s = s[(score >= min_score) | (stake > 0)]
-    s = s.assign(_s=pd.to_numeric(s.get("hybrid_score"), errors="coerce").fillna(0)) \
+    keep = (score >= min_score) | (stake > 0)
+    s, score = s[keep], score[keep]
+    s = s.assign(_s=score) \
         .sort_values("_s", ascending=False, kind="mergesort").head(max_props)
     return [prop_row(r) for r in s.drop(columns="_s").to_dict(orient="records")]
 

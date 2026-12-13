@@ -541,3 +541,24 @@ def test_workflow_and_new_files_pass_the_secrets_scan():
              "src/nba_quant/pipeline/wave_scheduler.py", ".github/workflows/nba_quant_pipeline.yml",
              "tests/test_hybrid_and_export.py"]
     assert scan(files=files) == []
+
+
+def test_guarded_prop_keeps_watch_low_but_exports_its_unguarded_diamond_rank():
+    row = prop(guarded=True, guard_reason="⚠️ GUARDED: Big Man (AAA) OUT", confluence_block=True,
+               confluence_block_ex_guard=False, confluence_score=4.0, confluence_tier="BLOCKED",
+               confluence_score_ex_guard=5.0, confluence_tier_ex_guard="HIGH", stake=0.0)
+    r = hs.score_props(pd.DataFrame([row]), strong_profile(), players=PLAYERS, games=SLATE_GAMES).iloc[0]
+    assert r["hybrid_tier"] == hs.WATCH_LOW and r["hybrid_score"] == 80.0          # role pillar 0, blocked
+    assert r["hybrid_score_ex_guard"] == 100.0 and r["hybrid_tier_ex_guard"] == hs.DIAMOND
+    out = pts.prop_row(r.to_dict())
+    assert out["stake"] == 0.0 and out["status"] == "GUARDED"
+    assert out["hybridScore"] == 100.0 and out["hybridTier"] == hs.DIAMOND
+    assert out["confluenceScore"] == 5.0 and out["confluenceTier"] == "HIGH"
+    assert out["roleBumpText"].startswith("GUARDED, $0 stake: Big Man (AAA) OUT")
+
+
+def test_select_props_ranks_guarded_rows_by_their_unguarded_score():
+    rows = pd.DataFrame([prop(player="A", guarded=True, stake=0.0, hybrid_score=40.0, hybrid_score_ex_guard=85.0),
+                         prop(player="B", guarded=False, stake=0.0, hybrid_score=60.0, hybrid_score_ex_guard=60.0),
+                         prop(player="C", guarded=True, stake=0.0, hybrid_score=20.0, hybrid_score_ex_guard=30.0)])
+    assert [p["player"] for p in pts.select_props(rows)] == ["A", "B"]

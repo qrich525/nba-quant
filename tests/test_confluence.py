@@ -420,3 +420,14 @@ def test_dashboard_script_still_parses(tmp_path):
     js.write_text(max(scripts, key=len), encoding="utf-8")
     res = subprocess.run([node, "--check", str(js)], capture_output=True, text=True)
     assert res.returncode == 0, res.stderr
+
+
+def test_guarded_game_also_gets_an_as_if_unguarded_score_for_display():
+    guards = pd.DataFrame([{"event_id": "G1", "guarded": True, "reason": "GUARDED: Star (AAA) OUT"}])
+    clean, g = score([prop()]), score([prop()], guards=guards)
+    assert bool(g["confluence_block"].iloc[0]) and g["confluence_tier"].iloc[0] == cf.TIER_BLOCKED
+    assert g["confluence_score_ex_guard"].iloc[0] == clean["confluence_score"].iloc[0]
+    assert g["confluence_tier_ex_guard"].iloc[0] == clean["confluence_tier"].iloc[0]
+    assert not bool(g["confluence_block_ex_guard"].iloc[0])
+    # an unguarded row's display score is its real score
+    assert clean["confluence_score_ex_guard"].iloc[0] == clean["confluence_score"].iloc[0]
