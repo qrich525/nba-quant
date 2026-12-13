@@ -6526,6 +6526,80 @@
     "error": null,
     "at": "2026-12-13T05:32:19.656586+00:00"
    }
+  },
+  "2026-12-12|wave_2200|grade_clv": {
+   "date": "2026-12-12",
+   "wave_id": "wave_2200",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-12-13T15:01:55.389731+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_2200",
+    "graded": 7,
+    "parlays_graded": 0,
+    "grades": {
+     "LOSS": 4,
+     "WIN": 3
+    },
+    "not_final": [],
+    "mean_clv_prob": -0.0019,
+    "held_graded": 0,
+    "live_counts": {
+     "n": 209,
+     "open": 0,
+     "closed": 0,
+     "graded": 209,
+     "held": 5,
+     "held_graded": 5
+    },
+    "hybrid": {
+     "shadow_graded": 17,
+     "record": {
+      "n": 62,
+      "open": 0,
+      "graded": 62,
+      "wins": 33,
+      "losses": 29,
+      "pushes": 0,
+      "voids": 0,
+      "hitRate": 0.5323,
+      "units": -1.14,
+      "roi": -0.0183
+     }
+    },
+    "risk_shadow": {
+     "settled": 7,
+     "summary": "Uncapped Core Quant: 93 picks, ROI +4.4%, max DD 14.9% | Risk-Guarded Shadow: 37 picks, ROI -1.2%, max DD 3.8% (NORMAL, DD 2.8%)",
+     "uncapped": {
+      "picks": 93,
+      "roi": 0.0438,
+      "max_drawdown_pct": 0.149,
+      "equity": 1056.73
+     },
+     "shadow": {
+      "picks": 37,
+      "roi": -0.012,
+      "max_drawdown_pct": 0.0383,
+      "equity": 996.86,
+      "paper_pnl": 0.0
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.0284
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 7,
+    "n_shadow": 62,
+    "error": null,
+    "at": "2026-12-13T15:01:55.389731+00:00"
+   }
   }
  },
  "alerts": {
@@ -6974,6 +7048,14 @@
    "attempts": 1,
    "sent_at": "2026-12-13T02:27:10+00:00",
    "updated_at": "2026-12-13T02:27:10+00:00"
+  },
+  "2026-12-12|slate|grade_clv": {
+   "status": "sent",
+   "kind": "grade_clv",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-13T15:01:59+00:00",
+   "updated_at": "2026-12-13T15:01:59+00:00"
   }
  },
  "clv_milestones_notified": [
