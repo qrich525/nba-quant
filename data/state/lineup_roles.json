@@ -74915,7 +74915,14 @@
     }
    },
    "tracked": {},
-   "export_props": []
+   "export_props": [],
+   "refreshed": {
+    "at": "2026-12-13T19:42:13.202059+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 0,
+    "confirmed_teams": []
+   }
   }
  }
 }

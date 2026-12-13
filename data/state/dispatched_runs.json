@@ -6861,6 +6861,40 @@
     "error": null,
     "at": "2026-12-13T19:27:09.812641+00:00"
    }
+  },
+  "2026-12-13|tip_1500|lineup_close": {
+   "date": "2026-12-13",
+   "wave_id": "tip_1500",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-13T19:42:13.202059+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1500",
+    "closed": 0,
+    "no_quote": 0,
+    "note": "no open ledger entries; no odds pulled",
+    "mins_to_tip": 17.8,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1500|pretip_delta",
+     "confirmed_teams": [],
+     "new_confirmed": [],
+     "official_sources": {},
+     "tier_changes": 0,
+     "tracked_alerts": 0,
+     "props_changed": 0,
+     "changes": [],
+     "injuries": "fresh",
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
