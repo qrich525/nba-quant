@@ -80188,7 +80188,14 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-13T22:41:40.705453+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 0,
+    "confirmed_teams": []
+   }
   }
  }
 }
