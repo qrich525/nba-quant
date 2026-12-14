@@ -83261,7 +83261,49 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-14T01:41:42.040950+00:00",
+    "changes": [
+     {
+      "team": "SAC",
+      "player": "Leaky Black",
+      "event_id": "401910103",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Murray OUT \u00b7 +0.3 PTS split \u00b7 +8.3 MIN",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Murray OUT \u00b7 +0.3 PTS split \u00b7 +8.3 MIN",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "SAC",
+      "player": "Precious Achiuwa",
+      "event_id": "401910103",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 3/10 L10 \u00b7 Murray OUT \u00b7 +0.4 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 15,
+    "confirmed_teams": [
+     "NOP",
+     "SAC"
+    ],
+    "moves": [
+     {
+      "team": "SAC",
+      "player": "Precious Achiuwa",
+      "event_id": "401910103",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }

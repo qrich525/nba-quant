@@ -7884,6 +7884,74 @@
     "error": null,
     "at": "2026-12-14T01:27:17.196329+00:00"
    }
+  },
+  "2026-12-13|tip_2100|lineup_close": {
+   "date": "2026-12-13",
+   "wave_id": "tip_2100",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-14T01:41:42.040950+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2100",
+    "closed": 0,
+    "no_quote": 0,
+    "note": "no open ledger entries; no odds pulled",
+    "mins_to_tip": 18.3,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2100|pretip_delta",
+     "confirmed_teams": [
+      "NOP",
+      "SAC"
+     ],
+     "new_confirmed": [
+      "NOP",
+      "SAC"
+     ],
+     "official_sources": {
+      "SAC": "thescore",
+      "NOP": "thescore"
+     },
+     "tier_changes": 2,
+     "tracked_alerts": 0,
+     "props_changed": 15,
+     "changes": [
+      "Leaky Black (SAC) SPOT_START->SPOT_START",
+      "Precious Achiuwa (SAC) SPOT_START->ROTATION"
+     ],
+     "status_moves": [
+      "Precious Achiuwa (SAC) STARTING->BENCH"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "NOP",
+       "SAC"
+      ],
+      "n_injuries": 4,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 15,
+    "n_shadow": 20,
+    "error": null,
+    "at": "2026-12-14T01:41:42.040950+00:00"
+   }
   }
  },
  "alerts": {
