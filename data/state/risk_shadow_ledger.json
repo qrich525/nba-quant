@@ -2,25 +2,25 @@
  "version": 1,
  "start_equity": 1000.0,
  "peak_equity": 1026.03,
- "current_equity": 997.98,
- "drawdown_pct": 0.027338,
+ "current_equity": 1007.43,
+ "drawdown_pct": 0.018128,
  "max_drawdown_pct": 0.038322,
  "regime": "NORMAL",
- "pnl": -2.02,
+ "pnl": 7.43,
  "paper_pnl": 0.0,
- "risked": 275.74,
- "roi": -0.007326,
- "n_taken": 39,
- "n_settled": 101,
+ "risked": 278.44,
+ "roi": 0.026684,
+ "n_taken": 40,
+ "n_settled": 102,
  "uncapped": {
-  "equity": 1052.69,
+  "equity": 1071.63,
   "peak": 1085.11,
   "max_drawdown_pct": 0.149045,
-  "pnl": 52.69,
-  "risked": 1412.19,
-  "n": 101
+  "pnl": 71.63,
+  "risked": 1417.6,
+  "n": 102
  },
- "updated_at": "2026-12-14T01:02:12.647506+00:00",
+ "updated_at": "2026-12-14T02:01:43.679224+00:00",
  "picks": {
   "1a85fe5b236f7691": {
    "risk_shadow_eligible": true,
@@ -2971,14 +2971,14 @@
    "entry_decimal": 4.5,
    "main_stake": 5.41,
    "placed_at": "2026-12-13T22:27:03.194127+00:00",
-   "settled": false,
-   "grade": null,
-   "main_pnl": null,
-   "shadow_pnl": null,
+   "settled": true,
+   "grade": "WIN",
+   "main_pnl": 18.94,
+   "shadow_pnl": 9.45,
    "paper_pnl": null,
-   "equity_after": null,
-   "regime_after": null,
-   "settled_at": null
+   "equity_after": 1007.43,
+   "regime_after": "NORMAL",
+   "settled_at": "2026-12-14T02:01:43.679224+00:00"
   }
  }
 }
