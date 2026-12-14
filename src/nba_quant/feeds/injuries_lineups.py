@@ -16,6 +16,13 @@ Sources, in order (each failure is logged and falls through; nothing raises):
   entry; when no team has one the lineup feed is reported unavailable (gate
   WARN) rather than guessing.
 
+* **theScore** (:mod:`nba_quant.feeds.thescore`, read alongside ESPN): team
+  injury lists and, near tip, the box-score starting five and inactive list.
+  :func:`nba_quant.feeds.thescore.merge_injuries` folds them into the ESPN
+  report (inactive = OUT, in the starting five = AVAILABLE, else the newer
+  update wins) and theScore fives fill teams ESPN has no lineup for. Turn it
+  off with ``NBA_QUANT_THESCORE=0``.
+
 The output plugs straight into :func:`nba_quant.pricing.risk_gate.lineup_guard`:
 ``injuries`` (team, player, status, ...) and ``lineups`` (team -> starters).
 :func:`today_starter` turns the confirmed starting five into each prop
@@ -203,7 +210,8 @@ class InjuryLineupFeed:
 
 def load_injuries_lineups(games: pd.DataFrame, *, fixture_dir: Path | None = None,
                           client: EspnClient | None = None, use_nba_api: bool = True,
-                          nba_starters_fn: Callable[[set[str]], dict] | None = None) -> InjuryLineupFeed:
+                          nba_starters_fn: Callable[[set[str]], dict] | None = None,
+                          use_thescore: bool | None = None, thescore_get=None, now=None) -> InjuryLineupFeed:
     """Injury report + confirmed starters for the teams in ``games`` (event_id, home, away).
 
     ``fixture_dir`` replays recorded JSON (``espn_injuries.json`` and
@@ -239,6 +247,26 @@ def load_injuries_lineups(games: pd.DataFrame, *, fixture_dir: Path | None = Non
             errors.append(f"lineup {eid}: {type(e).__name__}")
     if lineups:
         sources["lineups"] = "espn" if live else "fixture:espn"
+
+    # theScore, alongside ESPN
+    from nba_quant.feeds import thescore as ts
+    if use_thescore is None:
+        use_thescore = ts.enabled()
+    if use_thescore:
+        try:
+            snap = ts.fetch_thescore(games, get_json=thescore_get, fixture_dir=fixture_dir, now=now)
+            merged = ts.merge_injuries(injuries, snap.injuries, snap.starters)
+            if merged is not None and merged is not injuries:
+                injuries = merged
+                sources["injuries_thescore"] = "thescore" if live else "fixture:thescore"
+            added = {t: v for t, v in snap.starters.items() if t in teams and t not in lineups}
+            if added:
+                lineups.update(added)
+                sources["lineups_thescore"] = sorted(added)
+            sources["thescore"] = snap.meta()
+            errors += [f"thescore {e}" for e in snap.errors[:5]]
+        except Exception as e:  # noqa: BLE001 - theScore is best effort
+            errors.append(f"thescore: {type(e).__name__}")
     missing = teams - set(lineups)
     if live and use_nba_api and missing:
         extra = (nba_starters_fn or nba_api_starters)(missing)

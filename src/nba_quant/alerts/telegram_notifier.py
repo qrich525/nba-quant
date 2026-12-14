@@ -530,7 +530,8 @@ TIER_ICON = {"SPOT_START": "🟠", "ROLE_BUMP": "🔷", "STARTER": "⚪", "ROTAT
 
 def format_role_update(data: dict, dashboard_url: str = DEFAULT_DASHBOARD_URL) -> list[str]:
     """Concise ``lineup_close`` / ``closing_snapshot`` lineup delta: tracked (staked / DIAMOND 80+)
-    players whose rotation-role tier changed since the pricing run. Stakes are not changed by this alert."""
+    players whose rotation-role tier changed since the pricing run, or who moved between out, bench
+    and starting (``move``, e.g. ``bench → starting``). Stakes are not changed by this alert."""
     wave_id = data.get("wave_id") or "wave"
     tip = data.get("first_tip_et") or ""
     head = f"🔄 <b>Lineup update · {esc(tip or wave_id)}</b> · <code>{esc(wave_id)}</code>"
@@ -540,8 +541,14 @@ def format_role_update(data: dict, dashboard_url: str = DEFAULT_DASHBOARD_URL) -
     lines = []
     for a in data.get("alerts") or []:
         icon = TIER_ICON.get(a.get("new_tier"), "▫️")
-        ln = (f"{icon} <b>{esc(a.get('player'))}</b> ({esc(a.get('team'))}): "
-              f"{esc(a.get('old_tier') or '?')} → <b>{esc(a.get('new_tier'))}</b>")
+        if a.get("old_tier") == a.get("new_tier") and a.get("move"):      # lineup move, same tier
+            ln = (f"{icon} <b>{esc(a.get('player'))}</b> ({esc(a.get('team'))}): "
+                  f"<b>{esc(a['move'])}</b>")
+        else:
+            ln = (f"{icon} <b>{esc(a.get('player'))}</b> ({esc(a.get('team'))}): "
+                  f"{esc(a.get('old_tier') or '?')} → <b>{esc(a.get('new_tier'))}</b>")
+            if a.get("move"):
+                ln += f" · {esc(a['move'])}"
         if a.get("new_text"):
             ln += f"\n   {esc(a['new_text'])}"
         tags = []

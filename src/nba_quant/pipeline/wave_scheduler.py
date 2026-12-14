@@ -603,7 +603,7 @@ def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: s
     from nba_quant.report import build_html_report as rep
     wave_ids = [str(e) for e in wave["event_ids"]]
     feed: InjuryLineupFeed = load_injuries_lineups(games, fixture_dir=ctx.fixtures, client=ctx.espn_client,
-                                                   use_nba_api=not ctx.starting_lineups)
+                                                   use_nba_api=not ctx.starting_lineups, now=ctx.now)
     starters = _starting_lineups(ctx, games[games["event_id"].astype(str).isin(wave_ids)], feed.injuries)
     if starters is not None:
         from nba_quant.data.starting_lineups import merge_confirmed
@@ -1088,7 +1088,7 @@ def _starting_lineups(ctx: RunContext, games: pd.DataFrame, injuries):
         if ctx.lineups_fn is not None:
             return ctx.lineups_fn(ctx, games, injuries)
         from nba_quant.data.starting_lineups import fetch_starting_lineups
-        return fetch_starting_lineups(games, injuries=injuries, fixture_dir=ctx.fixtures)
+        return fetch_starting_lineups(games, injuries=injuries, fixture_dir=ctx.fixtures, now=ctx.now)
     except Exception as e:  # noqa: BLE001 - lineups are best effort
         logger.warning("starting lineups unavailable: %s: %s", type(e).__name__, e)
         return None
@@ -1125,6 +1125,23 @@ def _fresh_injuries(ctx: RunContext, teams: set[str]) -> pd.DataFrame | None:
         return None
 
 
+def _thescore_injuries(ctx: RunContext, games: pd.DataFrame, base: pd.DataFrame | None):
+    """``base`` (ESPN or the saved copy) merged with theScore's injury list, inactive list and
+    starting fives. Returns (injuries, theScore meta or None when it added nothing). Never raises."""
+    from nba_quant.feeds import thescore as ts
+    if not ts.enabled() or games is None or not len(games):
+        return base, None
+    try:
+        snap = ts.fetch_thescore(games, fixture_dir=ctx.fixtures, now=ctx.now)
+        merged = ts.merge_injuries(base if base is not None and len(base) else None, snap.injuries, snap.starters)
+        if merged is None or merged is base:
+            return base, None
+        return merged, snap.meta()
+    except Exception as e:  # noqa: BLE001
+        logger.info("theScore injuries unavailable (%s)", type(e).__name__)
+        return base, None
+
+
 def refresh_roles(ctx: RunContext, games: pd.DataFrame, wave: dict, snapshot_keys: list[str] | None = None) -> dict:
     """Re-run the rotation-role tiers on the official starters (0 Odds API credits).
 
@@ -1146,6 +1163,9 @@ def refresh_roles(ctx: RunContext, games: pd.DataFrame, wave: dict, snapshot_key
         wg = games[games["event_id"].astype(str).isin(wave_ids)]
         teams = set(wg["home"].astype(str)) | set(wg["away"].astype(str))
         inj = _fresh_injuries(ctx, teams)
+        fresh = inj is not None
+        inj, ts_meta = _thescore_injuries(ctx, wg, inj if fresh else pd.DataFrame(rec.get("injuries") or []))
+        fresh = fresh or ts_meta is not None
         starters = _starting_lineups(ctx, wg, inj if inj is not None else pd.DataFrame(rec.get("injuries") or []))
         res = lr.refresh(rec, confirmed=starters.confirmed if starters else None,
                          projected=starters.projected if starters else None, injuries=inj,
@@ -1158,7 +1178,10 @@ def refresh_roles(ctx: RunContext, games: pd.DataFrame, wave: dict, snapshot_key
                    "props_changed": res["props_changed"],
                    "changes": [f"{c['player']} ({c['team']}) {c['old_tier']}->{c['new_tier']}"
                                for c in res["changes"]][:30],
-                   "injuries": "fresh" if inj is not None else "full_slate copy",
+                   "status_moves": [f"{m['player']} ({m['team']}) {m['from']}->{m['to']}"
+                                    for m in res.get("moves") or []][:30],
+                   "injuries": "fresh" if fresh else "full_slate copy",
+                   "thescore": ts_meta,
                    "lineup_errors": (starters.errors[:5] if starters else [])}
         out = {"summary": summary}
         if res["alerts"]:

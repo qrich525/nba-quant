@@ -11,10 +11,15 @@ Sources, best first, per team (every failure is logged and falls through; nothin
    missing (403 / 404): that is the normal state, not an error. Akamai can
    refuse scripted clients outright; one refused scoreboard request turns the
    CDN off for the rest of the fetch so a blocked network costs one request.
-2. **Official, ESPN game summary** -
+2. **Official, theScore box score** - ``api.thescore.com`` player records
+   (``started_game``), posted ~30 minutes before tip like the league lock
+   (:mod:`nba_quant.feeds.thescore`: throttled, at most one request per URL per
+   15 s). It is also read when cdn.nba.com already has a team's five, as a
+   cross-check: ``cross_check`` records ``agree`` / ``differ`` per team.
+3. **Official, ESPN game summary** -
    ``site.api.espn.com/.../nba/summary?event={espn_id}``: ``starter: true``
    flags in the box score / pre-game roster blocks, posted close to tip.
-3. **Projected, ESPN depth chart** -
+4. **Projected, ESPN depth chart** -
    ``site.api.espn.com/.../nba/teams/{espn_team_id}/depthcharts``: the first
    healthy name at PG / SG / SF / PF / C (players ESPN lists as ``Out``, or
    who are ``OUT`` / ``DOUBTFUL`` on tonight's injury report, are skipped).
@@ -209,8 +214,9 @@ def parse_espn_depth_chart(payload: dict, skip: set[str] | None = None) -> list[
 class StartingLineups:
     confirmed: dict[str, list[str]] = field(default_factory=dict)
     projected: dict[str, list[str]] = field(default_factory=dict)
-    sources: dict[str, str] = field(default_factory=dict)       # team -> nba_cdn | espn_summary | espn_depth
+    sources: dict[str, str] = field(default_factory=dict)       # team -> nba_cdn | thescore | espn_summary | espn_depth
     errors: list[str] = field(default_factory=list)
+    cross_check: dict[str, str] = field(default_factory=dict)   # team -> agree | differ (theScore vs the source used)
 
     def status(self, team: str) -> str:
         return CONFIRMED if team in self.confirmed else PROJECTED if team in self.projected else ""
@@ -226,8 +232,11 @@ class StartingLineups:
         return _norm_name(player) in {_norm_name(n) for n in names}
 
     def meta(self) -> dict:
-        return {"confirmed": sorted(self.confirmed), "projected": sorted(self.projected),
-                "sources": dict(sorted(self.sources.items())), "errors": self.errors[:20]}
+        out = {"confirmed": sorted(self.confirmed), "projected": sorted(self.projected),
+               "sources": dict(sorted(self.sources.items())), "errors": self.errors[:20]}
+        if self.cross_check:
+            out["cross_check"] = dict(sorted(self.cross_check.items()))
+        return out
 
 
 def _out_names(injuries: pd.DataFrame | None, team: str) -> set[str]:
@@ -240,9 +249,13 @@ def _out_names(injuries: pd.DataFrame | None, team: str) -> set[str]:
 def fetch_starting_lineups(games: pd.DataFrame, *, injuries: pd.DataFrame | None = None,
                            get_json: GetJson | None = None, fixture_dir: Path | None = None,
                            use_cdn: bool = True, use_espn: bool = True, use_depth: bool = True,
+                           use_thescore: bool | None = None, now=None,
                            timeout: float = TIMEOUT_S) -> StartingLineups:
     """Official / projected starting fives for the teams in ``games`` (``event_id``, ``home``, ``away``;
-    optional ``nba_game_id``, ``home_espn_id`` / ``away_espn_id``). Never raises."""
+    optional ``tip_utc``, ``nba_game_id``, ``home_espn_id`` / ``away_espn_id``). Never raises.
+
+    ``use_thescore`` defaults to on unless ``NBA_QUANT_THESCORE=0``; an injected ``get_json``
+    also serves the theScore URLs."""
     out = StartingLineups()
     if games is None or not len(games):
         return out
@@ -282,7 +295,27 @@ def fetch_starting_lineups(games: pd.DataFrame, *, injuries: pd.DataFrame | None
             if bx:
                 take(parse_nba_boxscore(bx), "nba_cdn")
 
-    # 2) ESPN game summary (official starter flags) + team ids for the depth chart
+    # 2) theScore box score (official ``started_game``), also a cross-check on the cdn.nba.com fives
+    if use_thescore is None:
+        from nba_quant.feeds.thescore import enabled
+        use_thescore = enabled()
+    if use_thescore:
+        try:
+            from nba_quant.feeds import thescore as ts
+            snap = ts.fetch_thescore(games, get_json=get_json, fixture_dir=fixture_dir, now=now, injuries=False)
+            for t, five in snap.starters.items():
+                if t in out.confirmed:
+                    same = {_norm_name(n) for n in five} == {_norm_name(n) for n in out.confirmed[t]}
+                    out.cross_check[t] = "agree" if same else "differ"
+                    if not same:
+                        logger.warning("starting five for %s differs: %s says %s, theScore says %s",
+                                       t, out.sources.get(t), out.confirmed[t], five)
+            take(snap.starters, "thescore")
+            out.errors += [f"thescore {e}" for e in snap.errors]
+        except Exception as e:  # noqa: BLE001
+            out.errors.append(f"thescore: {type(e).__name__}")
+
+    # 3) ESPN game summary (official starter flags) + team ids for the depth chart
     team_ids: dict[str, str] = {}
     for r in rows:
         for side in ("home", "away"):
@@ -306,7 +339,7 @@ def fetch_starting_lineups(games: pd.DataFrame, *, injuries: pd.DataFrame | None
             for t, i in espn_team_ids(s).items():
                 team_ids.setdefault(t, i)
 
-    # 3) ESPN depth chart projection for teams still without an official five
+    # 4) ESPN depth chart projection for teams still without an official five
     if use_depth:
         for t in sorted(teams - set(out.confirmed)):
             tid = team_ids.get(t)

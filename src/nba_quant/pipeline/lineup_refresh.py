@@ -193,7 +193,7 @@ def refresh(rec: dict, *, confirmed: dict | None, projected: dict | None, injuri
     from nba_quant.models.rotation_role import classify_rotation_roles
     players = pd.DataFrame(rec.get("players") or [])
     if players.empty:
-        return {"changes": [], "alerts": [], "export_props": rec.get("export_props") or [], "props_changed": 0,
+        return {"changes": [], "alerts": [], "moves": [], "export_props": rec.get("export_props") or [], "props_changed": 0,
                 "confirmed_teams": [], "new_confirmed": []}
     saved = rec.get("lineups") or {}
     conf = {**(saved.get("confirmed") or {}), **(confirmed or {})}
@@ -208,6 +208,18 @@ def refresh(rec: dict, *, confirmed: dict | None, projected: dict | None, injuri
     kp = pd.DataFrame(rec.get("key_players") or [])
     tiers = classify_rotation_roles(p2, kp if len(kp) else None, inj)
     tracked = rec.get("tracked") or {}
+    old_out = _out_keys(pd.DataFrame(rec.get("injuries") or []))
+    new_out = _out_keys(inj) if injuries is not None and len(injuries) else old_out
+    moves, move_by_key = [], {}
+    for i, r in enumerate(players.to_dict(orient="records")):
+        k = player_key(r.get("team"), r.get("player"))
+        was = lineup_state(k in old_out, r.get("today_starter"), r.get("projected_starter"))
+        now_ = lineup_state(k in new_out, p2["today_starter"].iloc[i], None)
+        if was and now_ and was != now_:
+            mv = {"team": r.get("team"), "player": r.get("player"), "event_id": str(r.get("event_id") or ""),
+                  "from": was, "to": now_}
+            moves.append(mv)
+            move_by_key[k] = mv
     changes, alerts, by_key = [], [], {}
     for i, r in enumerate(players.to_dict(orient="records")):
         new_t, new_x = str(tiers["ROLE"].iloc[i]), str(tiers["ROLE_BUMP_TEXT"].iloc[i])
@@ -225,7 +237,14 @@ def refresh(rec: dict, *, confirmed: dict | None, projected: dict | None, injuri
         if new_t != old_t and k in tracked:
             t = tracked[k]
             alerts.append({**ch, "stake": t.get("stake") or 0.0, "hybrid_score": t.get("hybrid_score"),
-                           "props": t.get("props") or []})
+                           "props": t.get("props") or [], "move": _move_text(move_by_key.get(k))})
+    alerted = {player_key(a.get("team"), a.get("player")) for a in alerts}
+    for k, mv in move_by_key.items():            # a tracked player who moved without a tier change
+        if k in tracked and k not in alerted:
+            t, tier = tracked[k], by_key.get(k, ("", ""))
+            alerts.append({**mv, "old_tier": tier[0], "new_tier": tier[0], "new_text": "",
+                           "stake": t.get("stake") or 0.0, "hybrid_score": t.get("hybrid_score"),
+                           "props": t.get("props") or [], "move": _move_text(mv)})
     props, n_changed = [], 0
     for p in rec.get("export_props") or []:
         hit = by_key.get(player_key(p.get("team"), p.get("player")))
@@ -236,9 +255,33 @@ def refresh(rec: dict, *, confirmed: dict | None, projected: dict | None, injuri
                 n_changed += 1
         props.append(q)
     saved_conf = set(saved.get("confirmed") or {})
-    return {"changes": changes, "alerts": alerts, "export_props": props, "props_changed": n_changed,
+    return {"changes": changes, "alerts": alerts, "moves": moves, "export_props": props, "props_changed": n_changed,
             "confirmed_teams": sorted(conf), "new_confirmed": sorted(set(confirmed or {}) - saved_conf),
             "sources": {t: s for t, s in (sources or {}).items() if t in set(confirmed or {})}}
+
+
+OUT_STATE, STARTING, BENCH = "OUT", "STARTING", "BENCH"
+
+
+def _out_keys(inj: pd.DataFrame | None) -> set[str]:
+    if inj is None or not len(inj) or not {"team", "player", "status"} <= set(inj.columns):
+        return set()
+    m = inj["status"].astype(str).str.upper() == "OUT"
+    return {player_key(t, p) for t, p in zip(inj.loc[m, "team"], inj.loc[m, "player"])}
+
+
+def lineup_state(is_out: bool, starter, projected=None) -> str:
+    """``OUT`` / ``STARTING`` / ``BENCH`` (or "" when unknown) from the injury report and a starting five."""
+    if is_out:
+        return OUT_STATE
+    for flag in (starter, projected):
+        if flag is True or flag is False:
+            return STARTING if flag else BENCH
+    return ""
+
+
+def _move_text(mv: dict | None) -> str:
+    return f"{mv['from'].lower()} → {mv['to'].lower()}" if mv else ""
 
 
 def mark_refreshed(state_path: Path, key: str, result: dict, now=None) -> None:
@@ -250,5 +293,6 @@ def mark_refreshed(state_path: Path, key: str, result: dict, now=None) -> None:
     store["waves"][key]["refreshed"] = {
         "at": pd.Timestamp(now or datetime.now(timezone.utc)).isoformat(),
         "changes": _j(result.get("changes") or []), "alerts": len(result.get("alerts") or []),
-        "props_changed": result.get("props_changed", 0), "confirmed_teams": result.get("confirmed_teams") or []}
+        "props_changed": result.get("props_changed", 0), "confirmed_teams": result.get("confirmed_teams") or [],
+        "moves": _j(result.get("moves") or [])}
     save_store(store, path)
