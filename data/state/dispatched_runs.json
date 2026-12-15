@@ -9071,6 +9071,130 @@
     "error": null,
     "at": "2026-12-15T00:42:15.497536+00:00"
    }
+  },
+  "2026-12-14|tip_2030|pretip_delta": {
+   "date": "2026-12-14",
+   "wave_id": "tip_2030",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-15T00:57:06.890478+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_2030",
+    "games": 1,
+    "offers": 488,
+    "gate": "WARN",
+    "guarded": [
+     "401910106",
+     "401910107",
+     "401910109",
+     "401910111",
+     "401910112",
+     "401910114"
+    ],
+    "questionable": [],
+    "staked": 0,
+    "stake_total": 0.0,
+    "parlays": 0,
+    "ledger_new": 0,
+    "ledger_dup": 0,
+    "ledger_held": 0,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.7962,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 17642,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 116,
+     "tiers": {
+      "WATCH_LOW": 116
+     },
+     "shadow_new": 13,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 0,
+     "taken": 0,
+     "shadow_stake": 0,
+     "main_stake": 0,
+     "blocked": {},
+     "regime": "NORMAL",
+     "drawdown_pct": 0.018128
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "HOU",
+      "NYK"
+     ],
+     "sources": {
+      "HOU": "espn_depth",
+      "NYK": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 24,
+     "tracked": 2,
+     "spot_starts": 1
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 4,
+     "qualifying": 0,
+     "new": [],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 42,
+    "n_shadow": 31,
+    "error": null,
+    "at": "2026-12-15T00:57:06.890478+00:00"
+   }
   }
  },
  "alerts": {
