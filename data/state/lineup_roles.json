@@ -101447,7 +101447,33 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-15T02:42:03.821065+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 33,
+    "confirmed_teams": [
+     "LAL",
+     "NOP"
+    ],
+    "moves": [
+     {
+      "team": "LAL",
+      "player": "Collin Sexton",
+      "event_id": "401910114",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "LAL",
+      "player": "Quentin Grimes",
+      "event_id": "401910114",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
