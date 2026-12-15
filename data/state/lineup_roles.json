@@ -92334,7 +92334,107 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-15T00:42:15.497536+00:00",
+    "changes": [
+     {
+      "team": "DAL",
+      "player": "Santi Aldama",
+      "event_id": "401910109",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Irving OUT \u00b7 +0.5 PTS split \u00b7 +1.8 MIN",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 Irving OUT \u00b7 +0.5 PTS split \u00b7 +1.8 MIN",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIL",
+      "player": "Ousmane Dieng",
+      "event_id": "401910109",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Jaquez, Kuzma, Turner OUT \u00b7 +1.2 PTS split",
+      "new_text": "Jaquez, Kuzma, Turner OUT \u00b7 +1.2 PTS split",
+      "reason": "usual rotation; +0.0 min / +2.8 USG% with Jaime Jaquez Jr., Kyle Kuzma, Myles Turner OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIL",
+      "player": "Nate Ament",
+      "event_id": "401910109",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10 \u00b7 Jaquez, Kuzma, Turner OUT \u00b7 +1.0 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Jaquez, Kuzma, Turner OUT \u00b7 +1.0 PTS split",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "GSW",
+      "player": "Gui Santos",
+      "event_id": "401910110",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 4/10 L10",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MEM",
+      "player": "Cam Spencer",
+      "event_id": "401910110",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10 \u00b7 Jerome OUT \u00b7 +1.3 PTS split \u00b7 +3.8 MIN",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Jerome OUT \u00b7 +1.3 PTS split \u00b7 +3.8 MIN",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 36,
+    "confirmed_teams": [
+     "CHI",
+     "DAL",
+     "GSW",
+     "MEM",
+     "MIA",
+     "MIL"
+    ],
+    "moves": [
+     {
+      "team": "DAL",
+      "player": "Santi Aldama",
+      "event_id": "401910109",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "DAL",
+      "player": "Walter Clayton Jr.",
+      "event_id": "401910109",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "MIL",
+      "player": "Caris LeVert",
+      "event_id": "401910109",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "MIL",
+      "player": "Ousmane Dieng",
+      "event_id": "401910109",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }
