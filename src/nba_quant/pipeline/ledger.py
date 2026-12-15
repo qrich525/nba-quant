@@ -114,6 +114,21 @@ def entry_id(slate_date, event_id, market, player, selection, line) -> str:
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
 
 
+def pick_ident(slate_date, event_id, market, player, selection) -> str:
+    """A pick whatever its line: ``morning_slate`` and ``pretip_delta`` never log the same pick twice."""
+    return "|".join([str(slate_date), str(event_id), str(market), norm_name(player or ""), str(selection).lower()])
+
+
+def logged_picks(ledger: pd.DataFrame, slate_date: str, *, live_only: bool = False) -> set[str]:
+    """``pick_ident`` of every row already logged for ``slate_date`` (staked only with ``live_only``)."""
+    if ledger is None or not len(ledger):
+        return set()
+    led = live_entries(ledger) if live_only else ledger
+    led = led[led["slate_date"].astype(str) == str(slate_date)]
+    return {pick_ident(r["slate_date"], r["event_id"], r["market"], r.get("player"), r["selection"])
+            for r in led.to_dict(orient="records")}
+
+
 def empty_ledger() -> pd.DataFrame:
     return pd.DataFrame(columns=ENTRY_COLS)
 
@@ -184,21 +199,31 @@ def committed_stake(ledger: pd.DataFrame, slate_date: str, exclude_wave: str | N
 
 def log_entries(ledger: pd.DataFrame, priced: pd.DataFrame, *, slate_date: str, wave_id: str,
                 event_ids, placed_at: datetime, odds_source: str) -> tuple[pd.DataFrame, int, int]:
-    """Append every staked single in ``event_ids``. Returns (ledger, n_new, n_already_logged)."""
+    """Append every staked single in ``event_ids``. Returns (ledger, n_new, n_already_logged).
+
+    A pick already staked for the date at any line counts as logged (one bet per pick). A HELD row
+    with the same ``entry_id`` (held earlier, staked now) is turned into the staked entry."""
     ledger = empty_ledger() if ledger is None else ledger
     have = set(ledger["entry_id"].astype(str)) if len(ledger) else set()
+    picks = logged_picks(ledger, slate_date, live_only=True)
     ev = set(map(str, event_ids))
     new, dup = [], 0
     staked = priced[(pd.to_numeric(priced["stake"], errors="coerce") > 0) & priced["event_id"].astype(str).isin(ev)] \
         if len(priced) else priced
     for r in staked.to_dict(orient="records"):
         eid = entry_id(slate_date, r["event_id"], r["market"], r.get("player"), r["selection"], r.get("line"))
-        if eid in have:
+        pk = pick_ident(slate_date, r["event_id"], r["market"], r.get("player"), r["selection"])
+        if pk in picks:
             dup += 1
             continue
+        picks.add(pk)
+        row = _entry_row(r, eid, slate_date=slate_date, wave_id=wave_id, placed_at=placed_at,
+                         odds_source=odds_source)
+        if eid in have:                                # a HELD row of the same line: now a live bet
+            i = ledger.index[ledger["entry_id"].astype(str) == eid]
+            ledger = ledger.drop(index=i).reset_index(drop=True)
         have.add(eid)
-        new.append(_entry_row(r, eid, slate_date=slate_date, wave_id=wave_id, placed_at=placed_at,
-                              odds_source=odds_source))
+        new.append(row)
     return _append(ledger, new), len(new), dup
 
 
@@ -295,12 +320,15 @@ def log_held(ledger: pd.DataFrame, priced: pd.DataFrame, *, slate_date: str, wav
         return ledger, 0
     held = held[held["event_id"].astype(str).isin(set(map(str, event_ids)))]
     have = set(ledger["entry_id"].astype(str)) if len(ledger) else set()
+    picks = logged_picks(ledger, slate_date)
     new = []
     for r in held.to_dict(orient="records"):
         eid = entry_id(slate_date, r["event_id"], r["market"], r.get("player"), r["selection"], r.get("line"))
-        if eid in have:
+        pk = pick_ident(slate_date, r["event_id"], r["market"], r.get("player"), r["selection"])
+        if eid in have or pk in picks:
             continue
         have.add(eid)
+        picks.add(pk)
         row = _entry_row(r, eid, slate_date=slate_date, wave_id=wave_id, placed_at=placed_at,
                          odds_source=odds_source)
         row.update(stake=0.0, status=HELD, gate_reason=r["gate_reason"],

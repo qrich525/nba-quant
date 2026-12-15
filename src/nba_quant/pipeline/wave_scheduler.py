@@ -592,13 +592,48 @@ def run_full_slate(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
     return res
 
 
+def _log_units(wave: dict, games: pd.DataFrame, per_tip: bool) -> list[tuple[str, list[str]]]:
+    """(wave_id, event_ids) pairs to log under: the unit itself, or (``morning_slate``) one per tip
+    cluster, so each pick carries the ``tip_HHMM`` id its pretip_delta / lineup_close / grade_clv use."""
+    ids = [str(e) for e in wave["event_ids"]]
+    if not per_tip:
+        return [(wave["wave_id"], ids)]
+    g = games[games["event_id"].astype(str).isin(set(ids))]
+    return [(t["wave_id"], [str(e) for e in t["event_ids"]]) for t in group_tips(g).to_dict(orient="records")]
+
+
+def reconcile_export(props: list[dict], led: pd.DataFrame, date_s: str) -> list[dict]:
+    """Tie the exported staked props to the ledger: a staked row that is in the ledger carries its
+    ``entryId``; one that is not (the same pick was logged earlier at another line) goes out at $0, so
+    Prop Tracker never books a second, never-graded Core Quant pick for it."""
+    if not props:
+        return props
+    live = lg.live_entries(led) if led is not None and len(led) else None
+    have = set(live.loc[live["slate_date"].astype(str) == date_s, "entry_id"].astype(str)) if live is not None else set()
+    out = []
+    for r in props:
+        if (r.get("stake") or 0) > 0 and not r.get("entryId"):
+            eid = lg.entry_id(date_s, r.get("eventId"), r.get("market"), r.get("player"), r.get("selection"),
+                              r.get("line"))
+            if eid in have:
+                r = {**r, "entryId": eid}
+            else:
+                note = "Logged earlier at another line, $0 here"
+                r = {**r, "stake": 0.0,
+                     "roleBumpText": f"{r['roleBumpText']} · {note}" if r.get("roleBumpText") else note}
+        out.append(r)
+    return out
+
+
 def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: str, log: bool = True,
-                snapshot_mode: str | None = None, merge_dashboard: bool = False) -> tuple[dict, dict]:
+                snapshot_mode: str | None = None, merge_dashboard: bool = False,
+                log_per_tip: bool = False) -> tuple[dict, dict]:
     """Price ``wave``'s games (a wave, a tip cluster or the whole ``slate``).
 
-    ``log``: append staked singles / HELD rows / parlays / hybrid shadow picks to the ledgers
-    (``morning_slate`` logs nothing). ``merge_dashboard``: keep the other games of the saved
-    dashboard (the morning full-day board) and replace only this unit's games.
+    ``log``: append staked singles / HELD rows / parlays / hybrid shadow picks to the ledgers.
+    ``log_per_tip`` (``morning_slate``): log the whole day at once, each game under its tip cluster's
+    id. A pick already logged for the date (any line) is never logged twice. ``merge_dashboard``: keep
+    the other games of the saved dashboard (the morning full-day board) and replace only this unit's games.
     Returns (result, internals) where internals carries the priced frame, hybrid scores and feed."""
     from nba_quant.report import build_html_report as rep
     wave_ids = [str(e) for e in wave["event_ids"]]
@@ -648,19 +683,24 @@ def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: s
     src = "live" if live else ("mock" if meta.get("mock") else "fixture")
     n_new = n_dup = n_held = n_par = 0
     risk_shadow = None
+    units = _log_units(wave, games, log_per_tip)
     if log:
-        led, n_new, n_dup = lg.log_entries(led, final, slate_date=date_s, wave_id=wave["wave_id"],
-                                           event_ids=wave_ids, placed_at=ctx.now, odds_source=src)
-        # Risk-Gate holds (ROLE UNCONFIRMED / DEMOTED / PROMOTED): stake 0, status HELD, graded for the gate audit
-        led, n_held = lg.log_held(led, final, slate_date=date_s, wave_id=wave["wave_id"], event_ids=wave_ids,
-                                  placed_at=ctx.now, odds_source=src)
+        for uid, uids in units:
+            led, a, b = lg.log_entries(led, final, slate_date=date_s, wave_id=uid,
+                                       event_ids=uids, placed_at=ctx.now, odds_source=src)
+            # Risk-Gate holds (ROLE UNCONFIRMED / DEMOTED / PROMOTED): stake 0, status HELD, graded for the gate audit
+            led, c = lg.log_held(led, final, slate_date=date_s, wave_id=uid, event_ids=uids,
+                                 placed_at=ctx.now, odds_source=src)
+            n_new, n_dup, n_held = n_new + a, n_dup + b, n_held + c
         led, risk_shadow = _risk_shadow_wave(ctx, led, date_s, wave_ids)
         lg.save_ledger(led, ctx.ledger_path)
         pled, n_par = lg.log_parlays(lg.load_parlays(parlay_ledger_path(ctx)), tickets, slate_date=date_s,
                                      wave_id=wave["wave_id"], placed_at=ctx.now, odds_source=src)
         if n_par:
             lg.save_parlays(pled, parlay_ledger_path(ctx))
-    hybrid = _run_hybrid(ctx, slate, final, feed, wave, wave_ids, date_s, src, log=log)
+    hybrid = _run_hybrid(ctx, slate, final, feed, wave, wave_ids, date_s, src, log=log, units=units)
+    if log and hybrid.get("export_props"):
+        hybrid["export_props"] = reconcile_export(hybrid["export_props"], led, date_s)
     role_snapshot = _save_role_snapshot(ctx, slate, kp, feed, projected, final, wave,
                                         hybrid.get("export_props") or [], mode=snapshot_mode or run_type)
     clv_led, clv_info = clv_source(ctx, led)
@@ -740,7 +780,7 @@ def _default_profiles(ctx: RunContext, slate, feed) -> dict:
 
 
 def _run_hybrid(ctx: RunContext, slate, final: pd.DataFrame, feed, wave: dict, wave_ids, date_s: str,
-                src: str, log: bool = True) -> dict:
+                src: str, log: bool = True, units: list[tuple[str, list[str]]] | None = None) -> dict:
     """Matchup profiles -> 0-100 hybrid scores -> shadow ledger (when ``log``). Never raises; never
     touches stakes."""
     if not ctx.hybrid:
@@ -759,8 +799,11 @@ def _run_hybrid(ctx: RunContext, slate, final: pd.DataFrame, feed, wave: dict, w
         n_new = 0
         if log:
             path = hybrid_ledger_path(ctx)
-            shadow, n_new = hl.log_shadow(hl.load_shadow(path), scored, slate_date=date_s, wave_id=wave["wave_id"],
-                                          event_ids=wave_ids, placed_at=ctx.now, odds_source=src)
+            shadow = hl.load_shadow(path)
+            for uid, uids in units or [(wave["wave_id"], list(wave_ids))]:
+                shadow, k = hl.log_shadow(shadow, scored, slate_date=date_s, wave_id=uid,
+                                          event_ids=uids, placed_at=ctx.now, odds_source=src)
+                n_new += k
             if n_new:
                 hl.save_shadow(shadow, path)
         tiers = scored["hybrid_tier"].value_counts().to_dict() if len(scored) else {}
@@ -1025,9 +1068,11 @@ def cluster_lines(games: pd.DataFrame) -> list[dict]:
 
 
 def run_morning_slate(ctx: RunContext, games: pd.DataFrame, unit: dict) -> dict:
-    """Stage 1: every game + prop market of the day in one batch; priced, scored, exported, summarized.
-    Logs nothing to the ledgers (stakes are logged per cluster at ``pretip_delta``)."""
-    res, it = _price_unit(ctx, games, unit, run_type="morning_slate", log=False)
+    """Stage 1: every game + prop market of the day in one batch; priced, scored, logged, exported,
+    summarized. The whole day's picks (Core stakes, HELD rows, parlays, hybrid shadow picks) are logged
+    here, each under its tip cluster's id, so Prop Tracker has every game's picks and grades from the
+    first run. ``pretip_delta`` only adds picks that newly qualify near tip."""
+    res, it = _price_unit(ctx, games, unit, run_type="morning_slate", log=True, log_per_tip=True)
     picks = qualifying_picks(it["final"], it["scored"], games)
     date_s = ctx.day.strftime("%Y-%m-%d")
     save_morning(morning_path(ctx), date_s, {"saved_at": pd.Timestamp(ctx.now).isoformat(),
@@ -1043,8 +1088,9 @@ def run_morning_slate(ctx: RunContext, games: pd.DataFrame, unit: dict) -> dict:
 
 
 def run_pretip_delta(ctx: RunContext, games: pd.DataFrame, tip: dict) -> dict:
-    """Stage 2 (T-35m .. T-30m): re-price only this tip cluster's games, log its stakes, re-push them
-    to Prop Tracker, and alert only on what changed since ``morning_slate``."""
+    """Stage 2 (T-35m .. T-30m): re-price only this tip cluster's games, log picks that newly qualify
+    (a morning pick is never logged twice, whatever its line now), re-push them to Prop Tracker, and
+    alert only on what changed since ``morning_slate``."""
     res, it = _price_unit(ctx, games, tip, run_type="pretip_delta", log=True, merge_dashboard=True)
     ids = {str(e) for e in tip["event_ids"]}
     base = load_morning(morning_path(ctx))["dates"].get(ctx.day.strftime("%Y-%m-%d"))

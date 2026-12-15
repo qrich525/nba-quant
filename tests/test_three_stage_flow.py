@@ -197,7 +197,7 @@ def test_prop_tracker_wire_mode_is_one_the_receiver_accepts():
 # --------------------------------------------------------------------------- #
 # Stage 1 -> 2 -> 3 end to end (fixtures)
 # --------------------------------------------------------------------------- #
-def test_morning_slate_loads_every_game_once_and_logs_nothing(tmp_path, monkeypatch):
+def test_morning_slate_loads_and_logs_every_game_once(tmp_path, monkeypatch):
     seen = []
     real = ws._odds_snapshot
     monkeypatch.setattr(ws, "_odds_snapshot", lambda ctx, g, wid, rt, ids: seen.append((wid, rt, list(ids)))
@@ -210,7 +210,12 @@ def test_morning_slate_loads_every_game_once_and_logs_nothing(tmp_path, monkeypa
     # one batch for the whole day, guarded game included so Prop Tracker lists every game
     assert seen == [("slate", "morning_slate", [TIP_1900, TIP_1930, TIP_2030])]
     assert r["props_skipped_guarded"] == [] and TIP_1900 in r["guarded"]
-    assert r["ledger_new"] == 0 and not ctx.ledger_path.exists()      # stakes are logged at pretip_delta
+    # the whole day's picks are logged here, each under its tip cluster (guarded 7 PM game: $0, nothing)
+    led = lg.load_ledger(ctx.ledger_path)
+    assert r["ledger_new"] > 0 and r["ledger_new"] + r["ledger_held"] == len(led)
+    assert set(led["wave_id"]) <= {"tip_1930", "tip_2030"} and TIP_1900 not in set(led["event_id"])
+    assert dict(zip(led["event_id"], led["wave_id"])) == {e: w for e, w in zip(led["event_id"], led["wave_id"])
+                                                          if (e, w) in {(TIP_1930, "tip_1930"), (TIP_2030, "tip_2030")}}
     store = ws.load_morning(tmp_path / "state" / "morning_slate.json")["dates"]["2026-11-27"]
     assert store["event_ids"] == [TIP_1900, TIP_1930, TIP_2030] and "picks" in store
     payload = json.loads(ctx.payload_path.read_text(encoding="utf-8"))
@@ -280,7 +285,11 @@ def test_pretip_delta_prices_only_its_cluster_and_alerts_only_on_changes(tmp_pat
     r = res[1]
     assert seen == [("tip_1930", "pretip_delta", [TIP_1930])]          # props for this cluster only
     led = lg.load_ledger(ctx.ledger_path)
-    assert set(led["event_id"]) == {TIP_1930} and set(led["wave_id"]) == {"tip_1930"} and r["ledger_new"] == len(led)
+    mine = led[led["event_id"] == TIP_1930]
+    assert set(mine["wave_id"]) == {"tip_1930"}
+    # the morning run already logged this cluster's picks: pretip_delta adds none twice
+    assert r["ledger_new"] == 0 and r["ledger_dup"] > 0
+    assert not mine.duplicated(["market", "player", "selection"]).any()
     assert r["delta"]["baseline"] == "morning_slate" and r["delta"]["new"] == ["Isaiah Joe Over 14.5 Points"]
     assert r["delta"]["downgrades"] == ["Giannis Antetokounmpo Over 30.5 Points (OUT)"]
     tele = ctx.telegram_session.calls
@@ -341,10 +350,67 @@ def test_lineup_close_falls_back_to_the_morning_role_snapshot(tmp_path):
     ctx = flow_ctx(tmp_path, (19, 15), alerts=False)
     r = ws.dispatch(ctx, "lineup_close", "tip_1930")[0]
     assert r["role_refresh"]["snapshot"] == "slate|morning_slate"
-    assert r["closed"] == 0 and "no odds pulled" in r["note"]            # nothing logged: 0 credits
+    assert r["closed"] > 0                                                # morning picks get the tip-off close
 
 
 def test_manual_morning_slate_and_cli_modes():
     assert set(ws.MODES) == {"morning_slate", "pretip_delta", "lineup_close", "grade_clv"}
     assert set(ws.LEGACY_MODES) == {"full_slate", "closing_snapshot", "tipoff_close"}
     assert all(m in ws.RUNNERS for m in ws.ALL_MODES)
+
+
+# --------------------------------------------------------------------------- #
+# One pick, one bet: morning_slate logs it, pretip_delta never logs it twice
+# --------------------------------------------------------------------------- #
+def _priced(line, stake=10.0, **kw):
+    return pd.DataFrame([{"event_id": "e1", "market": "player_points", "market_type": "prop", "player": "Jalen Brunson",
+                          "team": "NYK", "selection": "over", "line": line, "stake": stake, "best_book": "FanDuel",
+                          "best_american": -110, "best_decimal": 1.91, "novig_p": 0.5, "edge": 0.05, **kw}])
+
+
+def test_log_entries_keeps_one_bet_per_pick_across_a_line_move():
+    led, n, d = lg.log_entries(None, _priced(25.5), slate_date="2026-12-14", wave_id="tip_1900", event_ids=["e1"],
+                               placed_at=et(12, 0), odds_source="live")
+    assert (n, d) == (1, 0)
+    led, n, d = lg.log_entries(led, _priced(26.5), slate_date="2026-12-14", wave_id="tip_1900", event_ids=["e1"],
+                               placed_at=et(18, 30), odds_source="live")
+    assert (n, d, len(led)) == (0, 1, 1) and led.iloc[0]["line"] == 25.5
+    # another date is another bet
+    _, n, _ = lg.log_entries(led, _priced(26.5), slate_date="2026-12-15", wave_id="tip_1900", event_ids=["e1"],
+                             placed_at=et(18, 30), odds_source="live")
+    assert n == 1
+
+
+def test_a_morning_hold_becomes_the_bet_when_pretip_stakes_it():
+    held = _priced(25.5, stake=0.0)
+    led = lg._append(lg.empty_ledger(), [{**lg._entry_row(held.iloc[0].to_dict(), lg.entry_id(
+        "2026-12-14", "e1", "player_points", "Jalen Brunson", "over", 25.5), slate_date="2026-12-14",
+        wave_id="tip_1900", placed_at=et(12, 0), odds_source="live"), "stake": 0.0, "status": lg.HELD}])
+    led, n, _ = lg.log_entries(led, _priced(25.5), slate_date="2026-12-14", wave_id="tip_1900", event_ids=["e1"],
+                               placed_at=et(18, 30), odds_source="live")
+    assert n == 1 and len(led) == 1 and led.iloc[0]["status"] == "open" and led.iloc[0]["stake"] == 10.0
+    # a staked pick is never re-logged as HELD later
+    led2, k = lg.log_held(led, _priced(26.5, stake=0.0), slate_date="2026-12-14", wave_id="tip_1900",
+                          event_ids=["e1"], placed_at=et(18, 45), odds_source="live")
+    assert k == 0 and len(led2) == 1
+
+
+def test_reconcile_export_ties_staked_rows_to_the_ledger():
+    led, _, _ = lg.log_entries(None, _priced(25.5), slate_date="2026-12-14", wave_id="tip_1900", event_ids=["e1"],
+                               placed_at=et(12, 0), odds_source="live")
+    row = {"eventId": "e1", "market": "player_points", "player": "Jalen Brunson", "selection": "over", "stake": 10.0,
+           "entryId": None, "roleBumpText": None}
+    same, moved, unstaked = ws.reconcile_export(
+        [{**row, "line": 25.5}, {**row, "line": 26.5}, {**row, "line": 27.5, "stake": 0.0}], led, "2026-12-14")
+    assert same["entryId"] == led.iloc[0]["entry_id"] and same["stake"] == 10.0
+    assert moved["stake"] == 0.0 and moved["entryId"] is None and "another line" in moved["roleBumpText"]
+    assert unstaked["stake"] == 0.0 and unstaked["entryId"] is None
+
+
+def test_select_props_always_sends_staked_props_past_the_cap():
+    scored = pd.DataFrame([{"event_id": "e1", "market": "player_points", "player": f"P{i}", "selection": "over",
+                            "line": 10.5, "hybrid_score": 90 - i, "stake": 0.0} for i in range(5)]
+                          + [{"event_id": "e1", "market": "player_points", "player": "Low", "selection": "under",
+                              "line": 10.5, "hybrid_score": 20, "stake": 5.0}])
+    rows = pts.select_props(scored, max_props=3)
+    assert [r["player"] for r in rows] == ["P0", "P1", "Low"]           # staked first, then by score

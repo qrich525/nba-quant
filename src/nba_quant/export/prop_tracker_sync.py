@@ -58,7 +58,7 @@ MAX_ATTEMPTS = 4
 BACKOFF_BASE_S = 2.0
 MAX_BACKOFF_S = 30.0
 TIMEOUT_S = 20
-MAX_PROPS = 300
+MAX_PROPS = 600
 MIN_EXPORT_SCORE = 50.0
 REDACTED = "[REDACTED]"
 
@@ -214,7 +214,7 @@ def shadow_pick(r: dict) -> dict:
 
 def select_props(scored: pd.DataFrame | None, *, min_score: float = MIN_EXPORT_SCORE,
                  max_props: int = MAX_PROPS) -> list[dict]:
-    """Props worth sending at ``full_slate``: hybrid score >= ``min_score`` or staked, best first."""
+    """Props worth sending: hybrid score >= ``min_score`` or staked, best first (staked ones always)."""
     if scored is None or not len(scored):
         return []
     s = scored.copy()
@@ -225,8 +225,10 @@ def select_props(scored: pd.DataFrame | None, *, min_score: float = MIN_EXPORT_S
     stake = pd.to_numeric(s.get("stake"), errors="coerce").fillna(0)
     keep = (score >= min_score) | (stake > 0)
     s, score = s[keep], score[keep]
-    s = s.assign(_s=score) \
-        .sort_values("_s", ascending=False, kind="mergesort").head(max_props)
+    # every staked prop goes out whatever the cap (it is a Core Quant pick); the rest fill up to it by score
+    s = s.assign(_s=score, _k=(stake[keep] > 0)).sort_values(["_k", "_s"], ascending=False, kind="mergesort")
+    s = s[s["_k"] | (pd.Series(range(len(s)), index=s.index) < max_props)] \
+        .sort_values("_s", ascending=False, kind="mergesort").drop(columns="_k")
     return [prop_row(r) for r in s.drop(columns="_s").to_dict(orient="records")]
 
 

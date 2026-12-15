@@ -74,6 +74,7 @@ def log_shadow(shadow: pd.DataFrame, scored: pd.DataFrame, *, slate_date: str, w
     if scored is None or not len(scored):
         return shadow, 0
     have = set(shadow["entry_id"].astype(str)) if len(shadow) else set()
+    picks = lg.logged_picks(shadow, slate_date)          # one shadow pick per pick, whatever its line now
     ev = set(map(str, event_ids))
     new = []
     for r in scored.to_dict(orient="records"):
@@ -85,9 +86,11 @@ def log_shadow(shadow: pd.DataFrame, scored: pd.DataFrame, *, slate_date: str, w
         if lg._jsonable(r.get("best_decimal")) is None:
             continue
         eid = lg.entry_id(slate_date, r["event_id"], r["market"], r.get("player"), r["selection"], r.get("line"))
-        if eid in have:
+        pk = lg.pick_ident(slate_date, r["event_id"], r["market"], r.get("player"), r["selection"])
+        if eid in have or pk in picks:
             continue
         have.add(eid)
+        picks.add(pk)
         new.append({
             "entry_id": eid, "slate_date": str(slate_date), "wave_id": wave_id,
             "placed_at": pd.Timestamp(placed_at).isoformat(), "event_id": str(r["event_id"]),
