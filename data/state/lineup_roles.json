@@ -85626,7 +85626,56 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-15T00:12:23.558659+00:00",
+    "changes": [
+     {
+      "team": "BOS",
+      "player": "Sam Hauser",
+      "event_id": "401910107",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Tatum, Pritchard, Robinson OUT \u00b7 +2.0 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10 \u00b7 Tatum, Pritchard, Robinson OUT \u00b7 +2.0 PTS split",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "BOS",
+      "player": "Baylor Scheierman",
+      "event_id": "401910107",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Tatum, Pritchard, Robinson OUT \u00b7 +1.9 PTS split \u00b7 +1.5 MIN",
+      "new_text": "Tatum, Pritchard, Robinson OUT \u00b7 +1.9 PTS split \u00b7 +1.5 MIN",
+      "reason": "usual rotation; +1.5 min / +5.0 USG% with Jayson Tatum, Payton Pritchard, Mitchell Robinson OUT",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 39,
+    "confirmed_teams": [
+     "BOS",
+     "WAS"
+    ],
+    "moves": [
+     {
+      "team": "BOS",
+      "player": "Sam Hauser",
+      "event_id": "401910107",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "BOS",
+      "player": "Baylor Scheierman",
+      "event_id": "401910107",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }
