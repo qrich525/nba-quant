@@ -10071,6 +10071,135 @@
     "error": null,
     "at": "2026-12-15T15:01:40.480907+00:00"
    }
+  },
+  "2026-12-15|slate|morning_slate": {
+   "date": "2026-12-15",
+   "wave_id": "slate",
+   "mode": "morning_slate",
+   "status": "ok",
+   "dispatched_at": "2026-12-15T17:02:18.165852+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "morning_slate",
+    "wave_id": "slate",
+    "games": 2,
+    "offers": 1120,
+    "gate": "WARN",
+    "guarded": [
+     "401910115"
+    ],
+    "questionable": [
+     "Toumani Camara (POR) QUESTIONABLE"
+    ],
+    "staked": 7,
+    "stake_total": 91.28,
+    "parlays": 0,
+    "ledger_new": 7,
+    "ledger_dup": 0,
+    "ledger_held": 0,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 1.0,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 17545,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 242,
+     "tiers": {
+      "WATCH_LOW": 193,
+      "MODEL_ONLY": 38,
+      "STRONG_CONFLUENCE": 9,
+      "DIAMOND_HYBRID": 2
+     },
+     "shadow_new": 17,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 7,
+     "taken": 2,
+     "shadow_stake": 15.0,
+     "main_stake": 91.28,
+     "blocked": {
+      "game_cap": 4,
+      "player_cap": 1
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.034541
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "CLE",
+      "DEN",
+      "POR",
+      "SAS"
+     ],
+     "sources": {
+      "CLE": "espn_depth",
+      "DEN": "espn_depth",
+      "POR": "espn_depth",
+      "SAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 47,
+     "tracked": 5,
+     "spot_starts": 1
+    },
+    "qualifying": {
+     "total": 2,
+     "core": 2,
+     "diamond": 2
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 86,
+    "n_shadow": 11,
+    "error": null,
+    "at": "2026-12-15T17:02:18.165852+00:00"
+   }
   }
  },
  "alerts": {
@@ -10591,6 +10720,14 @@
    "attempts": 1,
    "sent_at": "2026-12-15T15:01:44+00:00",
    "updated_at": "2026-12-15T15:01:44+00:00"
+  },
+  "2026-12-15|slate|morning_slate": {
+   "status": "sent",
+   "kind": "morning_slate",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-15T17:03:20+00:00",
+   "updated_at": "2026-12-15T17:03:20+00:00"
   }
  },
  "clv_milestones_notified": [
