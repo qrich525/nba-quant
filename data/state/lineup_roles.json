@@ -94997,7 +94997,56 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-15T01:11:48.542498+00:00",
+    "changes": [
+     {
+      "team": "HOU",
+      "player": "Marcus Smart",
+      "event_id": "401910111",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Sengun, VanVleet OUT \u00b7 +0.9 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Sengun, VanVleet OUT \u00b7 +0.9 PTS split",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "HOU",
+      "player": "Tari Eason",
+      "event_id": "401910111",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Sengun, VanVleet OUT \u00b7 +1.3 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 Sengun, VanVleet OUT \u00b7 +1.3 PTS split",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 42,
+    "confirmed_teams": [
+     "HOU",
+     "NYK"
+    ],
+    "moves": [
+     {
+      "team": "HOU",
+      "player": "Steven Adams",
+      "event_id": "401910111",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "HOU",
+      "player": "Tari Eason",
+      "event_id": "401910111",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }

@@ -9195,6 +9195,75 @@
     "error": null,
     "at": "2026-12-15T00:57:06.890478+00:00"
    }
+  },
+  "2026-12-14|tip_2030|lineup_close": {
+   "date": "2026-12-14",
+   "wave_id": "tip_2030",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-15T01:11:48.542498+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2030",
+    "closed": 0,
+    "no_quote": 0,
+    "note": "no open ledger entries; no odds pulled",
+    "mins_to_tip": 18.2,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2030|pretip_delta",
+     "confirmed_teams": [
+      "HOU",
+      "NYK"
+     ],
+     "new_confirmed": [
+      "HOU",
+      "NYK"
+     ],
+     "official_sources": {
+      "HOU": "thescore",
+      "NYK": "thescore"
+     },
+     "tier_changes": 2,
+     "tracked_alerts": 0,
+     "props_changed": 42,
+     "changes": [
+      "Marcus Smart (HOU) SPOT_START->SPOT_START",
+      "Tari Eason (HOU) ROLE_BUMP->SPOT_START"
+     ],
+     "status_moves": [
+      "Steven Adams (HOU) STARTING->BENCH",
+      "Tari Eason (HOU) BENCH->STARTING"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "HOU",
+       "NYK"
+      ],
+      "n_injuries": 4,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 42,
+    "n_shadow": 31,
+    "error": null,
+    "at": "2026-12-15T01:11:48.542498+00:00"
+   }
   }
  },
  "alerts": {
