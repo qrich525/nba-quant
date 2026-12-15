@@ -8833,6 +8833,148 @@
     "error": null,
     "at": "2026-12-15T00:12:23.558659+00:00"
    }
+  },
+  "2026-12-14|tip_2000|pretip_delta": {
+   "date": "2026-12-14",
+   "wave_id": "tip_2000",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-15T00:27:17.543236+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_2000",
+    "games": 3,
+    "offers": 1598,
+    "gate": "WARN",
+    "guarded": [
+     "401910106",
+     "401910107",
+     "401910109",
+     "401910111",
+     "401910112",
+     "401910114"
+    ],
+    "questionable": [
+     "Alperen Sengun (HOU) QUESTIONABLE"
+    ],
+    "staked": 7,
+    "stake_total": 101.95,
+    "parlays": 1,
+    "ledger_new": 7,
+    "ledger_dup": 0,
+    "ledger_held": 5,
+    "parlays_logged": 1,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.8982,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 17684,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 376,
+     "tiers": {
+      "WATCH_LOW": 319,
+      "MODEL_ONLY": 41,
+      "STRONG_CONFLUENCE": 14,
+      "DIAMOND_HYBRID": 2
+     },
+     "shadow_new": 27,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 7,
+     "taken": 3,
+     "shadow_stake": 22.5,
+     "main_stake": 101.95,
+     "blocked": {
+      "game_cap": 1,
+      "player_cap": 3
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.018128
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "CHI",
+      "DAL",
+      "GSW",
+      "MEM",
+      "MIA",
+      "MIL"
+     ],
+     "sources": {
+      "CHI": "espn_depth",
+      "DAL": "espn_depth",
+      "GSW": "espn_depth",
+      "MEM": "espn_depth",
+      "MIA": "espn_depth",
+      "MIL": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 78,
+     "tracked": 3,
+     "spot_starts": 5
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 3,
+     "qualifying": 3,
+     "new": [
+      "Cedric Coward Under 19.5 Points"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 101,
+    "n_shadow": 31,
+    "error": null,
+    "at": "2026-12-15T00:27:17.543236+00:00"
+   }
   }
  },
  "alerts": {
@@ -9329,6 +9471,14 @@
    "attempts": 1,
    "sent_at": "2026-12-14T23:28:38+00:00",
    "updated_at": "2026-12-14T23:28:38+00:00"
+  },
+  "2026-12-14|tip_2000|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-15T00:28:07+00:00",
+   "updated_at": "2026-12-15T00:28:07+00:00"
   }
  },
  "clv_milestones_notified": [
