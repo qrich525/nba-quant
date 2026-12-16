@@ -110092,7 +110092,18 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-16T03:42:02.149487+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 0,
+    "confirmed_teams": [
+     "DEN",
+     "POR"
+    ],
+    "moves": []
+   }
   }
  }
 }
