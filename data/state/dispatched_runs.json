@@ -10393,6 +10393,138 @@
     "error": null,
     "at": "2026-12-16T00:41:56.744926+00:00"
    }
+  },
+  "2026-12-15|tip_2300|pretip_delta": {
+   "date": "2026-12-15",
+   "wave_id": "tip_2300",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-16T03:27:06.916753+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_2300",
+    "games": 1,
+    "offers": 594,
+    "gate": "WARN",
+    "guarded": [
+     "401910115"
+    ],
+    "questionable": [
+     "Toumani Camara (POR) QUESTIONABLE"
+    ],
+    "staked": 12,
+    "stake_total": 169.34,
+    "parlays": 0,
+    "ledger_new": 10,
+    "ledger_dup": 2,
+    "ledger_held": 1,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 1.0,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 17513,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 132,
+     "tiers": {
+      "WATCH_LOW": 81,
+      "MODEL_ONLY": 36,
+      "STRONG_CONFLUENCE": 11,
+      "DIAMOND_HYBRID": 4
+     },
+     "shadow_new": 5,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 10,
+     "taken": 0,
+     "shadow_stake": 0.0,
+     "main_stake": 141.71,
+     "blocked": {
+      "player_cap": 5,
+      "game_cap": 5
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.034541
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "DEN",
+      "POR"
+     ],
+     "sources": {
+      "DEN": "espn_depth",
+      "POR": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 21,
+     "tracked": 7,
+     "spot_starts": 0
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 2,
+     "qualifying": 5,
+     "new": [
+      "Nikola Jokic Under 1.5 3PM",
+      "Nikola Jokic Under 8.5 Assists",
+      "Scoot Henderson Over 2.5 Rebounds",
+      "Toumani Camara Over 4.5 Rebounds"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 55,
+    "n_shadow": 16,
+    "error": null,
+    "at": "2026-12-16T03:27:06.916753+00:00"
+   }
   }
  },
  "alerts": {
@@ -10921,6 +11053,14 @@
    "attempts": 1,
    "sent_at": "2026-12-15T17:03:20+00:00",
    "updated_at": "2026-12-15T17:03:20+00:00"
+  },
+  "2026-12-15|tip_2300|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-16T03:27:25+00:00",
+   "updated_at": "2026-12-16T03:27:25+00:00"
   }
  },
  "clv_milestones_notified": [
