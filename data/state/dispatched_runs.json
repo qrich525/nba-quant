@@ -10964,6 +10964,163 @@
     "error": null,
     "at": "2026-12-16T17:02:29.860215+00:00"
    }
+  },
+  "2026-12-16|tip_1900|pretip_delta": {
+   "date": "2026-12-16",
+   "wave_id": "tip_1900",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-16T23:27:12.661827+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_1900",
+    "games": 5,
+    "offers": 2736,
+    "gate": "WARN",
+    "guarded": [
+     "401910117",
+     "401910119",
+     "401910121",
+     "401910122",
+     "401910123",
+     "401910124",
+     "401910128"
+    ],
+    "questionable": [
+     "Victor Wembanyama (SAS) QUESTIONABLE",
+     "Isaiah Hartenstein (OKC) QUESTIONABLE",
+     "Alperen Sengun (HOU) QUESTIONABLE",
+     "Luka Doncic (LAL) QUESTIONABLE"
+    ],
+    "staked": 8,
+    "stake_total": 106.96,
+    "parlays": 1,
+    "ledger_new": 6,
+    "ledger_dup": 2,
+    "ledger_held": 1,
+    "parlays_logged": 1,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.6344,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 17305,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 1,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 630,
+     "tiers": {
+      "WATCH_LOW": 580,
+      "MODEL_ONLY": 40,
+      "STRONG_CONFLUENCE": 9,
+      "DIAMOND_HYBRID": 1
+     },
+     "shadow_new": 10,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 6,
+     "taken": 1,
+     "shadow_stake": 6.92,
+     "main_stake": 81.21,
+     "blocked": {
+      "game_cap": 5
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.021422
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "BOS",
+      "CHA",
+      "CLE",
+      "DET",
+      "GSW",
+      "IND",
+      "LAC",
+      "ORL",
+      "PHX",
+      "WAS"
+     ],
+     "sources": {
+      "BOS": "espn_depth",
+      "CHA": "espn_depth",
+      "CLE": "espn_depth",
+      "DET": "espn_depth",
+      "GSW": "espn_depth",
+      "IND": "espn_depth",
+      "LAC": "espn_depth",
+      "ORL": "espn_depth",
+      "PHX": "espn_depth",
+      "WAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 112,
+     "tracked": 8,
+     "spot_starts": 5
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 16,
+     "qualifying": 4,
+     "new": [
+      "Yaxel Lendeborg Under 20.5 Points",
+      "Yaxel Lendeborg Under 1.5 3PM",
+      "Yaxel Lendeborg Under 32.5 PRA"
+     ],
+     "downgrades": [
+      "Mitchell Robinson Under 5.5 Points (DEMOTED)"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 176,
+    "n_shadow": 58,
+    "error": null,
+    "at": "2026-12-16T23:27:12.661827+00:00"
+   }
   }
  },
  "alerts": {
@@ -11516,6 +11673,14 @@
    "attempts": 1,
    "sent_at": "2026-12-16T17:04:26+00:00",
    "updated_at": "2026-12-16T17:04:26+00:00"
+  },
+  "2026-12-16|tip_1900|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-16T23:28:28+00:00",
+   "updated_at": "2026-12-16T23:28:28+00:00"
   }
  },
  "clv_milestones_notified": [
