@@ -106851,7 +106851,81 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-16T00:41:56.744926+00:00",
+    "changes": [
+     {
+      "team": "CLE",
+      "player": "Sam Merrill",
+      "event_id": "401910115",
+      "old_tier": "ROTATION",
+      "new_tier": "SPOT_START",
+      "old_text": "",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "CLE",
+      "player": "Meleek Thomas",
+      "event_id": "401910115",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 2/10 L10",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "SAS",
+      "player": "Carter Bryant",
+      "event_id": "401910115",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Fox, Harper, Johnson, Kornet OUT \u00b7 +1.4 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 Fox, Harper, Johnson, Kornet OUT \u00b7 +1.4 PTS split",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 32,
+    "confirmed_teams": [
+     "CLE",
+     "SAS"
+    ],
+    "moves": [
+     {
+      "team": "CLE",
+      "player": "Sam Merrill",
+      "event_id": "401910115",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "CLE",
+      "player": "Meleek Thomas",
+      "event_id": "401910115",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "SAS",
+      "player": "Jordan McLaughlin",
+      "event_id": "401910115",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "SAS",
+      "player": "Carter Bryant",
+      "event_id": "401910115",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
