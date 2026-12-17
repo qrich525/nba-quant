@@ -129238,7 +129238,67 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-17T01:11:55.092368+00:00",
+    "changes": [
+     {
+      "team": "MIL",
+      "player": "Caris LeVert",
+      "event_id": "401910128",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Jaquez, Kuzma, Turner, Ament OUT \u00b7 +1.6 PTS split \u00b7 +14.7 MIN",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Jaquez, Kuzma, Turner, Ament OUT \u00b7 +1.6 PTS split \u00b7 +14.7 MIN",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIL",
+      "player": "Pete Nance",
+      "event_id": "401910128",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10 \u00b7 Jaquez, Kuzma, Turner, Ament OUT \u00b7 +1.6 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Jaquez, Kuzma, Turner, Ament OUT \u00b7 +1.6 PTS split",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIL",
+      "player": "Ousmane Dieng",
+      "event_id": "401910128",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Jaquez, Kuzma, Turner, Ament OUT \u00b7 +1.6 PTS split",
+      "new_text": "Jaquez, Kuzma, Turner, Ament OUT \u00b7 +1.6 PTS split",
+      "reason": "usual rotation; +0.0 min / +4.0 USG% with Jaime Jaquez Jr., Kyle Kuzma, Myles Turner, Nate Ament OUT",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 1,
+    "props_changed": 37,
+    "confirmed_teams": [
+     "HOU",
+     "MIL"
+    ],
+    "moves": [
+     {
+      "team": "MIL",
+      "player": "Caris LeVert",
+      "event_id": "401910128",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "MIL",
+      "player": "Ousmane Dieng",
+      "event_id": "401910128",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }
