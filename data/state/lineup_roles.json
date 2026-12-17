@@ -125491,7 +125491,137 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-17T23:42:25.790381+00:00",
+    "changes": [
+     {
+      "team": "IND",
+      "player": "T.J. McConnell",
+      "event_id": "401910130",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 0/10 L10",
+      "new_text": "Haliburton, Jackson OUT \u00b7 +0.8 PTS split",
+      "reason": "usual rotation; +0.7 min / +2.3 USG% with Tyrese Haliburton, Quenton Jackson OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "POR",
+      "player": "Jayson Kent",
+      "event_id": "401910130",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 3/10 L10",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "DAL",
+      "player": "Santi Aldama",
+      "event_id": "401910131",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Irving, Washington OUT \u00b7 +1.0 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "DAL",
+      "player": "Morez Johnson Jr.",
+      "event_id": "401910131",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Irving, Washington OUT \u00b7 +1.3 PTS split \u00b7 +7.5 MIN",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Irving, Washington OUT \u00b7 +1.3 PTS split \u00b7 +7.5 MIN",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "PHI",
+      "player": "Kentavious Caldwell-Pope",
+      "event_id": "401910131",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 3/10 L10",
+      "new_text": "Walker OUT \u00b7 +0.2 PTS split \u00b7 +4.9 MIN",
+      "reason": "usual rotation; +4.9 min / +0.2 USG% with Jabari Walker OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "PHI",
+      "player": "Tyrese Maxey",
+      "event_id": "401910131",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "STARTER",
+      "old_text": "Brown, Walker OUT \u00b7 +1.5 PTS split",
+      "new_text": "",
+      "reason": "started >= 50% of last 10",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 43,
+    "confirmed_teams": [
+     "DAL",
+     "IND",
+     "PHI",
+     "POR"
+    ],
+    "moves": [
+     {
+      "team": "IND",
+      "player": "T.J. McConnell",
+      "event_id": "401910130",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "IND",
+      "player": "Braden Smith",
+      "event_id": "401910130",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "DAL",
+      "player": "Santi Aldama",
+      "event_id": "401910131",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "DAL",
+      "player": "Morez Johnson Jr.",
+      "event_id": "401910131",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "DAL",
+      "player": "Walter Clayton Jr.",
+      "event_id": "401910131",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "DAL",
+      "player": "Zaccharie Risacher",
+      "event_id": "401910131",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "PHI",
+      "player": "Kentavious Caldwell-Pope",
+      "event_id": "401910131",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }
