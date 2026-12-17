@@ -12617,6 +12617,135 @@
     "error": null,
     "at": "2026-12-17T17:02:16.727380+00:00"
    }
+  },
+  "2026-12-17|tip_1900|pretip_delta": {
+   "date": "2026-12-17",
+   "wave_id": "tip_1900",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-17T23:27:20.057444+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_1900",
+    "games": 2,
+    "offers": 1170,
+    "gate": "WARN",
+    "guarded": [
+     "401910131",
+     "401910132"
+    ],
+    "questionable": [],
+    "staked": 5,
+    "stake_total": 70.41,
+    "parlays": 0,
+    "ledger_new": 3,
+    "ledger_dup": 2,
+    "ledger_held": 0,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 1.0,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 17025,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 1,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 262,
+     "tiers": {
+      "WATCH_LOW": 212,
+      "MODEL_ONLY": 30,
+      "STRONG_CONFLUENCE": 19,
+      "DIAMOND_HYBRID": 1
+     },
+     "shadow_new": 5,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 3,
+     "taken": 0,
+     "shadow_stake": 0.0,
+     "main_stake": 41.36,
+     "blocked": {
+      "game_cap": 3
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.039375
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "DAL",
+      "IND",
+      "PHI",
+      "POR"
+     ],
+     "sources": {
+      "DAL": "espn_depth",
+      "IND": "espn_depth",
+      "PHI": "espn_depth",
+      "POR": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 46,
+     "tracked": 4,
+     "spot_starts": 5
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 9,
+     "qualifying": 2,
+     "new": [],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 89,
+    "n_shadow": 26,
+    "error": null,
+    "at": "2026-12-17T23:27:20.057444+00:00"
+   }
   }
  },
  "alerts": {
