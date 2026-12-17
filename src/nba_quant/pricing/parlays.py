@@ -54,6 +54,8 @@ def eligible_legs(priced: pd.DataFrame, min_leg_edge: float = PARLAY_MIN_LEG_EDG
     p = priced
     guarded = p["guarded"].astype(bool) if "guarded" in p else pd.Series(False, index=p.index)
     held = p["role_hold"].fillna(False).astype(bool) if "role_hold" in p else pd.Series(False, index=p.index)
+    if "mainline_shadow" in p:                 # $0 game-line shadow picks are never parlayed either
+        held = held | p["mainline_shadow"].fillna(False).astype(bool)
     # confluence gate: LOW CONFLUENCE / BLOCKED legs are watch-only, never parlayed
     if "confluence_tier" in p:
         held = held | p["confluence_tier"].isin(["⚠️ LOW CONFLUENCE", "⛔ BLOCKED"])

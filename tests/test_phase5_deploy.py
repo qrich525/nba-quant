@@ -306,7 +306,7 @@ def test_grade_recap_waits_for_the_last_wave(tmp_path):
     assert "Daily recap" in text and "Record (W-L-VOID)" in text and "Sample: 0 / 150 live graded bets" in text
     assert "Fixture / mock odds" in text                          # fixture bets are labelled
     led = lg.load_ledger(ctx.ledger_path)
-    w = int((led["grade"] == "WIN").sum())
+    w = int((lg.live_entries(led)["grade"] == "WIN").sum())       # $0 game-line shadow rows are not bets
     assert f"<b>{w}-" in text
     # forced re-grade: recap is not sent twice
     ws.dispatch(replace(morning, force=True), "grade_clv", "wave_2030")

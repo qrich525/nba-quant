@@ -521,7 +521,13 @@ def test_wave_pipeline_end_to_end_with_dedup_and_force(tmp_path):
     assert {("h2h", "", "home"), ("totals", "", "over"), ("player_points", "Isaiah Joe", "over"),
             ("player_points", "Myles Turner", "under")} <= picks
     assert ("player_points", "Jaime Jaquez Jr.", "over") not in picks          # single book is never staked
-    assert (led["status"] == "open").all() and (led["odds_source"] == "mock").all()
+    # game lines are $0 shadow picks (HELD, GAME LINE SHADOW, pre-shadow stake kept); props are live
+    shadow = led[lg.is_mainline_shadow(led)]
+    assert set(shadow["market"]) == {"h2h", "totals"} and (shadow["stake"] == 0).all()
+    assert (pd.to_numeric(shadow["theoretical_stake"]) > 0).all()
+    live = lg.live_entries(led)
+    assert (live["market_type"] == "prop").all() and (live["status"] == "open").all()
+    assert (led["odds_source"] == "mock").all()
     assert (tmp_path / "raw" / "odds" / "2026-11-27_wave_1900_full_slate.json").exists()
     html = (tmp_path / "dist" / "index.html").read_text(encoding="utf-8")
     assert "SAMPLE ODDS" in html and "offline / fixture mode" in html and "LIVE FEEDS" not in html
@@ -534,7 +540,7 @@ def test_wave_pipeline_end_to_end_with_dedup_and_force(tmp_path):
     assert again["status"] == "skipped" and "already dispatched" in again["note"]
     # forced: runs again, but the ledger keeps one row per bet
     forced = ws.dispatch(replace_ctx(ctx, force=True), "full_slate", "wave_1900")[0]
-    assert forced["status"] == "ok" and forced["ledger_new"] == 0 and forced["ledger_dup"] == len(led)
+    assert forced["status"] == "ok" and forced["ledger_new"] == 0 and forced["ledger_dup"] == len(live)
     assert len(lg.load_ledger(ctx.ledger_path)) == len(led)
     assert json.loads(ctx.state_path.read_text())["runs"]["2026-11-27|wave_1900|full_slate"]["n_dispatches"] == 2
 
@@ -547,14 +553,14 @@ def test_wave_pipeline_end_to_end_with_dedup_and_force(tmp_path):
     assert c["closed"] == 0 and "no odds pulled" in c["note"]
     # the final pre-tipoff snapshot (T-10m of 7:30 PM) sets close + CLV
     c = ws.dispatch(replace_ctx(ctx, now=et(19, 20).to_pydatetime()), "tipoff_close", "tip_1930")[0]
-    assert c["status"] == "ok" and c["closed"] == len(led) - 1 and c["no_quote"] == 1 and not c["outside_window"]
+    assert c["status"] == "ok" and c["closed"] == len(live) - 1 and c["no_quote"] == 1 and not c["outside_window"]
     assert c["mins_to_tip"] == pytest.approx(10.0)
     led = lg.load_ledger(ctx.ledger_path).set_index("player", drop=False)
     closed = led[led["close_novig_p"].notna()]
     assert (closed["close_kind"] == "tipoff").all() and (closed["close_mins_to_tip"] == 10.0).all()
     assert led.loc["Myles Turner", "close_method"] == "no_close_quote"
-    ml = led[led.market == "h2h"].iloc[0]
-    assert ml["close_novig_source"] == "pinnacle" and ml["clv_prob"] > 0
+    ml = led[led.market == "h2h"].iloc[0]                         # the shadow game line still gets its close
+    assert ml["status"] == lg.HELD and ml["close_novig_source"] == "pinnacle" and ml["clv_prob"] > 0
     assert ml["clv_prob"] == pytest.approx(ml["close_novig_p"] - ml["entry_novig_p"])
 
     # grade (next morning)
@@ -566,7 +572,8 @@ def test_wave_pipeline_end_to_end_with_dedup_and_force(tmp_path):
     assert grades[("totals", "", "over")] == "LOSS"               # 211 < 222.5
     assert grades[("player_points", "Isaiah Joe", "over")] == "WIN"       # 22 pts
     assert grades[("player_points", "Myles Turner", "under")] == "WIN"    # 7 pts
-    assert (led["status"] == "graded").all() and led["result"].notna().all()
+    assert (lg.live_entries(led)["status"] == "graded").all() and led["result"].notna().all()
+    assert led["graded_at"].notna().all() and (led.loc[lg.is_mainline_shadow(led), "status"] == lg.HELD).all()
     # < 10 graded live bets -> CLV tab keeps the demo ledger, with a note
     payload = json.loads(ctx.payload_path.read_text(encoding="utf-8"))
     assert payload["clv"]["source"] == "demo" and f"+{len(led)} fixture/mock entries not counted" in payload["clv"]["note"]

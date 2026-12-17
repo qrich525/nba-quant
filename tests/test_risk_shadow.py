@@ -265,15 +265,16 @@ def test_pipeline_stakes_identical_with_and_without_shadow(tmp_path):
     l_on, l_off = lg.load_ledger(on.ledger_path), lg.load_ledger(off.ledger_path)
     assert list(l_on["stake"]) == list(l_off["stake"]) and list(l_on["entry_id"]) == list(l_off["entry_id"])
     assert set(rs.LEDGER_FIELDS) <= set(l_on.columns) and not set(rs.LEDGER_FIELDS) & set(l_off.columns)
-    assert r_on["risk_shadow"]["evaluated"] == len(l_on) and r_off.get("risk_shadow") is None
+    assert r_on["risk_shadow"]["evaluated"] == len(lg.live_entries(l_on)) and r_off.get("risk_shadow") is None
     state_path = ws.risk_shadow_path(on)
     assert state_path.name == "risk_shadow_ledger.json" and state_path.parent == on.state_path.parent
     state = json.loads(state_path.read_text(encoding="utf-8"))
-    assert set(state["picks"]) == set(l_on["entry_id"])
-    assert (pd.to_numeric(l_on["risk_shadow_stake"]) <= pd.to_numeric(l_on["stake"]) * 0.5 + 1e-9).all()
+    live_on = lg.live_entries(l_on)                               # $0 game-line shadow rows are never sized
+    assert set(state["picks"]) == set(live_on["entry_id"])
+    assert (pd.to_numeric(live_on["risk_shadow_stake"]) <= pd.to_numeric(live_on["stake"]) * 0.5 + 1e-9).all()
 
     g = ws.dispatch(replace_ctx(on, now=et(9, 0, day=28).to_pydatetime()), "grade_clv", "wave_1900")[0]
-    assert g["risk_shadow"]["settled"] == len(l_on)
+    assert g["risk_shadow"]["settled"] == len(live_on)
     assert g["risk_shadow"]["summary"].startswith("Uncapped Core Quant:")
     assert lg.load_ledger(on.ledger_path)["stake"].tolist() == l_on["stake"].tolist()
     runs = json.loads(on.state_path.read_text(encoding="utf-8"))["runs"]

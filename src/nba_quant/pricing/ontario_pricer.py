@@ -117,6 +117,10 @@ class PricingConfig:
     min_consensus_books: int = 2         # Ontario books needed when Pinnacle is absent
     novig_method: str = "proportional"   # proportional | shin | power
     bankroll: float = 1000.0
+    # Game lines (h2h / spreads / totals) stay priced, logged and graded, but at $0 (status HELD,
+    # gate_reason GAME LINE SHADOW) so they collect Brier / CLV data without touching live bankroll.
+    # True stakes them live again (300-pick audit: 5-18, -40% ROI).
+    mainline_live: bool = False
 
     def min_edge(self, market: str, selection: str | None = None) -> float:
         if market in MAINLINE_MARKETS:

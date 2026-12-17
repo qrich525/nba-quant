@@ -39,6 +39,12 @@ counts only ever see staked picks. Picks blocked by the risk shadow
 simulator's correlation caps stay live (the shadow never changes a stake);
 they only get ``gate_reason = "SHADOW <cap>"`` for the same audit.
 
+Game-line shadow: unless ``PricingConfig.mainline_live``, every game line
+(h2h / spreads / totals) the pricer would have staked is logged the same way,
+``stake = 0`` / ``status = "HELD"`` with ``gate_reason = "GAME LINE SHADOW"`` and
+the pre-shadow stake as ``theoretical_stake``. It is closed (CLV) and graded
+like a held prop, so Brier / CLV data keeps coming, but never counts as live.
+
 Grading: moneyline / spread / total from the final score, props from the
 player's box-score line (``PRA = PTS + REB + AST``, ``FG3M`` for threes). A
 prop on a player who did not play is ``VOID`` (refunded, result 0.5), as
@@ -87,8 +93,16 @@ WIN, LOSS, PUSH, VOID = "WIN", "LOSS", "PUSH", "VOID"
 RESULT = {WIN: 1.0, LOSS: 0.0, PUSH: 0.5, VOID: 0.5}
 HELD = "HELD"
 GATE_ROLE_UNCONFIRMED, GATE_DEMOTED, GATE_PROMOTED = "ROLE UNCONFIRMED", "DEMOTED", "PROMOTED"
+GATE_MAINLINE_SHADOW = "GAME LINE SHADOW"
 SHADOW_GATE_CAPS = ("player_cap", "game_cap", "team_direction_cap")
 CLOSE_TIPOFF, CLOSE_PROVISIONAL = "tipoff", "provisional"
+
+
+def is_mainline_shadow(ledger: pd.DataFrame) -> pd.Series:
+    """True for $0 game-line shadow rows (HELD, ``gate_reason = "GAME LINE SHADOW"``)."""
+    if ledger is None or not len(ledger) or "gate_reason" not in ledger:
+        return pd.Series(False, index=getattr(ledger, "index", None), dtype=bool)
+    return is_held(ledger) & ledger["gate_reason"].astype(str).eq(GATE_MAINLINE_SHADOW)
 
 
 def is_held(ledger: pd.DataFrame) -> pd.Series:
@@ -287,11 +301,34 @@ def gate_hold_reason(r: dict) -> str | None:
 
 
 def held_candidates(priced: pd.DataFrame) -> pd.DataFrame:
-    """Actionable props the pricer would have staked that the Risk Gate held at $0.00.
+    """Actionable props the pricer would have staked that the Risk Gate held at $0.00, plus game
+    lines staked at $0 as shadow picks (``mainline_shadow``; injury-guarded games left out).
 
     Adds ``gate_reason`` and ``theoretical_stake`` (the pre-gate stake, when known)."""
     if priced is None or priced.empty:
         return pd.DataFrame()
+    parts = [x for x in (_prop_holds(priced), _mainline_shadow_holds(priced)) if len(x)]
+    if not parts:
+        return pd.DataFrame()
+    return parts[0] if len(parts) == 1 else pd.concat(parts, ignore_index=True)
+
+
+def _mainline_shadow_holds(priced: pd.DataFrame) -> pd.DataFrame:
+    if "mainline_shadow" not in priced:
+        return pd.DataFrame()
+    m = priced[priced["mainline_shadow"].fillna(False).astype(bool)]
+    if "guarded" in m:
+        m = m[~m["guarded"].fillna(False).astype(bool)]
+    if m.empty:
+        return pd.DataFrame()
+    m = m.copy()
+    m["gate_reason"] = GATE_MAINLINE_SHADOW
+    m["theoretical_stake"] = pd.to_numeric(m["stake_pre_shadow"], errors="coerce") \
+        if "stake_pre_shadow" in m else np.nan
+    return m
+
+
+def _prop_holds(priced: pd.DataFrame) -> pd.DataFrame:
     p = priced[(priced.get("market_type") == "prop") & (pd.to_numeric(priced["stake"], errors="coerce").fillna(0) <= 0)]
     if "edge_flag" in p:
         from nba_quant.pricing.ontario_pricer import FLAG_OK
@@ -312,8 +349,8 @@ def held_candidates(priced: pd.DataFrame) -> pd.DataFrame:
 
 def log_held(ledger: pd.DataFrame, priced: pd.DataFrame, *, slate_date: str, wave_id: str,
              event_ids, placed_at: datetime, odds_source: str) -> tuple[pd.DataFrame, int]:
-    """Append Risk-Gate held props in ``event_ids`` as ``stake = 0`` / ``status = "HELD"`` rows
-    (deduplicated by ``entry_id``). Returns (ledger, n_new)."""
+    """Append Risk-Gate held props and game-line shadow picks in ``event_ids`` as ``stake = 0`` /
+    ``status = "HELD"`` rows (deduplicated by ``entry_id``). Returns (ledger, n_new)."""
     ledger = empty_ledger() if ledger is None else ledger
     held = held_candidates(priced)
     if held.empty:

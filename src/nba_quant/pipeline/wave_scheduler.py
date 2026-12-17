@@ -603,23 +603,27 @@ def _log_units(wave: dict, games: pd.DataFrame, per_tip: bool) -> list[tuple[str
 
 
 def reconcile_export(props: list[dict], led: pd.DataFrame, date_s: str) -> list[dict]:
-    """Tie the exported staked props to the ledger: a staked row that is in the ledger carries its
-    ``entryId``; one that is not (the same pick was logged earlier at another line) goes out at $0, so
-    Prop Tracker never books a second, never-graded Core Quant pick for it."""
+    """Keep Prop Tracker's Core Quant book 1:1 with the ledger: a staked row whose pick is a live
+    ledger entry carries that ``entryId`` and ``ledgerCommitted: True``; any other staked row goes out
+    at $0 with ``ledgerCommitted: False`` (logged earlier at another line, or never written to the
+    ledger), so Prop Tracker never books a Core Quant pick nba-quant does not grade."""
     if not props:
         return props
     live = lg.live_entries(led) if led is not None and len(led) else None
-    have = set(live.loc[live["slate_date"].astype(str) == date_s, "entry_id"].astype(str)) if live is not None else set()
+    day = live[live["slate_date"].astype(str) == date_s] if live is not None else None
+    have = set(day["entry_id"].astype(str)) if day is not None else set()
+    picks = lg.logged_picks(day, date_s) if day is not None else set()
     out = []
     for r in props:
-        if (r.get("stake") or 0) > 0 and not r.get("entryId"):
-            eid = lg.entry_id(date_s, r.get("eventId"), r.get("market"), r.get("player"), r.get("selection"),
-                              r.get("line"))
+        if (r.get("stake") or 0) > 0:
+            eid = r.get("entryId") or lg.entry_id(date_s, r.get("eventId"), r.get("market"), r.get("player"),
+                                                  r.get("selection"), r.get("line"))
             if eid in have:
-                r = {**r, "entryId": eid}
+                r = {**r, "entryId": eid, "ledgerCommitted": True}
             else:
-                note = "Logged earlier at another line, $0 here"
-                r = {**r, "stake": 0.0,
+                pk = lg.pick_ident(date_s, r.get("eventId"), r.get("market"), r.get("player"), r.get("selection"))
+                note = "Logged earlier at another line, $0 here" if pk in picks else "Not in the ledger, $0 here"
+                r = {**r, "stake": 0.0, "ledgerCommitted": False,
                      "roleBumpText": f"{r['roleBumpText']} · {note}" if r.get("roleBumpText") else note}
         out.append(r)
     return out
@@ -688,7 +692,8 @@ def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: s
         for uid, uids in units:
             led, a, b = lg.log_entries(led, final, slate_date=date_s, wave_id=uid,
                                        event_ids=uids, placed_at=ctx.now, odds_source=src)
-            # Risk-Gate holds (ROLE UNCONFIRMED / DEMOTED / PROMOTED): stake 0, status HELD, graded for the gate audit
+            # Risk-Gate holds (ROLE UNCONFIRMED / DEMOTED / PROMOTED) and game-line shadow picks:
+            # stake 0, status HELD, graded for the gate audit / Brier + CLV
             led, c = lg.log_held(led, final, slate_date=date_s, wave_id=uid, event_ids=uids,
                                  placed_at=ctx.now, odds_source=src)
             n_new, n_dup, n_held = n_new + a, n_dup + b, n_held + c
@@ -699,7 +704,7 @@ def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: s
         if n_par:
             lg.save_parlays(pled, parlay_ledger_path(ctx))
     hybrid = _run_hybrid(ctx, slate, final, feed, wave, wave_ids, date_s, src, log=log, units=units)
-    if log and hybrid.get("export_props"):
+    if hybrid.get("export_props"):                     # also when nothing was logged: then nothing is staked
         hybrid["export_props"] = reconcile_export(hybrid["export_props"], led, date_s)
     role_snapshot = _save_role_snapshot(ctx, slate, kp, feed, projected, final, wave,
                                         hybrid.get("export_props") or [], mode=snapshot_mode or run_type)
@@ -915,7 +920,11 @@ def _close_odds(ctx: RunContext, games: pd.DataFrame, unit: dict, mode: str, kin
     """Pull one odds snapshot for ``unit``'s events with open live entries and close them (``kind``)."""
     ids = [str(e) for e in unit["event_ids"]]
     led = lg.load_ledger(ctx.ledger_path)
-    open_ids = set(led.loc[led["status"].isin(["open", "closed"]) & led["event_id"].astype(str).isin(ids),
+    # live entries, plus ungraded $0 game-line shadow picks (their CLV comes from the featured-market
+    # pull every snapshot makes anyway; they never add prop events)
+    pending = led["status"].isin(["open", "closed"]) | (lg.is_mainline_shadow(led) & led["graded_at"].isna()) \
+        if len(led) else None
+    open_ids = set(led.loc[pending & led["event_id"].astype(str).isin(ids),
                            "event_id"].astype(str)) if len(led) else set()
     if not open_ids:
         return {"mode": mode, "wave_id": unit["wave_id"], "closed": 0, "no_quote": 0,
@@ -1296,7 +1305,7 @@ def run_grade_clv(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
         from nba_quant.export.prop_tracker_sync import prop_row
         mine = lg.live_entries(led)
         mine = mine[(mine["market_type"] == "prop") & mine["event_id"].astype(str).isin(wave_ids)]
-        export_props = [prop_row(r) for r in mine.to_dict(orient="records")]
+        export_props = [{**prop_row(r), "ledgerCommitted": True} for r in mine.to_dict(orient="records")]
     return {"mode": "grade_clv", "wave_id": wave["wave_id"], "graded": n, "parlays_graded": n_par,
             "grades": w["grade"].value_counts().to_dict(), "not_final": pending,
             "mean_clv_prob": round(float(pd.to_numeric(w["clv_prob"], errors="coerce").mean()), 4)

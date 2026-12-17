@@ -27,6 +27,10 @@ Payload (``schemaVersion`` 1)::
       "shadowPicks": [ShadowPick, ...]
     }
 
+A staked prop row also carries ``ledgerCommitted``: True only when it is a live entry of
+``predictions_ledger.jsonl`` (set by ``wave_scheduler.reconcile_export`` and on ``grade_clv``);
+Prop Tracker books Core Quant picks from those rows alone, so its Core book stays 1:1 with the ledger.
+
 See :func:`prop_row`, :func:`shadow_pick` and
 ``nba_quant.pipeline.hybrid_ledger.shadow_summary`` for the field lists.
 """

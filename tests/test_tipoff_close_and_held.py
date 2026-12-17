@@ -294,3 +294,61 @@ def test_shadow_correlation_cap_tags_gate_reason_without_touching_the_live_stake
     assert out.loc["a", "gate_reason"] == "SHADOW player_cap"
     assert out.loc["b", "gate_reason"] is None and out.loc["c", "gate_reason"] is None
     assert (out["stake"] == 10.0).all() and (out["status"] == "open").all()
+
+
+# --------------------------------------------------------------------------- #
+# Game lines: $0 shadow picks (300-pick audit: 5-18, -40% ROI)
+from datetime import datetime, timezone  # noqa: E402
+# --------------------------------------------------------------------------- #
+def _mainline_priced():
+    from nba_quant.pricing.ontario_pricer import FLAG_OK
+    base = {"event_id": "g1", "game_label": "A @ B", "player": "", "team": "B", "line": None, "best_book": "fanduel",
+            "best_american": 120.0, "best_decimal": 2.2, "novig_p": 0.45, "novig_source": "pinnacle",
+            "model_p_raw": 0.55, "model_p": 0.48, "edge": 0.056, "kelly_frac": 0.01, "edge_flag": FLAG_OK,
+            "risk_flag": "", "approved": True, "role_status": ""}
+    return pd.DataFrame([
+        {**base, "market": "h2h", "market_type": "mainline", "selection": "home", "stake": 9.5},
+        {**base, "market": "totals", "market_type": "mainline", "selection": "over", "line": 221.5, "stake": 0.0},
+        {**base, "market": "player_points", "market_type": "prop", "player": "P One", "selection": "under",
+         "line": 20.5, "stake": 12.0, "role_status": "REGULAR"},
+    ])
+
+
+def test_game_lines_are_staked_at_zero_as_shadow_picks():
+    from nba_quant.pricing import risk_gate as rg
+    from nba_quant.pricing.ontario_pricer import PricingConfig
+    out = rg.apply_mainline_shadow(_mainline_priced(), PricingConfig())
+    h2h, total, prop = out.iloc[0], out.iloc[1], out.iloc[2]
+    assert h2h["stake"] == 0.0 and h2h["kelly_frac"] == 0.0 and not h2h["approved"]
+    assert h2h["mainline_shadow"] and h2h["stake_pre_shadow"] == 9.5 and h2h["risk_flag"] == rg.MAINLINE_SHADOW_FLAG
+    assert not total["mainline_shadow"]                       # never staked: not a shadow pick
+    assert prop["stake"] == 12.0 and not prop["mainline_shadow"]  # props untouched
+    live = rg.apply_mainline_shadow(_mainline_priced(), PricingConfig(mainline_live=True))
+    assert live.iloc[0]["stake"] == 9.5 and not live["mainline_shadow"].any()
+
+
+def test_game_line_shadow_is_logged_held_graded_and_never_live():
+    from nba_quant.pricing import parlays as par
+    from nba_quant.pricing import risk_gate as rg
+    priced = rg.apply_mainline_shadow(_mainline_priced())
+    assert "h2h" not in set(par.eligible_legs(priced.assign(guarded=False))["market"])   # never parlayed
+    led, n_new, _ = lg.log_entries(None, priced, slate_date="2026-12-17", wave_id="tip_1900", event_ids=["g1"],
+                                   placed_at=datetime(2026, 12, 17, 17, tzinfo=timezone.utc), odds_source="live")
+    led, n_held = lg.log_held(led, priced, slate_date="2026-12-17", wave_id="tip_1900", event_ids=["g1"],
+                              placed_at=datetime(2026, 12, 17, 17, tzinfo=timezone.utc), odds_source="live")
+    assert n_new == 1 and n_held == 1
+    sh = led[lg.is_mainline_shadow(led)].iloc[0]
+    assert sh["market"] == "h2h" and sh["stake"] == 0.0 and sh["status"] == lg.HELD
+    assert sh["gate_reason"] == lg.GATE_MAINLINE_SHADOW and sh["theoretical_stake"] == 9.5
+    assert list(lg.live_entries(led)["market"]) == ["player_points"]
+    assert lg.ledger_counts(led)["n"] == 1 and lg.ledger_counts(led)["held"] == 1
+    # guarded games: the guard's $0, not a shadow pick
+    _, n_guarded = lg.log_held(None, priced.assign(guarded=True), slate_date="2026-12-17", wave_id="tip_1900",
+                               event_ids=["g1"], placed_at=datetime(2026, 12, 17, 17, tzinfo=timezone.utc),
+                               odds_source="live")
+    assert n_guarded == 0
+    final = {"g1": {"away": "A", "home": "B", "away_pts": 100.0, "home_pts": 110.0, "completed": True,
+                    "players": {}}}
+    graded, n = lg.grade_entries(led, final, now=datetime(2026, 12, 18, 5, tzinfo=timezone.utc))
+    sh = graded[lg.is_mainline_shadow(graded)].iloc[0]
+    assert sh["grade"] == "WIN" and sh["status"] == lg.HELD and sh["graded_at"] is not None

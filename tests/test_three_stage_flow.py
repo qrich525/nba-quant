@@ -320,7 +320,7 @@ def test_pretip_delta_without_changes_stays_silent(tmp_path):
 def test_lineup_close_retiers_and_takes_the_true_tipoff_close(tmp_path):
     ws.dispatch(flow_ctx(tmp_path, (13, 0), alerts=False), "morning_slate")
     ws.dispatch(flow_ctx(tmp_path, (18, 57), alerts=False), "pretip_delta", "tip_1930")
-    n_open = len(lg.load_ledger(tmp_path / "ledger" / "predictions_ledger.jsonl"))
+    n_open = len(lg.live_entries(lg.load_ledger(tmp_path / "ledger" / "predictions_ledger.jsonl")))
     calls = []
 
     def lineups_fn(ctx, g, inj):
@@ -402,9 +402,24 @@ def test_reconcile_export_ties_staked_rows_to_the_ledger():
            "entryId": None, "roleBumpText": None}
     same, moved, unstaked = ws.reconcile_export(
         [{**row, "line": 25.5}, {**row, "line": 26.5}, {**row, "line": 27.5, "stake": 0.0}], led, "2026-12-14")
-    assert same["entryId"] == led.iloc[0]["entry_id"] and same["stake"] == 10.0
+    assert same["entryId"] == led.iloc[0]["entry_id"] and same["stake"] == 10.0 and same["ledgerCommitted"] is True
     assert moved["stake"] == 0.0 and moved["entryId"] is None and "another line" in moved["roleBumpText"]
-    assert unstaked["stake"] == 0.0 and unstaked["entryId"] is None
+    assert moved["ledgerCommitted"] is False
+    assert unstaked["stake"] == 0.0 and unstaked["entryId"] is None and "ledgerCommitted" not in unstaked
+
+
+def test_reconcile_export_zeroes_staked_rows_never_written_to_the_ledger():
+    # a staked prop the ledger never logged (e.g. a priced-only run) never reaches Prop Tracker's Core book,
+    # even when it already carries an entryId
+    led, _, _ = lg.log_entries(None, _priced(25.5), slate_date="2026-12-14", wave_id="tip_1900", event_ids=["e1"],
+                               placed_at=et(12, 0), odds_source="live")
+    ghost = {"eventId": "e1", "market": "player_rebounds", "player": "Josh Hart", "selection": "under", "line": 9.5,
+             "stake": 12.0, "entryId": "deadbeefdeadbeef", "roleBumpText": "REGULAR"}
+    (out,) = ws.reconcile_export([ghost], led, "2026-12-14")
+    assert out["stake"] == 0.0 and out["ledgerCommitted"] is False
+    assert out["roleBumpText"] == "REGULAR · Not in the ledger, $0 here"
+    (none_logged,) = ws.reconcile_export([ghost], lg.empty_ledger(), "2026-12-14")
+    assert none_logged["stake"] == 0.0 and none_logged["ledgerCommitted"] is False
 
 
 def test_select_props_always_sends_staked_props_past_the_cap():

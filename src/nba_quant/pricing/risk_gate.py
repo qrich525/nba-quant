@@ -41,7 +41,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-from nba_quant.pricing.ontario_pricer import (LIQUID_SOURCES, PricingConfig, apply_slate_cap)
+from nba_quant.pricing.ontario_pricer import (LIQUID_SOURCES, MAINLINE_MARKETS, PricingConfig, apply_slate_cap)
 
 PASS, WARN, FAIL = "PASS", "WARN", "FAIL"
 _RANK = {PASS: 0, WARN: 1, FAIL: 2}
@@ -217,6 +217,32 @@ def apply_guards(priced: pd.DataFrame, guards: pd.DataFrame | None) -> pd.DataFr
 
 
 ROLE_HOLD_FLAG = "⚠️ ROLE UNCONFIRMED"
+MAINLINE_SHADOW_FLAG = "🌗 GAME LINE SHADOW ($0)"
+
+
+def apply_mainline_shadow(priced: pd.DataFrame, cfg: PricingConfig = PricingConfig()) -> pd.DataFrame:
+    """Unless ``cfg.mainline_live``, stake every game line (h2h / spreads / totals) at $0.00 and keep it
+    out of parlays. ``mainline_shadow`` marks the rows that would have been staked and ``stake_pre_shadow``
+    keeps that stake, so the ledger logs them as $0 HELD shadow picks (graded, closed, never live)."""
+    out = priced.copy()
+    out["mainline_shadow"] = False
+    out["stake_pre_shadow"] = 0.0
+    if out.empty or cfg.mainline_live:
+        return out
+    if "market_type" in out:
+        mainline = out["market_type"].eq("mainline")
+    else:
+        mainline = out["market"].isin(MAINLINE_MARKETS)
+    st = pd.to_numeric(out["stake"], errors="coerce").fillna(0.0)
+    shadow = mainline & (st > 0)
+    if shadow.any():
+        out.loc[shadow, "stake_pre_shadow"] = st[shadow]
+        out.loc[shadow, "mainline_shadow"] = True
+        out.loc[shadow, ["stake", "kelly_frac"]] = 0.0
+        out.loc[shadow, "risk_flag"] = MAINLINE_SHADOW_FLAG
+        if "approved" in out:
+            out.loc[shadow, "approved"] = False
+    return out
 
 
 def apply_role_hold(priced: pd.DataFrame) -> pd.DataFrame:
@@ -363,8 +389,8 @@ def evaluate_slate(priced: pd.DataFrame, *, cfg: PricingConfig = PricingConfig()
 def finalize_slate(priced: pd.DataFrame, *, cfg: PricingConfig = PricingConfig(),
                    gate: GateConfig = GateConfig(), guards: pd.DataFrame | None = None,
                    **evaluate_kwargs) -> tuple[pd.DataFrame, dict]:
-    """Guards -> slate cap -> gate. A FAIL zeroes every stake."""
-    out = apply_guards(apply_role_hold(priced), guards)
+    """Game-line shadow -> guards -> slate cap -> gate. A FAIL zeroes every stake."""
+    out = apply_guards(apply_role_hold(apply_mainline_shadow(priced, cfg)), guards)
     out = apply_slate_cap(out, cfg)
     result = evaluate_slate(out, cfg=cfg, gate=gate, guards=guards, **evaluate_kwargs)
     if result["status"] == FAIL and len(out):
