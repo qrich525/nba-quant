@@ -12037,6 +12037,68 @@
     "error": null,
     "at": "2026-12-17T01:57:01.725939+00:00"
    }
+  },
+  "2026-12-16|tip_2130|lineup_close": {
+   "date": "2026-12-16",
+   "wave_id": "tip_2130",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-17T02:11:58.944246+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2130",
+    "closed": 15,
+    "no_quote": 4,
+    "mean_clv_prob": 0.0038,
+    "methods": {
+     "exact_line": 14,
+     "no_close_quote": 4,
+     "line_shift_normal": 1
+    },
+    "prop_events": 1,
+    "credits_used": 16,
+    "credits_remaining": 17103,
+    "mins_to_tip": 18.0,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2130|pretip_delta",
+     "confirmed_teams": [
+      "LAL",
+      "MIN"
+     ],
+     "new_confirmed": [
+      "LAL",
+      "MIN"
+     ],
+     "official_sources": {
+      "MIN": "thescore",
+      "LAL": "thescore"
+     },
+     "tier_changes": 0,
+     "tracked_alerts": 0,
+     "props_changed": 0,
+     "changes": [],
+     "status_moves": [],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "LAL",
+       "MIN"
+      ],
+      "n_injuries": 7,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
