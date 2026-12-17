@@ -126794,7 +126794,98 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-17T00:41:46.169516+00:00",
+    "changes": [
+     {
+      "team": "UTA",
+      "player": "Svi Mykhailiuk",
+      "event_id": "401910124",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 Peterson, Green OUT \u00b7 +0.8 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 Peterson, Green OUT \u00b7 +0.8 PTS split",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MEM",
+      "player": "Cam Spencer",
+      "event_id": "401910125",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 3/10 L10 \u00b7 Jerome OUT \u00b7 +1.3 PTS split \u00b7 +4.8 MIN",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10 \u00b7 Jerome OUT \u00b7 +1.3 PTS split \u00b7 +4.8 MIN",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "SAC",
+      "player": "Precious Achiuwa",
+      "event_id": "401910127",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 2/10 L10",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "OKC",
+      "player": "Alex Caruso",
+      "event_id": "401910127",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 3/10 L10 \u00b7 Hartenstein OUT \u00b7 +0.3 PTS split \u00b7 +4.1 MIN",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10 \u00b7 Hartenstein OUT \u00b7 +0.3 PTS split \u00b7 +4.1 MIN",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 64,
+    "confirmed_teams": [
+     "CHI",
+     "MEM",
+     "MIA",
+     "NOP",
+     "NYK",
+     "OKC",
+     "SAC",
+     "UTA"
+    ],
+    "moves": [
+     {
+      "team": "UTA",
+      "player": "Jaren Jackson Jr.",
+      "event_id": "401910124",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "UTA",
+      "player": "Ace Bailey",
+      "event_id": "401910124",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "SAC",
+      "player": "Zach LaVine",
+      "event_id": "401910127",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "SAC",
+      "player": "Precious Achiuwa",
+      "event_id": "401910127",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }
