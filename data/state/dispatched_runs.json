@@ -11376,6 +11376,84 @@
     "error": null,
     "at": "2026-12-16T23:56:35.965465+00:00"
    }
+  },
+  "2026-12-16|tip_1930|lineup_close": {
+   "date": "2026-12-16",
+   "wave_id": "tip_1930",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-17T00:11:56.019206+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1930",
+    "closed": 0,
+    "no_quote": 0,
+    "note": "no open ledger entries; no odds pulled",
+    "mins_to_tip": 18.1,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1930|pretip_delta",
+     "confirmed_teams": [
+      "BKN",
+      "DAL",
+      "SAS",
+      "TOR"
+     ],
+     "new_confirmed": [
+      "BKN",
+      "DAL",
+      "SAS",
+      "TOR"
+     ],
+     "official_sources": {
+      "BKN": "thescore",
+      "DAL": "thescore",
+      "TOR": "thescore",
+      "SAS": "thescore"
+     },
+     "tier_changes": 1,
+     "tracked_alerts": 0,
+     "props_changed": 54,
+     "changes": [
+      "Morez Johnson Jr. (DAL) ROTATION->SPOT_START"
+     ],
+     "status_moves": [
+      "Santi Aldama (DAL) STARTING->BENCH",
+      "Morez Johnson Jr. (DAL) BENCH->STARTING",
+      "Ja'Kobe Walter (TOR) STARTING->BENCH",
+      "Allen Graves (TOR) BENCH->STARTING"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "BKN",
+       "DAL",
+       "SAS",
+       "TOR"
+      ],
+      "n_injuries": 17,
+      "matched_games": 2,
+      "requests": 8,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 54,
+    "n_shadow": 58,
+    "error": null,
+    "at": "2026-12-17T00:11:56.019206+00:00"
+   }
   }
  },
  "alerts": {

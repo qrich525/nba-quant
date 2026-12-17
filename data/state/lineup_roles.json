@@ -117880,7 +117880,61 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-17T00:11:56.019206+00:00",
+    "changes": [
+     {
+      "team": "DAL",
+      "player": "Morez Johnson Jr.",
+      "event_id": "401910122",
+      "old_tier": "ROTATION",
+      "new_tier": "SPOT_START",
+      "old_text": "",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 Washington OUT \u00b7 +0.3 PTS split",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 54,
+    "confirmed_teams": [
+     "BKN",
+     "DAL",
+     "SAS",
+     "TOR"
+    ],
+    "moves": [
+     {
+      "team": "DAL",
+      "player": "Santi Aldama",
+      "event_id": "401910122",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "DAL",
+      "player": "Morez Johnson Jr.",
+      "event_id": "401910122",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "TOR",
+      "player": "Ja'Kobe Walter",
+      "event_id": "401910123",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "TOR",
+      "player": "Allen Graves",
+      "event_id": "401910123",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
