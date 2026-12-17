@@ -102674,7 +102674,107 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-17T02:42:17.837836+00:00",
+    "changes": [
+     {
+      "team": "MIN",
+      "player": "Rudy Gobert",
+      "event_id": "401910129",
+      "old_tier": "STARTER",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "",
+      "new_text": "Shannon, Hyland, Beringer OUT \u00b7 +1.7 PTS split",
+      "reason": "usual starter; +0.7 min / +2.3 USG% with Terrence Shannon Jr., Bones Hyland, Joan Beringer OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIN",
+      "player": "Trey Lyles",
+      "event_id": "401910129",
+      "old_tier": "ROTATION",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "",
+      "new_text": "Shannon, Hyland, Beringer OUT \u00b7 +1.3 PTS split",
+      "reason": "usual rotation; +0.0 min / +2.5 USG% with Terrence Shannon Jr., Bones Hyland, Joan Beringer OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIN",
+      "player": "Ayo Dosunmu",
+      "event_id": "401910129",
+      "old_tier": "STARTER",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "",
+      "new_text": "Shannon, Hyland, Beringer OUT \u00b7 +2.8 PTS split",
+      "reason": "usual starter; +0.0 min / +3.4 USG% with Terrence Shannon Jr., Bones Hyland, Joan Beringer OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIN",
+      "player": "Jaden McDaniels",
+      "event_id": "401910129",
+      "old_tier": "STARTER",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "",
+      "new_text": "Shannon, Hyland, Beringer OUT \u00b7 +2.6 PTS split",
+      "reason": "usual starter; +0.3 min / +3.3 USG% with Terrence Shannon Jr., Bones Hyland, Joan Beringer OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIN",
+      "player": "LaMelo Ball",
+      "event_id": "401910129",
+      "old_tier": "STARTER",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "",
+      "new_text": "Shannon, Hyland, Beringer OUT \u00b7 +2.8 PTS split",
+      "reason": "usual starter; +0.8 min / +4.4 USG% with Terrence Shannon Jr., Bones Hyland, Joan Beringer OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIN",
+      "player": "Jonathan Kuminga",
+      "event_id": "401910129",
+      "old_tier": "STARTER",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "",
+      "new_text": "Shannon, Hyland, Beringer OUT \u00b7 +2.3 PTS split",
+      "reason": "usual starter; +0.0 min / +3.5 USG% with Terrence Shannon Jr., Bones Hyland, Joan Beringer OUT",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 2,
+    "props_changed": 12,
+    "confirmed_teams": [
+     "LAL",
+     "MIN"
+    ],
+    "moves": [
+     {
+      "team": "MIN",
+      "player": "Terrence Shannon Jr.",
+      "event_id": "401910129",
+      "from": "BENCH",
+      "to": "OUT"
+     },
+     {
+      "team": "MIN",
+      "player": "Bones Hyland",
+      "event_id": "401910129",
+      "from": "BENCH",
+      "to": "OUT"
+     },
+     {
+      "team": "MIN",
+      "player": "Joan Beringer",
+      "event_id": "401910129",
+      "from": "BENCH",
+      "to": "OUT"
+     }
+    ]
+   }
   },
   "2026-12-16|tip_1900|pretip_delta": {
    "date": "2026-12-16",

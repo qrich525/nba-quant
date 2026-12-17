@@ -12099,6 +12099,88 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-12-16|tip_2147|lineup_close": {
+   "date": "2026-12-16",
+   "wave_id": "tip_2147",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-17T02:42:17.837836+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2147",
+    "closed": 16,
+    "no_quote": 3,
+    "mean_clv_prob": 0.0191,
+    "methods": {
+     "exact_line": 14,
+     "no_close_quote": 3,
+     "line_shift_normal": 2
+    },
+    "prop_events": 1,
+    "credits_used": 16,
+    "credits_remaining": 17087,
+    "mins_to_tip": 4.7,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "slate|morning_slate",
+     "confirmed_teams": [
+      "LAL",
+      "MIN"
+     ],
+     "new_confirmed": [
+      "LAL",
+      "MIN"
+     ],
+     "official_sources": {
+      "MIN": "thescore",
+      "LAL": "thescore"
+     },
+     "tier_changes": 6,
+     "tracked_alerts": 2,
+     "props_changed": 12,
+     "changes": [
+      "Rudy Gobert (MIN) STARTER->ROLE_BUMP",
+      "Trey Lyles (MIN) ROTATION->ROLE_BUMP",
+      "Ayo Dosunmu (MIN) STARTER->ROLE_BUMP",
+      "Jaden McDaniels (MIN) STARTER->ROLE_BUMP",
+      "LaMelo Ball (MIN) STARTER->ROLE_BUMP",
+      "Jonathan Kuminga (MIN) STARTER->ROLE_BUMP"
+     ],
+     "status_moves": [
+      "Terrence Shannon Jr. (MIN) BENCH->OUT",
+      "Bones Hyland (MIN) BENCH->OUT",
+      "Joan Beringer (MIN) BENCH->OUT"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "LAL",
+       "MIN"
+      ],
+      "n_injuries": 7,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": true
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 34,
+    "n_shadow": 64,
+    "error": null,
+    "at": "2026-12-17T02:42:17.837836+00:00"
+   }
   }
  },
  "alerts": {
@@ -12675,6 +12757,14 @@
    "attempts": 1,
    "sent_at": "2026-12-17T01:12:01+00:00",
    "updated_at": "2026-12-17T01:12:01+00:00"
+  },
+  "2026-12-16|tip_2147|role_update": {
+   "status": "sent",
+   "kind": "role_update",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-17T02:42:25+00:00",
+   "updated_at": "2026-12-17T02:42:25+00:00"
   }
  },
  "clv_milestones_notified": [
