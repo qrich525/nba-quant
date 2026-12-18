@@ -128753,7 +128753,92 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-18T01:42:13.631347+00:00",
+    "changes": [
+     {
+      "team": "ATL",
+      "player": "Luguentz Dort",
+      "event_id": "401910132",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Johnson OUT \u00b7 +0.8 PTS split \u00b7 +3.3 MIN",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Johnson OUT \u00b7 +0.8 PTS split \u00b7 +3.3 MIN",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "ATL",
+      "player": "Aaron Wiggins",
+      "event_id": "401910132",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Johnson OUT \u00b7 +1.1 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Johnson OUT \u00b7 +1.1 PTS split",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "ATL",
+      "player": "Zuby Ejiofor",
+      "event_id": "401910132",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 Johnson OUT \u00b7 +0.5 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "DEN",
+      "player": "Trevon Brazile",
+      "event_id": "401910132",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 55,
+    "confirmed_teams": [
+     "ATL",
+     "DEN"
+    ],
+    "moves": [
+     {
+      "team": "ATL",
+      "player": "Luguentz Dort",
+      "event_id": "401910132",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "ATL",
+      "player": "Aaron Wiggins",
+      "event_id": "401910132",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "ATL",
+      "player": "Onyeka Okongwu",
+      "event_id": "401910132",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "ATL",
+      "player": "Zuby Ejiofor",
+      "event_id": "401910132",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }
