@@ -116570,7 +116570,65 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-18T23:42:34.182098+00:00",
+    "changes": [
+     {
+      "team": "WAS",
+      "player": "Will Riley",
+      "event_id": "401910135",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 Davis OUT \u00b7 +0.7 PTS split \u00b7 +3.3 MIN",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 Davis OUT \u00b7 +0.7 PTS split \u00b7 +3.3 MIN",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "TOR",
+      "player": "Jamal Shead",
+      "event_id": "401910139",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Barnes, Battle OUT \u00b7 +1.4 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Barnes, Battle OUT \u00b7 +1.4 PTS split",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 111,
+    "confirmed_teams": [
+     "GSW",
+     "NYK",
+     "TOR",
+     "WAS"
+    ],
+    "moves": [
+     {
+      "team": "TOR",
+      "player": "Jamal Shead",
+      "event_id": "401910139",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "TOR",
+      "player": "Ja'Kobe Walter",
+      "event_id": "401910139",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "TOR",
+      "player": "Allen Graves",
+      "event_id": "401910139",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
