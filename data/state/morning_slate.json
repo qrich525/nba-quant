@@ -1,69 +1,5 @@
 {
  "dates": {
-  "2026-12-15": {
-   "saved_at": "2026-12-15T17:02:18.165852+00:00",
-   "event_ids": [
-    "401910115",
-    "401910116"
-   ],
-   "odds_source": "live",
-   "picks": [
-    {
-     "label": "Nikola Jokic Under 45.5 PRA",
-     "game": "DEN @ POR",
-     "book": "FanDuel ON",
-     "american": -120,
-     "edge": 0.04836289309053288,
-     "stake": 14.5,
-     "kelly_frac": 0.014508867927159844,
-     "market_type": "prop",
-     "role": "REGULAR",
-     "confluence_score": 5.0,
-     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
-     "confluence_badge": "5.0/5 \ud83d\udd25",
-     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 88 role games",
-     "key": "401910116|player_points_rebounds_assists|Nikola Jokic|under",
-     "event_id": "401910116",
-     "market": "player_points_rebounds_assists",
-     "player": "Nikola Jokic",
-     "team": "DEN",
-     "selection": "under",
-     "line": 45.5,
-     "hybrid_score": 86.5,
-     "why": [
-      "core",
-      "diamond"
-     ]
-    },
-    {
-     "label": "Nikola Jokic Under 11.5 Rebounds",
-     "game": "DEN @ POR",
-     "book": "BetRivers ON",
-     "american": -113,
-     "edge": 0.07330193966672871,
-     "stake": 15.0,
-     "kelly_frac": 0.015,
-     "market_type": "prop",
-     "role": "REGULAR",
-     "confluence_score": 5.0,
-     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
-     "confluence_badge": "5.0/5 \ud83d\udd25",
-     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 88 role games",
-     "key": "401910116|player_rebounds|Nikola Jokic|under",
-     "event_id": "401910116",
-     "market": "player_rebounds",
-     "player": "Nikola Jokic",
-     "team": "DEN",
-     "selection": "under",
-     "line": 11.5,
-     "hybrid_score": 85.1,
-     "why": [
-      "core",
-      "diamond"
-     ]
-    }
-   ]
-  },
   "2026-12-16": {
    "saved_at": "2026-12-16T17:02:29.860215+00:00",
    "event_ids": [
@@ -1037,6 +973,235 @@
      "hybrid_score": null,
      "why": [
       "core"
+     ]
+    }
+   ]
+  },
+  "2026-12-18": {
+   "saved_at": "2026-12-18T17:02:08.815971+00:00",
+   "event_ids": [
+    "401910133",
+    "401910135",
+    "401910139",
+    "401910136",
+    "401910137",
+    "401910138",
+    "401910134",
+    "401910140",
+    "401910141",
+    "401910142",
+    "401910143",
+    "401910144"
+   ],
+   "odds_source": "live",
+   "picks": [
+    {
+     "label": "Nic Claxton Under 5.5 Rebounds",
+     "game": "CHI @ SAS",
+     "book": "BetRivers ON",
+     "american": -127.0,
+     "edge": 0.09433892703357327,
+     "stake": 15.0,
+     "kelly_frac": 0.015,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 15 role games",
+     "key": "401910144|player_rebounds|Nic Claxton|under",
+     "event_id": "401910144",
+     "market": "player_rebounds",
+     "player": "Nic Claxton",
+     "team": "CHI",
+     "selection": "under",
+     "line": 5.5,
+     "hybrid_score": 84.2,
+     "why": [
+      "core",
+      "diamond"
+     ]
+    },
+    {
+     "label": "Karl-Anthony Towns Under 12.5 Rebounds",
+     "game": "NYK @ WAS",
+     "book": "BetMGM ON",
+     "american": 100.0,
+     "edge": 0.06960756061990558,
+     "stake": 15.0,
+     "kelly_frac": 0.015,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 100 role games",
+     "key": "401910135|player_rebounds|Karl-Anthony Towns|under",
+     "event_id": "401910135",
+     "market": "player_rebounds",
+     "player": "Karl-Anthony Towns",
+     "team": "NYK",
+     "selection": "under",
+     "line": 12.5,
+     "hybrid_score": null,
+     "why": [
+      "core"
+     ]
+    },
+    {
+     "label": "Evan Mobley Under 16.5 Points",
+     "game": "CLE @ DET",
+     "book": "DraftKings ON",
+     "american": -110.0,
+     "edge": 0.061545990942029505,
+     "stake": 15.0,
+     "kelly_frac": 0.015,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 79 role games",
+     "key": "401910138|player_points|Evan Mobley|under",
+     "event_id": "401910138",
+     "market": "player_points",
+     "player": "Evan Mobley",
+     "team": "CLE",
+     "selection": "under",
+     "line": 16.5,
+     "hybrid_score": null,
+     "why": [
+      "core"
+     ]
+    },
+    {
+     "label": "Evan Mobley Under 8.5 Rebounds",
+     "game": "CLE @ DET",
+     "book": "BetRivers ON",
+     "american": -112.0,
+     "edge": 0.05819234601139711,
+     "stake": 15.0,
+     "kelly_frac": 0.015,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 79 role games",
+     "key": "401910138|player_rebounds|Evan Mobley|under",
+     "event_id": "401910138",
+     "market": "player_rebounds",
+     "player": "Evan Mobley",
+     "team": "CLE",
+     "selection": "under",
+     "line": 8.5,
+     "hybrid_score": null,
+     "why": [
+      "core"
+     ]
+    },
+    {
+     "label": "LaMelo Ball Under 21.5 Points",
+     "game": "LAL @ MIN",
+     "book": "FanDuel ON",
+     "american": -108.0,
+     "edge": 0.048639160614585064,
+     "stake": 13.13,
+     "kelly_frac": 0.013132573365937936,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 90 role games",
+     "key": "401910142|player_points|LaMelo Ball|under",
+     "event_id": "401910142",
+     "market": "player_points",
+     "player": "LaMelo Ball",
+     "team": "MIN",
+     "selection": "under",
+     "line": 21.5,
+     "hybrid_score": null,
+     "why": [
+      "core"
+     ]
+    },
+    {
+     "label": "Luka Doncic Under 32.5 Points",
+     "game": "LAL @ MIN",
+     "book": "BetMGM ON",
+     "american": -110.0,
+     "edge": 0.04823979307517501,
+     "stake": 13.26,
+     "kelly_frac": 0.013265943095673142,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 86 role games",
+     "key": "401910142|player_points|Luka Doncic|under",
+     "event_id": "401910142",
+     "market": "player_points",
+     "player": "Luka Doncic",
+     "team": "LAL",
+     "selection": "under",
+     "line": 32.5,
+     "hybrid_score": null,
+     "why": [
+      "core"
+     ]
+    },
+    {
+     "label": "Jalen Brunson Under 26.5 Points",
+     "game": "NYK @ WAS",
+     "book": "FanDuel ON",
+     "american": -118.0,
+     "edge": 0.047187628850527075,
+     "stake": 13.92,
+     "kelly_frac": 0.01392035051090552,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 101 role games",
+     "key": "401910135|player_points|Jalen Brunson|under",
+     "event_id": "401910135",
+     "market": "player_points",
+     "player": "Jalen Brunson",
+     "team": "NYK",
+     "selection": "under",
+     "line": 26.5,
+     "hybrid_score": null,
+     "why": [
+      "core"
+     ]
+    },
+    {
+     "label": "Austin Reaves Under 5.5 Assists",
+     "game": "LAL @ MIN",
+     "book": "DraftKings ON",
+     "american": -112.0,
+     "edge": 0.08220063276712697,
+     "stake": 15.0,
+     "kelly_frac": 0.015,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 4.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "4.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u26a0\ufe0f Form surging",
+     "key": "401910142|player_assists|Austin Reaves|under",
+     "event_id": "401910142",
+     "market": "player_assists",
+     "player": "Austin Reaves",
+     "team": "LAL",
+     "selection": "under",
+     "line": 5.5,
+     "hybrid_score": 86.4,
+     "why": [
+      "diamond"
      ]
     }
    ]
