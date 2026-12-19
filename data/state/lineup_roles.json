@@ -123479,7 +123479,99 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-19T00:12:07.476167+00:00",
+    "changes": [
+     {
+      "team": "UTA",
+      "player": "Svi Mykhailiuk",
+      "event_id": "401910136",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Peterson, Green OUT \u00b7 +0.9 PTS split",
+      "new_text": "Peterson, Green OUT \u00b7 +0.9 PTS split",
+      "reason": "started 10% of last 10, 27.6 projected min with Darryn Peterson OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "UTA",
+      "player": "Jaxson Hayes",
+      "event_id": "401910136",
+      "old_tier": "ROTATION",
+      "new_tier": "SPOT_START",
+      "old_text": "",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Peterson, Green OUT \u00b7 +0.7 PTS split",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "ORL",
+      "player": "Tristan da Silva",
+      "event_id": "401910137",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10 \u00b7 Wagner, Carter OUT \u00b7 +2.4 PTS split \u00b7 +2.5 MIN",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Wagner, Carter OUT \u00b7 +2.4 PTS split \u00b7 +2.5 MIN",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 57,
+    "confirmed_teams": [
+     "BKN",
+     "BOS",
+     "CLE",
+     "DET",
+     "ORL",
+     "UTA"
+    ],
+    "moves": [
+     {
+      "team": "UTA",
+      "player": "Jusuf Nurkic",
+      "event_id": "401910136",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "UTA",
+      "player": "Svi Mykhailiuk",
+      "event_id": "401910136",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "UTA",
+      "player": "Jaren Jackson Jr.",
+      "event_id": "401910136",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "UTA",
+      "player": "Jaxson Hayes",
+      "event_id": "401910136",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "UTA",
+      "player": "Isaiah Collier",
+      "event_id": "401910136",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "UTA",
+      "player": "Ace Bailey",
+      "event_id": "401910136",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
