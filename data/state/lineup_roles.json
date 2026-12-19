@@ -135989,7 +135989,124 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-19T00:42:08.054284+00:00",
+    "changes": [
+     {
+      "team": "LAC",
+      "player": "Max Strus",
+      "event_id": "401910134",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 1/10 L10",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAC",
+      "player": "Kobe Sanders",
+      "event_id": "401910134",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MEM",
+      "player": "Cam Spencer",
+      "event_id": "401910140",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 4/10 L10 \u00b7 Jerome OUT \u00b7 +1.2 PTS split \u00b7 +2.6 MIN",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10 \u00b7 Jerome OUT \u00b7 +1.2 PTS split \u00b7 +2.6 MIN",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIL",
+      "player": "Ousmane Dieng",
+      "event_id": "401910141",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Herro, Jaquez, Turner, Ament OUT \u00b7 +2.3 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Herro, Jaquez, Turner, Ament OUT \u00b7 +2.3 PTS split",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIL",
+      "player": "Brayden Burries",
+      "event_id": "401910141",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Herro, Jaquez, Turner, Ament OUT \u00b7 +3.8 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Herro, Jaquez, Turner, Ament OUT \u00b7 +3.8 PTS split",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "SAC",
+      "player": "Precious Achiuwa",
+      "event_id": "401910143",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10 \u00b7 Murray OUT \u00b7 +0.4 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Murray OUT \u00b7 +0.4 PTS split",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 90,
+    "confirmed_teams": [
+     "CHI",
+     "HOU",
+     "LAC",
+     "LAL",
+     "MEM",
+     "MIA",
+     "MIL",
+     "MIN",
+     "NOP",
+     "PHX",
+     "SAC",
+     "SAS"
+    ],
+    "moves": [
+     {
+      "team": "LAC",
+      "player": "Max Strus",
+      "event_id": "401910134",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "LAC",
+      "player": "Isaiah Jackson",
+      "event_id": "401910134",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "MIL",
+      "player": "AJ Green",
+      "event_id": "401910141",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "MIL",
+      "player": "Brayden Burries",
+      "event_id": "401910141",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
