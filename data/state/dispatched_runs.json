@@ -13869,6 +13869,163 @@
     "error": null,
     "at": "2026-12-19T00:12:07.476167+00:00"
    }
+  },
+  "2026-12-18|tip_2000|pretip_delta": {
+   "date": "2026-12-18",
+   "wave_id": "tip_2000",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-19T00:27:32.299071+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_2000",
+    "games": 6,
+    "offers": 3118,
+    "gate": "WARN",
+    "guarded": [
+     "401910133",
+     "401910134",
+     "401910135",
+     "401910136",
+     "401910137",
+     "401910138",
+     "401910139",
+     "401910141",
+     "401910143"
+    ],
+    "questionable": [
+     "Luka Doncic (LAL) QUESTIONABLE"
+    ],
+    "staked": 9,
+    "stake_total": 124.21,
+    "parlays": 4,
+    "ledger_new": 5,
+    "ledger_dup": 4,
+    "ledger_held": 4,
+    "parlays_logged": 4,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.886,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 16661,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 2,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 728,
+     "tiers": {
+      "WATCH_LOW": 642,
+      "MODEL_ONLY": 71,
+      "STRONG_CONFLUENCE": 14,
+      "DIAMOND_HYBRID": 1
+     },
+     "shadow_new": 13,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 5,
+     "taken": 0,
+     "shadow_stake": 0.0,
+     "main_stake": 67.29,
+     "blocked": {
+      "game_cap": 5
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.042396
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "CHI",
+      "HOU",
+      "LAC",
+      "LAL",
+      "MEM",
+      "MIA",
+      "MIL",
+      "MIN",
+      "NOP",
+      "PHX",
+      "SAC",
+      "SAS"
+     ],
+     "sources": {
+      "CHI": "espn_depth",
+      "HOU": "espn_depth",
+      "LAC": "espn_depth",
+      "LAL": "espn_depth",
+      "MEM": "espn_depth",
+      "MIA": "espn_depth",
+      "MIL": "espn_depth",
+      "MIN": "espn_depth",
+      "NOP": "espn_depth",
+      "PHX": "espn_depth",
+      "SAC": "espn_depth",
+      "SAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 140,
+     "tracked": 8,
+     "spot_starts": 6
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 4,
+     "qualifying": 5,
+     "new": [
+      "Rudy Gobert Under 9.5 Rebounds",
+      "Stephon Castle Under 7.5 Assists",
+      "Ayo Dosunmu Under 3.5 Assists"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 188,
+    "n_shadow": 37,
+    "error": null,
+    "at": "2026-12-19T00:27:32.299071+00:00"
+   }
   }
  },
  "alerts": {
@@ -14496,6 +14653,14 @@
    "attempts": 1,
    "sent_at": "2026-12-18T23:58:25+00:00",
    "updated_at": "2026-12-18T23:58:25+00:00"
+  },
+  "2026-12-18|tip_2000|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-19T00:28:43+00:00",
+   "updated_at": "2026-12-19T00:28:43+00:00"
   }
  },
  "clv_milestones_notified": [
