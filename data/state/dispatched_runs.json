@@ -14620,6 +14620,69 @@
     "error": null,
     "at": "2026-12-19T22:27:01.175336+00:00"
    }
+  },
+  "2026-12-19|tip_1800|lineup_close": {
+   "date": "2026-12-19",
+   "wave_id": "tip_1800",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-19T22:42:34.133202+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1800",
+    "closed": 9,
+    "no_quote": 0,
+    "mean_clv_prob": 0.0742,
+    "methods": {
+     "exact_line": 6,
+     "line_shift_normal": 3
+    },
+    "prop_events": 1,
+    "credits_used": 16,
+    "credits_remaining": 16511,
+    "mins_to_tip": 17.4,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1800|pretip_delta",
+     "confirmed_teams": [
+      "CHA",
+      "POR"
+     ],
+     "new_confirmed": [
+      "CHA",
+      "POR"
+     ],
+     "official_sources": {
+      "CHA": "thescore",
+      "POR": "thescore"
+     },
+     "tier_changes": 1,
+     "tracked_alerts": 0,
+     "props_changed": 0,
+     "changes": [
+      "Jayson Kent (POR) SPOT_START->SPOT_START"
+     ],
+     "status_moves": [],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "CHA",
+       "POR"
+      ],
+      "n_injuries": 4,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {

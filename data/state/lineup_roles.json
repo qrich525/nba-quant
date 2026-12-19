@@ -136855,7 +136855,30 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-19T22:42:34.133202+00:00",
+    "changes": [
+     {
+      "team": "POR",
+      "player": "Jayson Kent",
+      "event_id": "401910145",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 3/10 L10",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 0,
+    "confirmed_teams": [
+     "CHA",
+     "POR"
+    ],
+    "moves": []
+   }
   }
  }
 }
