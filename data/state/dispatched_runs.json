@@ -14806,6 +14806,76 @@
     "error": null,
     "at": "2026-12-19T23:27:32.764791+00:00"
    }
+  },
+  "2026-12-19|tip_1900|lineup_close": {
+   "date": "2026-12-19",
+   "wave_id": "tip_1900",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-19T23:42:30.225027+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1900",
+    "closed": 0,
+    "no_quote": 0,
+    "note": "no open ledger entries; no odds pulled",
+    "mins_to_tip": 17.5,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1900|pretip_delta",
+     "confirmed_teams": [
+      "ATL",
+      "ORL"
+     ],
+     "new_confirmed": [
+      "ATL",
+      "ORL"
+     ],
+     "official_sources": {
+      "ATL": "thescore",
+      "ORL": "thescore"
+     },
+     "tier_changes": 3,
+     "tracked_alerts": 0,
+     "props_changed": 44,
+     "changes": [
+      "Luguentz Dort (ATL) SPOT_START->SPOT_START",
+      "Zuby Ejiofor (ATL) SPOT_START->ROLE_BUMP",
+      "Tristan da Silva (ORL) SPOT_START->SPOT_START"
+     ],
+     "status_moves": [
+      "Luguentz Dort (ATL) BENCH->STARTING",
+      "Zuby Ejiofor (ATL) STARTING->BENCH"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "ATL",
+       "ORL"
+      ],
+      "n_injuries": 11,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 44,
+    "n_shadow": 24,
+    "error": null,
+    "at": "2026-12-19T23:42:30.225027+00:00"
+   }
   }
  },
  "alerts": {
