@@ -14487,6 +14487,139 @@
     "error": null,
     "at": "2026-12-19T17:02:30.628844+00:00"
    }
+  },
+  "2026-12-19|tip_1800|pretip_delta": {
+   "date": "2026-12-19",
+   "wave_id": "tip_1800",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-19T22:27:01.175336+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_1800",
+    "games": 1,
+    "offers": 574,
+    "gate": "WARN",
+    "guarded": [
+     "401910146",
+     "401910147",
+     "401910148"
+    ],
+    "questionable": [
+     "Wendell Carter Jr. (ORL) QUESTIONABLE",
+     "Josh Giddey (CHI) QUESTIONABLE"
+    ],
+    "staked": 4,
+    "stake_total": 60.0,
+    "parlays": 0,
+    "ledger_new": 4,
+    "ledger_dup": 0,
+    "ledger_held": 1,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.9337,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 16527,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 1,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 140,
+     "tiers": {
+      "WATCH_LOW": 98,
+      "MODEL_ONLY": 32,
+      "STRONG_CONFLUENCE": 8,
+      "DIAMOND_HYBRID": 2
+     },
+     "shadow_new": 6,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 4,
+     "taken": 0,
+     "shadow_stake": 0.0,
+     "main_stake": 60.0,
+     "blocked": {
+      "game_cap": 4
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.026676
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "CHA",
+      "POR"
+     ],
+     "sources": {
+      "CHA": "espn_depth",
+      "POR": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 20,
+     "tracked": 2,
+     "spot_starts": 1
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 5,
+     "qualifying": 3,
+     "new": [
+      "Brandon Miller Under 2.5 3PM",
+      "Brandon Miller Under 19.5 Points",
+      "Brandon Miller Under 27.5 PRA"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 43,
+    "n_shadow": 24,
+    "error": null,
+    "at": "2026-12-19T22:27:01.175336+00:00"
+   }
   }
  },
  "alerts": {
@@ -15138,6 +15271,14 @@
    "attempts": 1,
    "sent_at": "2026-12-19T17:03:44+00:00",
    "updated_at": "2026-12-19T17:03:44+00:00"
+  },
+  "2026-12-19|tip_1800|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-19T22:27:40+00:00",
+   "updated_at": "2026-12-19T22:27:40+00:00"
   }
  },
  "clv_milestones_notified": [
