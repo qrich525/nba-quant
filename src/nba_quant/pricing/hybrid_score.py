@@ -52,7 +52,7 @@ from nba_quant.pricing.confluence import (ROLE_DEMOTED, ROLE_PROMOTED, ROLE_REGU
 DIAMOND, STRONG, MODEL_ONLY, WATCH_LOW = "DIAMOND_HYBRID", "STRONG_CONFLUENCE", "MODEL_ONLY", "WATCH_LOW"
 SHADOW_TIERS = (DIAMOND, STRONG)
 HYBRID_COLS = ["hybrid_score", "hybrid_tier", "hybrid_pillars", "hybrid_block", "matchup_grade", "dpt", "dsz"]
-STAT_KEY = {"PTS": "pts", "REB": "reb", "AST": "ast", "FG3M": "fg3m", "PRA": "pra"}
+STAT_KEY = {"PTS": "pts", "REB": "reb", "AST": "ast", "FG3M": "fg3m", "PRA": "pra", "PR": "pr", "PA": "pa", "RA": "ra"}
 
 
 @dataclass(frozen=True)

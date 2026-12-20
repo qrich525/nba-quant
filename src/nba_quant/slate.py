@@ -30,7 +30,7 @@ import pandas as pd
 from nba_quant import PROCESSED_DIR, RAW_DIR
 from nba_quant.features.schedule_fatigue import add_schedule_fatigue_features
 from nba_quant.models import MODELS_DIR
-from nba_quant.models.prop_model import FORM_COLS, PROP_STATS, PropModel, assign_role_status, build_player_features
+from nba_quant.models.prop_model import COMBO_STATS, FORM_COLS, PROP_STATS, PropModel, assign_role_status, build_player_features
 from nba_quant.models.team_model import TeamModel, build_game_frame, build_team_pregame_features
 
 FATIGUE_DERIVED = ["IS_HOME", "OPPONENT_ABBR", "REST_DAYS", "IS_B2B", "IS_3_IN_4", "IS_4_IN_6",
@@ -224,7 +224,7 @@ def project_slate(date=None, *, team_featured: pd.DataFrame | None = None,
         else np.full(len(feats), np.nan)
     with np.errstate(divide="ignore", invalid="ignore"):
         for s in PROP_STATS:
-            parts = ["PTS", "REB", "AST"] if s == "PRA" else [s]
+            parts = list(COMBO_STATS.get(s, (s,)))
             if all(f"AVG10_{p}" in feats for p in parts):
                 avg = sum(pd.to_numeric(feats[f"AVG10_{p}"], errors="coerce").to_numpy("float64") for p in parts)
                 players[f"r36_l10_{s.lower()}"] = np.where(min_l10 > 0, avg / min_l10 * 36.0, np.nan)

@@ -136,8 +136,9 @@ def test_game_log_and_with_without_splits(data, tmp_path):
     gs = build(data, tmp_path)["players"][mp.player_key("Guard Star", "AAA")]
     log = gs["game_log"]
     assert len(log) == 20 and log[0]["date"] > log[-1]["date"]                   # newest first, last 20
-    assert set(log[0]) == {"date", "opp", "home", "min", "pts", "reb", "ast", "fg3m", "pra", "spread", "started"}
+    assert set(log[0]) == {"date", "opp", "home", "min", "pts", "reb", "ast", "fg3m", "pra", "pr", "pa", "ra", "spread", "started"}
     assert all(g["pra"] == g["pts"] + g["reb"] + g["ast"] for g in log)
+    assert all(g["pr"] == g["pts"] + g["reb"] and g["pa"] == g["pts"] + g["ast"] and g["ra"] == g["reb"] + g["ast"] for g in log)
     assert all(isinstance(g["spread"], float) for g in log) and log[0]["started"] is True
     # Big Man (30 MPG) OUT -> split; Wing Shooter is QUESTIONABLE -> no split
     assert [s["teammate"] for s in gs["splits"]] == ["Big Man"]

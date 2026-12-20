@@ -255,6 +255,12 @@ def test_monte_carlo_reproducible_with_seed(prop_model, player_feats):
         np.testing.assert_array_equal(a[s], b[s])
     assert not np.array_equal(a["PTS"], c["PTS"])
     np.testing.assert_array_equal(a["PRA"], a["PTS"] + a["REB"] + a["AST"])
+    # P+R / P+A / R+A sum the same paired draws (no independent re-sampling)
+    np.testing.assert_array_equal(a["PR"], a["PTS"] + a["REB"])
+    np.testing.assert_array_equal(a["PA"], a["PTS"] + a["AST"])
+    np.testing.assert_array_equal(a["RA"], a["REB"] + a["AST"])
+    proj = prop_model.project(rows)
+    np.testing.assert_allclose(proj["PROJ_RA"], proj["PROJ_REB"] + proj["PROJ_AST"])
 
 
 def test_simulation_is_overdispersed_and_centered(prop_model, player_feats):

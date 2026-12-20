@@ -72,7 +72,7 @@ PLAY_TYPES: dict[str, str] = {
 }
 ZONES: tuple[str, ...] = ("Restricted Area", "Paint (Non-RA)", "Mid-Range", "Corner 3", "Above-the-Break 3")
 SHOT_TYPES: tuple[str, ...] = ("Catch & Shoot", "< 10 ft", "Pull-Up")
-ALLOW_STATS: tuple[str, ...] = ("PTS", "REB", "AST", "FG3M", "PRA")
+ALLOW_STATS: tuple[str, ...] = ("PTS", "REB", "AST", "FG3M", "PRA", "PR", "PA", "RA")
 
 GRADE_WEIGHTS = {"play_type": 0.40, "zone": 0.30, "allowance": 0.15, "pace_drtg": 0.15}
 GRADE_CUTS: tuple[tuple[float, str], ...] = ((85, "A+"), (75, "A"), (67, "B+"), (58, "B"), (50, "C+"),
@@ -190,6 +190,9 @@ def team_defense_table(team_games: pd.DataFrame, season: str | None = None, as_o
     out["allow_AST"] = (agg["ast"] / agg["gp"]).to_numpy()
     out["allow_FG3M"] = (agg["fg3m"] / agg["gp"]).to_numpy()
     out["allow_PRA"] = out["allow_PTS"] + out["allow_REB"] + out["allow_AST"]
+    out["allow_PR"] = out["allow_PTS"] + out["allow_REB"]
+    out["allow_PA"] = out["allow_PTS"] + out["allow_AST"]
+    out["allow_RA"] = out["allow_REB"] + out["allow_AST"]
     return out.reset_index(drop=True)
 
 
@@ -528,17 +531,18 @@ def game_log(player_games: pd.DataFrame, name: str, team: str, *, season: str, m
         pts, reb, ast = (float(r.get(k) or 0) for k in ("PTS", "REB", "AST"))
         out.append({"date": pd.Timestamp(r["GAME_DATE"]).strftime("%Y-%m-%d"), "opp": opp.strip(), "home": home,
                     "min": _r(r.get("MIN")), "pts": pts, "reb": reb, "ast": ast, "fg3m": float(r.get("FG3M") or 0),
-                    "pra": pts + reb + ast, "spread": margins.get((str(r["GAME_ID"]), str(r["TEAM_ABBREVIATION"]))),
+                    "pra": pts + reb + ast, "pr": pts + reb, "pa": pts + ast, "ra": reb + ast, "spread": margins.get((str(r["GAME_ID"]), str(r["TEAM_ABBREVIATION"]))),
                     "started": bool(int(r.get("STARTER") or 0))})
     return out
 
 
 def _avg(rows: pd.DataFrame) -> dict:
     if rows.empty:
-        return {k: None for k in ("min", "pts", "reb", "ast", "fg3m", "pra")}
+        return {k: None for k in ("min", "pts", "reb", "ast", "fg3m", "pra", "pr", "pa", "ra")}
     pts, reb, ast = (pd.to_numeric(rows[c], errors="coerce").mean() for c in ("PTS", "REB", "AST"))
     return {"min": _r(rows["MIN"].mean()), "pts": _r(pts), "reb": _r(reb), "ast": _r(ast),
-            "fg3m": _r(pd.to_numeric(rows["FG3M"], errors="coerce").mean()), "pra": _r(pts + reb + ast)}
+            "fg3m": _r(pd.to_numeric(rows["FG3M"], errors="coerce").mean()), "pra": _r(pts + reb + ast),
+            "pr": _r(pts + reb), "pa": _r(pts + ast), "ra": _r(reb + ast)}
 
 
 def teammate_splits(player_games: pd.DataFrame, name: str, team: str, injuries: pd.DataFrame | None, *,

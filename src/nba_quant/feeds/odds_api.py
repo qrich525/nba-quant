@@ -5,17 +5,20 @@
     mainlines: one batch call  /v4/sports/basketball_nba/odds            h2h, spreads, totals
     props:     one call per event (today's wave only, to save credits)
                /v4/sports/basketball_nba/events/{id}/odds  player_points, player_rebounds,
-               player_assists, player_threes, player_points_rebounds_assists
+               player_assists, player_threes, player_points_rebounds_assists,
+               player_points_rebounds, player_points_assists, player_rebounds_assists
 
-Credit cost is ``markets x regions`` per call: 3 x 2 = 6 for the mainline batch
-and 5 x 2 = 10 per event for props. The 3-stage daily flow on an 11-game night
-with five distinct tip times costs roughly:
+Credit cost is ``markets x regions`` per call (event odds bill the markets that come back
+with prices): 3 x 2 = 6 for the mainline batch and up to 8 x 2 = 16 per event for props
+(10 before the P+R / P+A / R+A combos). The 3-stage daily flow on an 11-game night with
+five distinct tip times costs roughly:
 
-* ``morning_slate`` (once, ~12 PM ET): 6 + 11 x 10 = 116 credits (every game, one batch);
-* ``pretip_delta`` (T-35m .. T-30m per tip cluster): 5 x 6 + 11 x 10 = 140 credits, each
+* ``morning_slate`` (once, ~12 PM ET): 6 + 11 x 16 = 182 credits (every game, one batch);
+* ``pretip_delta`` (T-35m .. T-30m per tip cluster): 5 x 6 + 11 x 16 = 206 credits, each
   cluster pulling props for its own games only;
-* ``lineup_close`` (T-20m .. T-10m per tip cluster): 6 per cluster with open entries + 10 per
-  event with open props (the starting-five check itself is free).
+* ``lineup_close`` (T-20m .. T-10m per tip cluster): 6 per cluster with open entries + 2 per
+  open prop market per event (it asks only for the markets it has open entries in; the
+  starting-five check itself is free).
 
 Hygiene:
 
@@ -421,7 +424,10 @@ def load_snapshot(path: Path) -> dict:
 def fetch_snapshot(client: OddsApiClient, day, games: pd.DataFrame, *, wave_id: str, run_type: str,
                    prop_event_ids: Iterable[str] | None = None, include_props: bool = True,
                    cache_dir: Path = ODDS_CACHE_DIR, min_credits_for_props: int = MIN_CREDITS_FOR_PROPS) -> dict:
-    """Mainline batch for the ET date + per-event props for ``prop_event_ids`` (slate ids)."""
+    """Mainline batch for the ET date + per-event props for ``prop_event_ids`` (slate ids).
+
+    ``prop_event_ids`` may be a mapping ``{slate id: [prop market, ...]}`` to request only those
+    markets for that event (the closing snapshot only needs markets with open entries)."""
     start, end = slate_window_utc(day)
     mains, _ = client.mainlines(start, end)
     mains = mains if isinstance(mains, list) else []
@@ -438,7 +444,8 @@ def fetch_snapshot(client: OddsApiClient, day, games: pd.DataFrame, *, wave_id: 
                 skipped.append(sid)
                 continue
             try:
-                ev, _ = client.event_props(oid)
+                mk = prop_event_ids.get(sid) if isinstance(prop_event_ids, dict) else None
+                ev, _ = client.event_props(oid, mk) if mk else client.event_props(oid)
                 props[oid] = ev
             except OddsApiError as e:
                 logger.warning("props unavailable for %s: %s", sid, e)

@@ -2,8 +2,10 @@
 #
 # Triggers
 #   * repository_dispatch (event_type "nba-quant-cron"): the Cloudflare Worker in cloudflare/
-#     fires every 5 minutes during NBA game windows (no GitHub cron drift). Runs --mode auto;
-#     client_payload may carry {"mode", "dry_run_alerts", "force"} for manual overrides.
+#     ticks every 5 minutes but only dispatches when data/state/due_windows.json (written here)
+#     has an open, not-yet-run window, plus one daily 15:00 UTC refresh and an hourly fallback
+#     when that file is stale or unreadable. Runs --mode auto; client_payload may carry
+#     {"mode", "dry_run_alerts", "force"} for manual overrides.
 #   * workflow_dispatch: manual run from the Actions tab.
 #
 # Flow: install -> (auto) cheap due-check -> pytest gate -> refresh ESPN data / models ->
@@ -41,6 +43,10 @@ on:
     types: [nba-quant-cron]
 
 # One pipeline at a time so the ledger, dispatch log and Odds API credits never race.
+# GitHub keeps at most one queued run per group (a newer dispatch replaces the queued one), so
+# duplicate ticks collapse on their own. cancel-in-progress stays false on purpose: cancelling
+# would kill a morning_slate / pretip_delta mid-run after its Odds API credits were spent and
+# before the ledger + dispatch log were committed, and the next tick would pay for it again.
 concurrency:
   group: nba-quant-pipeline
   cancel-in-progress: false
@@ -77,9 +83,8 @@ jobs:
           cache-dependency-path: requirements.txt
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+        # setup-python's pip cache (keyed on requirements.txt) serves the wheels; no pip self-upgrade.
+        run: pip install -r requirements.txt
 
       - name: Validate inputs
         run: |
@@ -169,10 +174,18 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+      # The open run windows the Cloudflare Worker dispatches on (schedule + dispatch log, no odds).
+      # Written after the run so the windows it just finished drop out; content-stable, so an idle
+      # tick only commits it when the window list really changed (about once a day).
+      - name: Refresh due windows
+        if: always() && steps.gate.outcome == 'success'
+        continue-on-error: true
+        run: python -m nba_quant.pipeline.wave_scheduler --write-windows
+
       # data/ledger/ and data/state/ are git-ignored for local runs; CI force-adds the
       # files that must survive between ephemeral runners.
       - name: Commit ledger and dispatch state
-        if: always() && steps.run.outcome != 'skipped' && steps.gate.outputs.go == 'true'
+        if: always() && steps.gate.outcome == 'success' && (steps.gate.outputs.go != 'true' || steps.run.outcome != 'skipped')
         run: |
           git config user.name "nba-quant-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -182,6 +195,7 @@ jobs:
           [ -f data/state/risk_shadow_ledger.json ] && paths+=(data/state/risk_shadow_ledger.json)
           [ -f data/state/lineup_roles.json ] && paths+=(data/state/lineup_roles.json)
           [ -f data/state/morning_slate.json ] && paths+=(data/state/morning_slate.json)
+          [ -f data/state/due_windows.json ] && paths+=(data/state/due_windows.json)
           if [ ${#paths[@]} -eq 0 ]; then echo "no state files"; exit 0; fi
           git add -f "${paths[@]}"
           if git diff --cached --quiet; then echo "state unchanged"; exit 0; fi

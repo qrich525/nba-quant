@@ -279,6 +279,11 @@ def test_pretip_delta_prices_only_its_cluster_and_alerts_only_on_changes(tmp_pat
     monkeypatch.setattr(ws, "_odds_snapshot", lambda ctx, g, wid, rt, ids: seen.append((wid, rt, list(ids)))
                         or real(ctx, g, wid, rt, ids))
 
+    # the fixture's morning export carried the same (empty) props as this cluster's, which the no-change
+    # export check would skip; forget it so this test still sees the cluster's payload
+    st = ws.DispatchState(tmp_path / "state" / "dispatched_runs.json")
+    st.export_hashes = {}
+    st.save()
     ctx = flow_ctx(tmp_path, (18, 57))
     res = ws.dispatch(ctx, "auto")
     assert [(r["wave_id"], r["mode"]) for r in res] == [("tip_1900", "lineup_close"), ("tip_1930", "pretip_delta")]

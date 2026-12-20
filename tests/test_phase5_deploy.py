@@ -429,7 +429,9 @@ def test_worker_config_and_dispatch_payload():
     assert "event_type: EVENT_TYPE" in js and "mode: AUTO_MODE" in js and 'AUTO_MODE = "auto"' in js
     assert "Bearer ${env.GITHUB_PAT}" in js and 'method: "POST"' in js
     assert "GITHUB_PAT" not in toml.split("[vars]", 1)[1].split("[triggers]")[0]       # secret, not a var
-    assert "async scheduled(" in worker and "dispatch(env, body, context)" in worker
+    assert "async scheduled(" in worker and "tick(env, controller.scheduledTime, controller.cron)" in worker
+    assert "dispatch(env, cronPayload(scheduledTime, cron, extra), context, fetchImpl, sleep)" in js
+    assert 'WINDOW_GATE = "true"' in toml
     for text in (toml, js, worker):
         assert not re.search(r"github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{20,}", text)
 
