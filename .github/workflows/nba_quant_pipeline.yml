@@ -172,7 +172,7 @@ jobs:
           name: dry-run-alerts-${{ github.run_id }}
           path: data/state/last_dry_run_alert.txt
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 3
 
       # The open run windows the Cloudflare Worker dispatches on (schedule + dispatch log, no odds).
       # Written after the run so the windows it just finished drop out; content-stable, so an idle
