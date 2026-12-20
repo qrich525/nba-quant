@@ -118191,7 +118191,18 @@
      "closeNoVigProb": null,
      "ledgerCommitted": true
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-20T19:41:50.857409+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 0,
+    "confirmed_teams": [
+     "BKN",
+     "WAS"
+    ],
+    "moves": []
+   }
   }
  }
 }
