@@ -9214,6 +9214,35 @@
    "equity_after": null,
    "regime_after": null,
    "settled_at": null
+  },
+  "6752a8185df501e2": {
+   "risk_shadow_eligible": false,
+   "risk_shadow_stake": 0.0,
+   "risk_shadow_blocked_reason": "game_cap",
+   "risk_shadow_regime": "NORMAL",
+   "risk_shadow_paper_stake": 0.0,
+   "entry_id": "6752a8185df501e2",
+   "slate_date": "2026-12-20",
+   "wave_id": "tip_1500",
+   "event_id": "401910149",
+   "game_label": "WAS @ BKN",
+   "market": "player_assists",
+   "player": "Kyshawn George",
+   "team": "WAS",
+   "selection": "under",
+   "line": 3.5,
+   "edge": 0.04640849388446178,
+   "entry_decimal": 2.26,
+   "main_stake": 9.2,
+   "placed_at": "2026-12-20T19:27:25.085544+00:00",
+   "settled": false,
+   "grade": null,
+   "main_pnl": null,
+   "shadow_pnl": null,
+   "paper_pnl": null,
+   "equity_after": null,
+   "regime_after": null,
+   "settled_at": null
   }
  }
 }
