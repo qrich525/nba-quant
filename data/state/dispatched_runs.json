@@ -16858,6 +16858,93 @@
     "error": null,
     "at": "2026-12-20T23:31:58.432384+00:00"
    }
+  },
+  "2026-12-20|tip_1900|lineup_close": {
+   "date": "2026-12-20",
+   "wave_id": "tip_1900",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-20T23:41:46.660661+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1900",
+    "closed": 7,
+    "no_quote": 0,
+    "mean_clv_prob": 0.0054,
+    "methods": {
+     "exact_line": 7
+    },
+    "prop_events": 1,
+    "credits_used": 18,
+    "credits_remaining": 15801,
+    "mins_to_tip": 18.2,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1900|pretip_delta",
+     "confirmed_teams": [
+      "ATL",
+      "NOP",
+      "OKC",
+      "SAS"
+     ],
+     "new_confirmed": [
+      "ATL",
+      "NOP",
+      "OKC",
+      "SAS"
+     ],
+     "official_sources": {
+      "ATL": "thescore",
+      "OKC": "thescore",
+      "NOP": "thescore",
+      "SAS": "thescore"
+     },
+     "tier_changes": 4,
+     "tracked_alerts": 1,
+     "props_changed": 57,
+     "changes": [
+      "Luguentz Dort (ATL) SPOT_START->SPOT_START",
+      "Zuby Ejiofor (ATL) SPOT_START->ROLE_BUMP",
+      "Kenrich Williams (OKC) SPOT_START->SPOT_START",
+      "Bennett Stirtz (OKC) ROLE_BUMP->SPOT_START"
+     ],
+     "status_moves": [
+      "Luguentz Dort (ATL) BENCH->STARTING",
+      "Zuby Ejiofor (ATL) STARTING->BENCH",
+      "Aday Mara (OKC) STARTING->BENCH",
+      "Bennett Stirtz (OKC) BENCH->STARTING"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "ATL",
+       "NOP",
+       "OKC",
+       "SAS"
+      ],
+      "n_injuries": 21,
+      "matched_games": 2,
+      "requests": 8,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 83,
+    "n_shadow": 70,
+    "error": null,
+    "at": "2026-12-20T23:41:46.660661+00:00"
+   }
   }
  },
  "alerts": {
@@ -17581,6 +17668,14 @@
    "attempts": 1,
    "sent_at": "2026-12-20T23:27:35+00:00",
    "updated_at": "2026-12-20T23:27:35+00:00"
+  },
+  "2026-12-20|tip_1900|role_update": {
+   "status": "sent",
+   "kind": "role_update",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-20T23:41:54+00:00",
+   "updated_at": "2026-12-20T23:41:54+00:00"
   }
  },
  "clv_milestones_notified": [
@@ -17599,7 +17694,8 @@
    "d6929aeb646ba8efbd9a2de45dcab4b8",
    "abc1dcdb335c50eea3aa29152ac88d19",
    "1afe6b9aca00142170bd849970593a81",
-   "3a87e3b5f6160afcd52d1fed9357022b"
+   "3a87e3b5f6160afcd52d1fed9357022b",
+   "0ae01e8fb10da8462a52cb72e9e2bb5f"
   ]
  }
 }
