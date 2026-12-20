@@ -15667,6 +15667,174 @@
     "error": null,
     "at": "2026-12-20T05:02:19.286862+00:00"
    }
+  },
+  "2026-12-20|slate|morning_slate": {
+   "date": "2026-12-20",
+   "wave_id": "slate",
+   "mode": "morning_slate",
+   "status": "ok",
+   "dispatched_at": "2026-12-20T17:02:39.704847+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "morning_slate",
+    "wave_id": "slate",
+    "games": 10,
+    "offers": 6883,
+    "gate": "WARN",
+    "guarded": [
+     "401910150",
+     "401910152",
+     "401910153",
+     "401910154"
+    ],
+    "questionable": [
+     "Anthony Davis (WAS) QUESTIONABLE",
+     "Jakob Poeltl (TOR) QUESTIONABLE",
+     "Dillon Brooks (PHX) QUESTIONABLE",
+     "Davion Mitchell (MIA) QUESTIONABLE",
+     "Brandon Ingram (LAC) QUESTIONABLE"
+    ],
+    "staked": 59,
+    "stake_total": 842.47,
+    "parlays": 16,
+    "ledger_new": 59,
+    "ledger_dup": 0,
+    "ledger_held": 7,
+    "parlays_logged": 16,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 1.0,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 16135,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 1,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 1716,
+     "tiers": {
+      "WATCH_LOW": 1462,
+      "MODEL_ONLY": 188,
+      "STRONG_CONFLUENCE": 55,
+      "DIAMOND_HYBRID": 11
+     },
+     "shadow_new": 101,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 59,
+     "taken": 12,
+     "shadow_stake": 88.39,
+     "main_stake": 842.47,
+     "blocked": {
+      "player_cap": 11,
+      "game_cap": 36
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.018801
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "ATL",
+      "BKN",
+      "BOS",
+      "CLE",
+      "DET",
+      "GSW",
+      "HOU",
+      "IND",
+      "LAC",
+      "MEM",
+      "MIA",
+      "MIL",
+      "NOP",
+      "OKC",
+      "PHX",
+      "SAC",
+      "SAS",
+      "TOR",
+      "UTA",
+      "WAS"
+     ],
+     "sources": {
+      "ATL": "espn_depth",
+      "BKN": "espn_depth",
+      "BOS": "espn_depth",
+      "CLE": "espn_depth",
+      "DET": "espn_depth",
+      "GSW": "espn_depth",
+      "HOU": "espn_depth",
+      "IND": "espn_depth",
+      "LAC": "espn_depth",
+      "MEM": "espn_depth",
+      "MIA": "espn_depth",
+      "MIL": "espn_depth",
+      "NOP": "espn_depth",
+      "OKC": "espn_depth",
+      "PHX": "espn_depth",
+      "SAC": "espn_depth",
+      "SAS": "espn_depth",
+      "TOR": "espn_depth",
+      "UTA": "espn_depth",
+      "WAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 244,
+     "tracked": 32,
+     "spot_starts": 13
+    },
+    "qualifying": {
+     "total": 31,
+     "core": 25,
+     "diamond": 11
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 442,
+    "n_shadow": 66,
+    "error": null,
+    "at": "2026-12-20T17:02:39.704847+00:00"
+   }
   }
  },
  "alerts": {
@@ -16350,11 +16518,24 @@
    "attempts": 1,
    "sent_at": "2026-12-20T05:02:23+00:00",
    "updated_at": "2026-12-20T05:02:23+00:00"
+  },
+  "2026-12-20|slate|morning_slate": {
+   "status": "sent",
+   "kind": "morning_slate",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-20T17:04:27+00:00",
+   "updated_at": "2026-12-20T17:04:27+00:00"
   }
  },
  "clv_milestones_notified": [
   75,
   150,
   300
- ]
+ ],
+ "export_hashes": {
+  "2026-12-20": [
+   "ec2f6b694bf5702a3e145225a7d28292"
+  ]
+ }
 }
