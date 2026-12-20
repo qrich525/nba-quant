@@ -14,6 +14,9 @@ GITHUB_OWNER = "qrich525"        # change if the repo lives under another accoun
 GITHUB_REPO = "nba-quant"
 # "true" logs the repository_dispatch body instead of POSTing it (first-deploy smoke test).
 DISPATCH_DRY_RUN = "false"
+# "true": dispatch only inside an open run window from data/state/due_windows.json (plus the daily
+# 15:00 UTC refresh and an hourly fallback when that file is stale). "false": every tick, as before.
+WINDOW_GATE = "true"
 
 # Every 5 minutes, 15:00-05:59 UTC (10 AM - 12:59 AM ET in EST, 11 AM - 1:59 AM in EDT):
 #   * morning grade_clv daily recap for the previous night's late waves
@@ -22,6 +25,7 @@ DISPATCH_DRY_RUN = "false"
 #     including 12:00-3:30 PM ET weekend / holiday matinees and 10:30 PM ET West Coast tips;
 #     5-minute ticks so each 5-minute pretip_delta window gets a tick inside it
 #   * grade_clv 3 h after each early wave's last tip
-# ~180 ticks a day; idle ticks exit after the free schedule check in Actions (public repo: no minute cap).
+# ~180 ticks a day, but an idle tick only reads due_windows.json (one GitHub API GET) and sends
+# nothing: a typical slate dispatches ~10-25 Actions runs instead of ~180.
 [triggers]
 crons = ["*/5 15-23,0-5 * * *"]

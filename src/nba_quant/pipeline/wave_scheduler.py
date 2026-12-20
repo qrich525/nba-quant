@@ -108,6 +108,7 @@ STATE_DIR = DATA_DIR / "state"
 STATE_PATH = STATE_DIR / "dispatched_runs.json"
 PAYLOAD_PATH = STATE_DIR / "last_report_payload.json"
 MORNING_PATH = STATE_DIR / "morning_slate.json"
+WINDOWS_PATH = STATE_DIR / "due_windows.json"   # read by the Cloudflare Worker: dispatch only inside a window
 WAVE_GAP = timedelta(minutes=45)
 SLATE_ID = "slate"                             # unit id of the once-a-day morning_slate run
 MODES = ("morning_slate", "pretip_delta", "lineup_close", "grade_clv")     # what --mode auto schedules
@@ -129,6 +130,12 @@ QUALIFY_CONFLUENCE = 5.0                       # 5.0/5 Core Quant confluence
 QUALIFY_HYBRID = 80.0                          # DIAMOND hybrid
 MORNING_KEEP_DAYS = 3
 GRADE_AFTER_LAST_TIP = timedelta(hours=3)
+# due_windows.json: grade_clv has no end in due_runs; the Worker stops paging it after this long
+# (the Worker's daily refresh tick still re-checks anything left ungraded) and only every 15 minutes.
+GRADE_WINDOW = timedelta(hours=18)
+GRADE_EVERY_MIN = 15
+WINDOW_DAYS_AHEAD = 2                          # today + this many ET days of windows in the file
+WINDOWS_VALID_UTC = (15, 30)                   # file is stale after 15:30 UTC the next day (Worker refreshes at 15:00)
 LOCK_STALE = timedelta(minutes=20)
 ET = oa.ET
 
@@ -291,12 +298,14 @@ class DispatchState:
         self.runs: dict[str, dict] = {}
         self.alerts: dict[str, dict] = {}       # Phase 5: Telegram alert dedupe, same key format
         self.clv_milestones_notified: list[int] = []   # live-sample review milestones already announced
+        self.export_hashes: dict[str, list[str]] = {}  # slate date -> Prop Tracker payload fingerprints sent
         if self.path.exists():
             try:
                 raw = json.loads(self.path.read_text(encoding="utf-8"))
                 self.runs = raw.get("runs", {})
                 self.alerts = raw.get("alerts", {})
                 self.clv_milestones_notified = sorted({int(m) for m in raw.get("clv_milestones_notified", [])})
+                self.export_hashes = {str(k): list(v) for k, v in (raw.get("export_hashes") or {}).items()}
             except (OSError, ValueError):
                 logger.warning("unreadable %s; starting a fresh dispatch log", self.path)
 
@@ -318,12 +327,27 @@ class DispatchState:
             self.runs[k].update(info)
             self.save()
 
+    def export_sent(self, day) -> set[str]:
+        return set(self.export_hashes.get(pd.Timestamp(day).strftime("%Y-%m-%d"), []))
+
+    def record_export(self, day, fingerprint: str, keep_days: int = 3) -> None:
+        """Remember a Prop Tracker payload that was delivered, so an identical one is never re-POSTed."""
+        d = pd.Timestamp(day).strftime("%Y-%m-%d")
+        sent = self.export_hashes.setdefault(d, [])
+        if fingerprint not in sent:
+            sent.append(fingerprint)
+        for old in sorted(self.export_hashes)[:-keep_days]:
+            self.export_hashes.pop(old, None)
+        self.save()
+
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps({"runs": self.runs, "alerts": self.alerts,
-                                   "clv_milestones_notified": sorted(self.clv_milestones_notified)},
-                                  indent=1, default=str), encoding="utf-8")
+        doc = {"runs": self.runs, "alerts": self.alerts,
+               "clv_milestones_notified": sorted(self.clv_milestones_notified)}
+        if self.export_hashes:
+            doc["export_hashes"] = self.export_hashes
+        tmp.write_text(json.dumps(doc, indent=1, default=str), encoding="utf-8")
         os.replace(tmp, self.path)
 
 
@@ -1344,9 +1368,13 @@ EXPORT_MODES = ("morning_slate", "pretip_delta", "lineup_close", "full_slate", "
 REPUSH_ONLY_MODES = ("closing_snapshot", "lineup_close")       # export only when a role tier / text moved
 
 
-def export_prop_tracker(ctx: RunContext, res: dict) -> dict | None:
+def export_prop_tracker(ctx: RunContext, res: dict, state: DispatchState | None = None) -> dict | None:
     """POST the finished run to Prop Tracker (skipped when unconfigured). ``morning_slate`` sends the
-    whole day; ``pretip_delta`` its cluster's games; ``lineup_close`` only re-tiered props."""
+    whole day; ``pretip_delta`` its cluster's games; ``lineup_close`` only re-tiered props.
+
+    With ``state``, a payload identical to one already delivered for this slate date (same props,
+    shadow picks and summary; the timestamp and run key don't count) is skipped as ``unchanged``,
+    so a no-change run never wakes the Prop Tracker database."""
     data = res.pop("export_data", None)
     if not ctx.prop_tracker or res.get("mode") not in EXPORT_MODES:
         return None
@@ -1355,9 +1383,13 @@ def export_prop_tracker(ctx: RunContext, res: dict) -> dict | None:
     from nba_quant.export import prop_tracker_sync as pts
     try:
         shadow = hl.load_shadow(hybrid_ledger_path(ctx))
-        return pts.sync(slate_date=ctx.day.strftime("%Y-%m-%d"), mode=res["mode"], wave_id=res.get("wave_id"),
-                        props=(data or {}).get("props") or [], shadow=shadow, settings=ctx.prop_tracker_settings,
-                        session=ctx.prop_tracker_session, sleep=ctx.alert_sleep, generated_at=ctx.now)
+        out = pts.sync(slate_date=ctx.day.strftime("%Y-%m-%d"), mode=res["mode"], wave_id=res.get("wave_id"),
+                       props=(data or {}).get("props") or [], shadow=shadow, settings=ctx.prop_tracker_settings,
+                       session=ctx.prop_tracker_session, sleep=ctx.alert_sleep, generated_at=ctx.now,
+                       sent_fingerprints=state.export_sent(ctx.day) if state is not None else None)
+        if state is not None and out.get("status") == "sent" and out.get("fingerprint"):
+            state.record_export(ctx.day, out["fingerprint"])
+        return out
     except Exception as e:  # noqa: BLE001 - the export never fails a pipeline run
         logger.error("Prop Tracker export failed: %s", type(e).__name__)
         return {"status": "error", "error": type(e).__name__}
@@ -1494,7 +1526,7 @@ def _dispatch(ctx: RunContext, mode: str, wave_id: str | None, *, games: pd.Data
             alert = send_alerts(ctx, state, res, waves, dry_blocks)
             if alert is not None:
                 res["alert"] = alert
-            export = export_prop_tracker(ctx, res)
+            export = export_prop_tracker(ctx, res, state)
             if export is not None:
                 res["prop_tracker"] = export
                 state.annotate(ctx.day, wid, m, prop_tracker=export_log_entry(export, ctx.now))
@@ -1519,6 +1551,75 @@ def pending_runs(ctx: RunContext, games: pd.DataFrame | None, prev_games: pd.Dat
             if ctx.force or not state.done(day, wid, m):
                 out.append(run_key(day, wid, m))
     return out
+
+
+def due_windows(state: DispatchState, schedules, now) -> list[dict]:
+    """Every not-yet-dispatched run window that has not closed, for the Cloudflare Worker.
+
+    ``schedules``: ``(day, games, modes)`` triples (yesterday's grade_clv, today, the next days).
+    Tip windows include ``LATE_GRACE`` (same as :func:`due_runs`); grade_clv is open-ended there,
+    so here it closes after ``GRADE_WINDOW`` and asks the Worker to page it every ``GRADE_EVERY_MIN``."""
+    now = pd.Timestamp(now)
+    now = now.tz_localize("UTC") if now.tzinfo is None else now.tz_convert("UTC")
+    iso = lambda t: pd.Timestamp(t).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
+    out = []
+    for day, g, modes in schedules:
+        if g is None or not len(g):
+            continue
+        gw, waves = group_waves(g)
+        tips = group_tips(gw)
+        units = []
+        if "morning_slate" in modes and len(waves):
+            units.append((SLATE_ID, "morning_slate", *morning_window(waves["first_tip"].min())))
+        for w in waves.to_dict(orient="records"):
+            for m in modes:
+                if m in TIP_MODES or m in SLATE_MODES:
+                    continue
+                a, b = run_window(w, m)
+                units.append((w["wave_id"], m, a, a + GRADE_WINDOW if b is None else b))
+        for t in tips.to_dict(orient="records"):
+            for m in modes:
+                if m in TIP_MODES:
+                    a, b = run_window(t, m)
+                    units.append((t["wave_id"], m, a, b + LATE_GRACE.get(m, timedelta(0))))
+        for wid, m, a, b in units:
+            if pd.Timestamp(b) < now or state.done(day, wid, m):
+                continue
+            w = {"key": run_key(day, wid, m), "mode": m, "start": iso(a), "end": iso(b)}
+            if m == "grade_clv":
+                w["every_min"] = GRADE_EVERY_MIN
+            out.append(w)
+    return sorted(out, key=lambda w: (w["start"], w["key"]))
+
+
+def windows_doc(ctx: RunContext, schedule: Callable | None = None) -> dict | None:
+    """The ``due_windows.json`` document, or None when today's schedule is unavailable
+    (the Worker then keeps the last file, or falls back to its hourly heartbeat once that is stale)."""
+    schedule = schedule or (lambda d: _safe_schedule(d, ctx))
+    today = schedule(ctx.day)
+    if today is None:
+        return None
+    one = pd.Timedelta(days=1)
+    sched = [(ctx.day - one, schedule(ctx.day - one), ("grade_clv",)), (ctx.day, today, MODES)]
+    sched += [(ctx.day + one * k, schedule(ctx.day + one * k), MODES) for k in range(1, WINDOW_DAYS_AHEAD + 1)]
+    valid = (pd.Timestamp(ctx.day.date()) + one).replace(hour=WINDOWS_VALID_UTC[0], minute=WINDOWS_VALID_UTC[1])
+    return {"version": 1, "slate_date": ctx.day.strftime("%Y-%m-%d"),
+            "valid_until": valid.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "windows": due_windows(DispatchState(ctx.state_path), sched, ctx.now)}
+
+
+def write_windows(ctx: RunContext, path: Path | None = None, schedule: Callable | None = None) -> Path | None:
+    """Write ``due_windows.json`` next to the dispatch log; unchanged content leaves the file untouched."""
+    doc = windows_doc(ctx, schedule)
+    if doc is None:
+        logger.warning("today's schedule unavailable; due_windows.json left as is")
+        return None
+    path = Path(path) if path else Path(ctx.state_path).parent / WINDOWS_PATH.name
+    text = json.dumps(doc, indent=1) + "\n"
+    if not path.exists() or path.read_text(encoding="utf-8") != text:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return path
 
 
 def _safe_schedule(day, ctx: RunContext) -> pd.DataFrame | None:
@@ -1612,6 +1713,9 @@ def main(argv=None) -> int:
     ap.add_argument("--check-only", action="store_true",
                     help="auto mode: print the runs that are due (schedule + state only, no odds), "
                          "write due=true|false to $GITHUB_OUTPUT and exit")
+    ap.add_argument("--write-windows", action="store_true",
+                    help="write data/state/due_windows.json (the open run windows the Cloudflare Worker "
+                         "dispatches on) from the schedule + dispatch log, then exit; no odds")
     args = ap.parse_args(argv)
     tg.utf8_stdout()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -1626,6 +1730,10 @@ def main(argv=None) -> int:
                      payload_path=Path(args.state).parent / PAYLOAD_PATH.name, dist_dir=args.dist, n_sims=args.n_sims,
                      force=args.force, alerts=not args.no_alerts, dry_run_alerts=args.dry_run_alerts,
                      hybrid=True, prop_tracker=not args.no_prop_tracker)
+    if args.write_windows:
+        path = write_windows(ctx)
+        print(json.dumps({"windows": str(path) if path else None}))
+        return 0
     if args.check_only:
         due = pending_runs(ctx, _safe_schedule(ctx.day, ctx),
                            _safe_schedule(ctx.day - pd.Timedelta(days=1), ctx))

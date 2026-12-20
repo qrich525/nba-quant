@@ -5,7 +5,7 @@ Three pieces run the engine in the cloud:
 | Piece | File | Role |
 |---|---|---|
 | GitHub Actions | `.github/workflows/nba_quant_pipeline.yml` | pytest gate, wave scheduler, Telegram alerts, state commit, Pages deploy |
-| Cloudflare Worker | `cloudflare/worker.js`, `cloudflare/dispatch.js`, `cloudflare/wrangler.toml` | every 5 min (15:00-05:59 UTC) sends `repository_dispatch` `nba-quant-cron` |
+| Cloudflare Worker | `cloudflare/worker.js`, `cloudflare/dispatch.js`, `cloudflare/wrangler.toml` | ticks every 5 min (15:00-05:59 UTC); sends `repository_dispatch` `nba-quant-cron` only inside an open run window from `data/state/due_windows.json` |
 | Cloudflare Pages | project `nba-quant` | serves `dist/index.html` at https://nba-quant.pages.dev |
 
 No credential lives in the repo. Everything below is set in GitHub or Cloudflare.
@@ -62,7 +62,7 @@ npx wrangler@4 tail nba-quant-cron
 
 First deploy smoke test: set `DISPATCH_DRY_RUN = "true"` in `wrangler.toml`, deploy, and the
 tail shows `dispatch_dry_run` lines with the exact body; set it back to `"false"` and redeploy.
-Log events: `dispatched`, `dispatch_retry` (429 / 5xx / network, 2 retries), `dispatch_failed`,
+Log events: `idle_tick` (no window open: nothing sent), `windows_unavailable`, `dispatched`, `dispatch_retry` (429 / 5xx / network, 2 retries), `dispatch_failed`,
 `config_missing`. A failed dispatch also marks the cron invocation failed in the dashboard.
 
 ## 5. First runs (Actions tab → nba_quant_pipeline → Run workflow)
@@ -82,6 +82,19 @@ python -m nba_quant.pipeline.wave_scheduler --date 2026-11-27 --mode morning_sla
 ```
 
 `node --test cloudflare/worker.test.mjs` runs the Worker tests (CI runs them too).
+
+### Window gate (free-tier)
+
+Each tick the Worker reads `data/state/due_windows.json` from `main` (one GitHub contents GET with
+the same PAT) and dispatches only when a not-yet-run `morning_slate` / `pretip_delta` /
+`lineup_close` / `grade_clv` window is open (grade_clv windows are paged every 15 minutes).
+It also dispatches once a day at 15:00 UTC to re-read the schedule, hourly while the file is
+past its `valid_until`, and on every tick when the file can't be read (fail open). The
+pipeline rewrites the file after every run (`wave_scheduler --write-windows`) and commits it
+only when the window list changed. `WINDOW_GATE = "false"` in `wrangler.toml` restores the old
+dispatch-every-tick behaviour. Changes to `worker.js` / `dispatch.js` / `wrangler.toml` need
+`npx wrangler@4 deploy`; deploy after the workflow change is on `main` (until then the file is
+missing and the Worker simply fails open).
 
 ## How a tick flows
 

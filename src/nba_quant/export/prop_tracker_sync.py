@@ -37,6 +37,8 @@ See :func:`prop_row`, :func:`shadow_pick` and
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 import math
 import os
@@ -315,10 +317,25 @@ def post_payload(payload: dict, settings: PropTrackerSettings | None, *, session
     return {"status": "error", "http_status": None, "error": last, "attempts": max_attempts, **counts}
 
 
+FINGERPRINT_SKIP = ("generatedAt", "runKey", "waveId")
+
+
+def payload_fingerprint(payload: dict) -> str:
+    """Hash of what Prop Tracker stores from a payload (not when or under which run key it was built)."""
+    body = {k: v for k, v in payload.items() if k not in FINGERPRINT_SKIP}
+    raw = json.dumps(body, sort_keys=True, default=str, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]
+
+
 def sync(*, slate_date: str, mode: str, wave_id: str | None, props: list[dict], shadow: pd.DataFrame | None,
          settings: PropTrackerSettings | None = None, load: bool = True, session=None,
-         sleep: Callable[[float], None] = time.sleep, generated_at=None) -> dict:
-    """Build and send one payload. ``load``: read settings from env / .env when ``settings`` is None."""
+         sleep: Callable[[float], None] = time.sleep, generated_at=None,
+         sent_fingerprints: set[str] | None = None) -> dict:
+    """Build and send one payload. ``load``: read settings from env / .env when ``settings`` is None.
+
+    ``sent_fingerprints``: payloads already delivered for this slate; an identical one is skipped
+    (``status`` ``skipped``, ``reason`` ``unchanged``) without a request. A sent result carries
+    ``fingerprint`` for the caller to remember."""
     if settings is None and load:
         settings = load_settings()
     if settings is None:
@@ -329,4 +346,9 @@ def sync(*, slate_date: str, mode: str, wave_id: str | None, props: list[dict], 
     except Exception as e:  # noqa: BLE001
         logger.error("Prop Tracker payload build failed: %s", type(e).__name__)
         return {"status": "error", "error": f"payload: {type(e).__name__}"}
-    return post_payload(payload, settings, session=session, sleep=sleep)
+    fp = payload_fingerprint(payload)
+    if sent_fingerprints and fp in sent_fingerprints:
+        logger.info("Prop Tracker export skipped: identical to a payload already sent for %s", slate_date)
+        return {"status": "skipped", "reason": "unchanged", "fingerprint": fp,
+                "n_props": len(payload.get("props") or []), "n_shadow": len(payload.get("shadowPicks") or [])}
+    return {**post_payload(payload, settings, session=session, sleep=sleep), "fingerprint": fp}
