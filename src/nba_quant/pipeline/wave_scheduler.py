@@ -954,8 +954,11 @@ def _close_odds(ctx: RunContext, games: pd.DataFrame, unit: dict, mode: str, kin
         return {"mode": mode, "wave_id": unit["wave_id"], "closed": 0, "no_quote": 0,
                 "note": "no open ledger entries; no odds pulled"}
     live = led["status"].isin(["open", "closed"])
-    prop_ids = sorted(set(led.loc[live & (led["market_type"] == "prop") & led["event_id"].astype(str).isin(open_ids),
-                                  "event_id"].astype(str)))
+    # only the prop markets with open entries, per event (each extra market costs credits per region)
+    open_props = led.loc[live & (led["market_type"] == "prop") & led["event_id"].astype(str).isin(open_ids)]
+    prop_ids = {e: sorted(set(g["market"].astype(str)) & set(oa.PROP_MARKETS)) or list(oa.PROP_MARKETS)
+                for e, g in open_props.groupby(open_props["event_id"].astype(str))}
+    prop_ids = dict(sorted(prop_ids.items()))
     snap = _odds_snapshot(ctx, games, unit["wave_id"], mode, prop_ids)
     offers, meta = oa.parse_snapshot(snap, games, player_names=led["player"].dropna().unique())
     tips = dict(zip(games["event_id"].astype(str), games["tip_utc"])) if "tip_utc" in games else {}

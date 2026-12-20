@@ -60,7 +60,10 @@ from nba_quant.models.team_model import _lagged, build_team_pregame_features
 logger = logging.getLogger(__name__)
 
 BASE_STATS = ["PTS", "REB", "AST", "FG3M"]
-PROP_STATS = [*BASE_STATS, "PRA"]
+# Combo props: summed from the same (paired) per-stat draws, so their correlation comes for free.
+COMBO_STATS: dict[str, tuple[str, ...]] = {"PRA": ("PTS", "REB", "AST"), "PR": ("PTS", "REB"),
+                                           "PA": ("PTS", "AST"), "RA": ("REB", "AST")}
+PROP_STATS = [*BASE_STATS, *COMBO_STATS]
 # How strongly the opponent's defensive rating scales each per-minute rate.
 DEF_EXPONENT = {"PTS": 1.0, "FG3M": 1.0, "AST": 0.5, "REB": 0.0}
 # Per-minute league rates used only on the very first date (before any history exists).
@@ -74,7 +77,7 @@ STAR_MIN = 28.0                     # a teammate at or above this rolling MPG is
 ROLE_PROMOTED, ROLE_DEMOTED = "⬆️ PROMOTED", "⬇️ DEMOTED"
 ROLE_UNCONFIRMED, ROLE_REGULAR = "⚠️ ROLE UNCONFIRMED", "REGULAR"
 # Pillar 5 form inputs (unshrunk counting averages, see :func:`add_form_features`)
-FORM_COLS = ["MIN", *BASE_STATS, "PRA"]
+FORM_COLS = ["MIN", *BASE_STATS, *COMBO_STATS]
 FORM_SEASON_MIN_GAMES = 5           # current-season games before form switches to current-season only
 FORM_FALLBACK_WINDOW = 30           # cross-season baseline window while the season sample is thin
 RATE_HALFLIFE = 8.0
@@ -201,8 +204,7 @@ def add_form_features(df: pd.DataFrame, key: str = "PLAYER_ID") -> pd.DataFrame:
     (``FORM_SCOPE`` = ``season``); before that they run across seasons and the baseline is his
     last :data:`FORM_FALLBACK_WINDOW` games (``FORM_SCOPE`` = ``all``). ``GP_SEASON_PLAYER``
     counts prior games this season. Nothing here is shrunk, so L5 / L10 compare like for like."""
-    if "PRA" not in df.columns:
-        df["PRA"] = df["PTS"] + df["REB"] + df["AST"]
+    add_combo_stats(df)
     season = df["SEASON_KEY"] if "SEASON_KEY" in df.columns else season_key(df["GAME_DATE"])
     pid = df[key]
     vals = df[FORM_COLS].astype("float64")
@@ -258,7 +260,8 @@ def build_player_features(player_df: pd.DataFrame, team_df: pd.DataFrame | None 
         ewm_s = _lagged(df, s, key, halflife=RATE_HALFLIFE).fillna(0.0)
         df[f"RATE_{s}"] = (ewm_s * n_eff + RATE_PRIOR_MINUTES * lg) / (ewm_min * n_eff + RATE_PRIOR_MINUTES)
         df[f"AVG10_{s}"] = _lagged(df, s, key, window=10)
-    df["AVG10_PRA"] = df[["AVG10_PTS", "AVG10_REB", "AVG10_AST"]].sum(axis=1, min_count=3)
+    for c, parts in COMBO_STATS.items():
+        df[f"AVG10_{c}"] = df[[f"AVG10_{p}" for p in parts]].sum(axis=1, min_count=len(parts))
     df = add_role_baselines(df, key)
     df = add_form_features(df, key)
 
@@ -284,9 +287,17 @@ def build_player_features(player_df: pd.DataFrame, team_df: pd.DataFrame | None 
     df["DEF_FACTOR"] = (df["OPP_PRE_ADJ_DRTG"] / df["LG_RTG_PRE"]).fillna(1.0).clip(0.85, 1.15)
     for s in BASE_STATS:
         df[f"ADJ_RATE_{s}"] = df[f"RATE_{s}"] * df["PACE_FACTOR"] * df["DEF_FACTOR"] ** DEF_EXPONENT[s]
-    df["PRA"] = df["PTS"] + df["REB"] + df["AST"]
+    add_combo_stats(df, overwrite=True)
     return df.sort_values(["GAME_DATE", "GAME_ID", "TEAM_ID", "PLAYER_ID"], kind="mergesort") \
              .reset_index(drop=True)
+
+
+def add_combo_stats(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
+    """Box-score combo columns (PRA, PR, PA, RA) from PTS / REB / AST, in place."""
+    for c, parts in COMBO_STATS.items():
+        if overwrite or c not in df.columns:
+            df[c] = sum(df[p] for p in parts)
+    return df
 
 
 def _smoothed_prob(count: np.ndarray, n: int) -> np.ndarray:
@@ -380,12 +391,13 @@ class PropModel:
                     adj = f["PACE_FACTOR"].to_numpy("float64") * f["DEF_FACTOR"].to_numpy("float64") ** DEF_EXPONENT[s]
                     rate = f[f"R36_{s}_{role}"].to_numpy("float64") / 36.0 * adj * self.rate_bias.get(s, 1.0)
                     out.loc[m, f"PROJ_{s}"] = np.maximum(pmin * rate, 0.0)
-        out["PROJ_PRA"] = out[["PROJ_PTS", "PROJ_REB", "PROJ_AST"]].sum(axis=1)
+        for c, parts in COMBO_STATS.items():
+            out[f"PROJ_{c}"] = out[[f"PROJ_{p}" for p in parts]].sum(axis=1)
         return out
 
     def simulate(self, feats: pd.DataFrame, n_sims: int = 10_000, seed: int | None = None,
                  proj: pd.DataFrame | None = None) -> dict[str, np.ndarray]:
-        """Return {stat: (n_rows, n_sims) int array} including 'MIN' (float) and 'PRA'."""
+        """Return {stat: (n_rows, n_sims) int array} including 'MIN' (float) and the combos (PRA, PR, PA, RA)."""
         rng = np.random.default_rng(self.seed if seed is None else seed)
         proj = self.project(feats) if proj is None else proj
         n = len(feats)
@@ -402,7 +414,8 @@ class PropModel:
             r = self.dispersion[s]
             lam = rng.gamma(shape=r, scale=1.0, size=(n, n_sims)) * (rate * minutes / r)
             sims[s] = rng.poisson(lam).astype("int32")
-        sims["PRA"] = sims["PTS"] + sims["REB"] + sims["AST"]
+        for c, parts in COMBO_STATS.items():           # same paired draws: combos keep their correlation
+            sims[c] = sum(sims[p] for p in parts)
         return sims
 
     @staticmethod

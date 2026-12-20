@@ -41,6 +41,9 @@ PROP_GRID = {
     "AST": [1.5, 3.5, 5.5, 7.5],
     "FG3M": [0.5, 1.5, 2.5, 3.5],
     "PRA": [14.5, 19.5, 24.5, 29.5, 34.5, 39.5],
+    "PR": [11.5, 16.5, 21.5, 26.5, 31.5],
+    "PA": [11.5, 16.5, 21.5, 26.5, 31.5],
+    "RA": [4.5, 7.5, 10.5, 13.5],
 }
 CANDIDATE_LINE_NOTE = (
     "No sportsbook lines exist in the dataset. Cover, total and prop probabilities are scored "

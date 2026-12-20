@@ -67,12 +67,14 @@ MAINLINE_MARKETS: tuple[str, ...] = ("h2h", "spreads", "totals")
 PROP_MARKET_STAT: dict[str, str] = {
     "player_points": "PTS", "player_rebounds": "REB", "player_assists": "AST",
     "player_threes": "FG3M", "player_points_rebounds_assists": "PRA",
+    "player_points_rebounds": "PR", "player_points_assists": "PA", "player_rebounds_assists": "RA",
 }
 STAT_PROP_MARKET = {v: k for k, v in PROP_MARKET_STAT.items()}
 MARKET_LABEL: dict[str, str] = {
     "h2h": "Moneyline", "spreads": "Spread", "totals": "Total",
     "player_points": "Points", "player_rebounds": "Rebounds", "player_assists": "Assists",
     "player_threes": "3PM", "player_points_rebounds_assists": "PRA",
+    "player_points_rebounds": "P+R", "player_points_assists": "P+A", "player_rebounds_assists": "R+A",
 }
 MARKET_SELECTIONS: dict[str, tuple[str, ...]] = {
     "h2h": ("home", "away"), "spreads": ("home", "away"), "totals": ("over", "under"),

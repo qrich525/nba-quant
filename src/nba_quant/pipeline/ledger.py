@@ -75,6 +75,7 @@ from nba_quant.pricing.ontario_pricer import (MARKET_SELECTIONS, ON_BOOKS, PROP_
                                               PricingConfig, _market_line, _same_line, american_to_decimal,
                                               consensus_benchmark)
 from nba_quant.pricing.risk_gate import norm_name
+from nba_quant.models.prop_model import COMBO_STATS
 
 LEDGER_DIR = DATA_DIR / "ledger"
 LEDGER_PATH = LEDGER_DIR / "predictions_ledger.jsonl"
@@ -570,7 +571,7 @@ def grade_selection(market: str, selection: str, line, final: dict, player: str 
         if p is None or p["DNP"] or (p["MIN"] or 0) <= 0:
             return VOID, None
         stat = PROP_MARKET_STAT[market]
-        val = p["PTS"] + p["REB"] + p["AST"] if stat == "PRA" else p[stat]
+        val = sum(p[s] for s in COMBO_STATS[stat]) if stat in COMBO_STATS else p[stat]
         g = _cmp(float(val), float(line))
         return (g if selection == "over" or g == PUSH else (WIN if g == LOSS else LOSS)), float(val)
     return None, None
