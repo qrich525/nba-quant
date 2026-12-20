@@ -128950,7 +128950,58 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-20T22:42:34.719901+00:00",
+    "changes": [
+     {
+      "team": "UTA",
+      "player": "Svi Mykhailiuk",
+      "event_id": "401910152",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Peterson, Green OUT \u00b7 +0.8 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "SAC",
+      "player": "Precious Achiuwa",
+      "event_id": "401910153",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 3/10 L10 \u00b7 Murray OUT \u00b7 +0.5 PTS split \u00b7 +7.1 MIN",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10 \u00b7 Murray OUT \u00b7 +0.5 PTS split \u00b7 +7.1 MIN",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 1,
+    "props_changed": 67,
+    "confirmed_teams": [
+     "CLE",
+     "MIA",
+     "SAC",
+     "UTA"
+    ],
+    "moves": [
+     {
+      "team": "UTA",
+      "player": "Svi Mykhailiuk",
+      "event_id": "401910152",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "UTA",
+      "player": "Ace Bailey",
+      "event_id": "401910152",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
