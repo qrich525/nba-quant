@@ -17045,6 +17045,146 @@
     "error": null,
     "at": "2026-12-21T00:02:12.076737+00:00"
    }
+  },
+  "2026-12-20|tip_2000|pretip_delta": {
+   "date": "2026-12-20",
+   "wave_id": "tip_2000",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-21T00:27:31.403284+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_2000",
+    "games": 2,
+    "offers": 1248,
+    "gate": "WARN",
+    "guarded": [
+     "401910152",
+     "401910153",
+     "401910154",
+     "401910157"
+    ],
+    "questionable": [],
+    "staked": 13,
+    "stake_total": 175.32,
+    "parlays": 0,
+    "ledger_new": 10,
+    "ledger_dup": 3,
+    "ledger_held": 2,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.3263,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 15750,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 2,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 326,
+     "tiers": {
+      "WATCH_LOW": 267,
+      "MODEL_ONLY": 41,
+      "STRONG_CONFLUENCE": 11,
+      "DIAMOND_HYBRID": 7
+     },
+     "shadow_new": 12,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 10,
+     "taken": 0,
+     "shadow_stake": 0.0,
+     "main_stake": 134.12,
+     "blocked": {
+      "game_cap": 7,
+      "player_cap": 3
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.031812
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "BOS",
+      "DET",
+      "GSW",
+      "MIL"
+     ],
+     "sources": {
+      "BOS": "espn_depth",
+      "DET": "espn_depth",
+      "GSW": "espn_depth",
+      "MIL": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 52,
+     "tracked": 6,
+     "spot_starts": 5
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 6,
+     "qualifying": 8,
+     "new": [
+      "Paul George Under 17.5 Points",
+      "Luka Garza Under 3.5 Rebounds",
+      "Luka Garza Under 7.5 Points",
+      "Paul George Under 22.5 P+R",
+      "Daniss Jenkins Under 8.5 R+A"
+     ],
+     "downgrades": [
+      "Neemias Queta Under 7.5 Rebounds (OUT)"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 100,
+    "n_shadow": 79,
+    "error": null,
+    "at": "2026-12-21T00:27:31.403284+00:00"
+   }
   }
  },
  "alerts": {
@@ -17776,6 +17916,14 @@
    "attempts": 1,
    "sent_at": "2026-12-20T23:41:54+00:00",
    "updated_at": "2026-12-20T23:41:54+00:00"
+  },
+  "2026-12-20|tip_2000|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-21T00:28:23+00:00",
+   "updated_at": "2026-12-21T00:28:23+00:00"
   }
  },
  "clv_milestones_notified": [
@@ -17796,7 +17944,8 @@
    "1afe6b9aca00142170bd849970593a81",
    "3a87e3b5f6160afcd52d1fed9357022b",
    "0ae01e8fb10da8462a52cb72e9e2bb5f",
-   "b0a345ce4f729721145a3dd0e36215c3"
+   "b0a345ce4f729721145a3dd0e36215c3",
+   "98f1a61ca13f661acae0fe9f15273f32"
   ]
  }
 }
