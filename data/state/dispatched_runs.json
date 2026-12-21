@@ -17884,6 +17884,170 @@
     "error": null,
     "at": "2026-12-21T15:01:54.985844+00:00"
    }
+  },
+  "2026-12-21|slate|morning_slate": {
+   "date": "2026-12-21",
+   "wave_id": "slate",
+   "mode": "morning_slate",
+   "status": "ok",
+   "dispatched_at": "2026-12-21T17:02:11.697995+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "morning_slate",
+    "wave_id": "slate",
+    "games": 10,
+    "offers": 6500,
+    "gate": "WARN",
+    "guarded": [
+     "401910159",
+     "401910160"
+    ],
+    "questionable": [
+     "Keegan Murray (SAC) QUESTIONABLE",
+     "Dillon Brooks (PHX) QUESTIONABLE",
+     "Tyler Herro (MIL) QUESTIONABLE"
+    ],
+    "staked": 44,
+    "stake_total": 627.47,
+    "parlays": 16,
+    "ledger_new": 44,
+    "ledger_dup": 0,
+    "ledger_held": 16,
+    "parlays_logged": 16,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 1.0,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 15493,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 1638,
+     "tiers": {
+      "WATCH_LOW": 1345,
+      "MODEL_ONLY": 242,
+      "STRONG_CONFLUENCE": 50,
+      "DIAMOND_HYBRID": 1
+     },
+     "shadow_new": 88,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 44,
+     "taken": 15,
+     "shadow_stake": 108.67,
+     "main_stake": 627.47,
+     "blocked": {
+      "player_cap": 15,
+      "game_cap": 14
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.033703
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "BKN",
+      "CHA",
+      "CHI",
+      "CLE",
+      "DEN",
+      "IND",
+      "LAC",
+      "LAL",
+      "MEM",
+      "MIA",
+      "MIL",
+      "MIN",
+      "NOP",
+      "NYK",
+      "ORL",
+      "PHI",
+      "PHX",
+      "POR",
+      "SAC",
+      "SAS"
+     ],
+     "sources": {
+      "BKN": "espn_depth",
+      "CHA": "espn_depth",
+      "CHI": "espn_depth",
+      "CLE": "espn_depth",
+      "DEN": "espn_depth",
+      "IND": "espn_depth",
+      "LAC": "espn_depth",
+      "LAL": "espn_depth",
+      "MEM": "espn_depth",
+      "MIA": "espn_depth",
+      "MIL": "espn_depth",
+      "MIN": "espn_depth",
+      "NOP": "espn_depth",
+      "NYK": "espn_depth",
+      "ORL": "espn_depth",
+      "PHI": "espn_depth",
+      "PHX": "espn_depth",
+      "POR": "espn_depth",
+      "SAC": "espn_depth",
+      "SAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 246,
+     "tracked": 26,
+     "spot_starts": 7
+    },
+    "qualifying": {
+     "total": 13,
+     "core": 12,
+     "diamond": 1
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 440,
+    "n_shadow": 51,
+    "error": null,
+    "at": "2026-12-21T17:02:11.697995+00:00"
+   }
   }
  },
  "alerts": {
@@ -18655,6 +18819,14 @@
    "attempts": 1,
    "sent_at": "2026-12-21T15:02:17+00:00",
    "updated_at": "2026-12-21T15:02:17+00:00"
+  },
+  "2026-12-21|slate|morning_slate": {
+   "status": "sent",
+   "kind": "morning_slate",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-21T17:03:48+00:00",
+   "updated_at": "2026-12-21T17:03:48+00:00"
   }
  },
  "clv_milestones_notified": [
@@ -18684,6 +18856,9 @@
    "7a285f8bee820d41d5556a82f252352c",
    "d497a61fe868f84f9c590a2996f7fd7b",
    "f96750df737dcf1ec4f39476e151cdca"
+  ],
+  "2026-12-21": [
+   "a1f803d2348bbcfc84b21efb30113bb0"
   ]
  }
 }
