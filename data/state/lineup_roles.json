@@ -163805,7 +163805,96 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-21T23:42:26.231019+00:00",
+    "changes": [
+     {
+      "team": "ORL",
+      "player": "Nikola Vucevic",
+      "event_id": "401910161",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Wagner, Bitadze OUT \u00b7 +0.9 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Wagner, Bitadze OUT \u00b7 +0.9 PTS split",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "ORL",
+      "player": "Tristan da Silva",
+      "event_id": "401910161",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 4/10 L10 \u00b7 Wagner, Bitadze OUT \u00b7 +2.2 PTS split \u00b7 +3.5 MIN",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10 \u00b7 Wagner, Bitadze OUT \u00b7 +2.2 PTS split \u00b7 +3.5 MIN",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "ORL",
+      "player": "Anthony Black",
+      "event_id": "401910161",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Wagner, Bitadze OUT \u00b7 +1.6 PTS split",
+      "new_text": "Wagner, Bitadze OUT \u00b7 +1.6 PTS split",
+      "reason": "started 10% of last 10, 27.9 projected min with Franz Wagner, Goga Bitadze OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "SAC",
+      "player": "Precious Achiuwa",
+      "event_id": "401910161",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 4/10 L10 \u00b7 Murray OUT \u00b7 +0.5 PTS split \u00b7 +5.7 MIN",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10 \u00b7 Murray OUT \u00b7 +0.5 PTS split \u00b7 +5.7 MIN",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 171,
+    "confirmed_teams": [
+     "CHA",
+     "CLE",
+     "NYK",
+     "ORL",
+     "PHI",
+     "SAC"
+    ],
+    "moves": [
+     {
+      "team": "NYK",
+      "player": "Jose Alvarado",
+      "event_id": "401910160",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "NYK",
+      "player": "Tyler Kolek",
+      "event_id": "401910160",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "ORL",
+      "player": "Nikola Vucevic",
+      "event_id": "401910161",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "ORL",
+      "player": "Anthony Black",
+      "event_id": "401910161",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }

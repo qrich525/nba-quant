@@ -18181,6 +18181,101 @@
     "error": null,
     "at": "2026-12-21T23:26:56.439005+00:00"
    }
+  },
+  "2026-12-21|tip_1900|lineup_close": {
+   "date": "2026-12-21",
+   "wave_id": "tip_1900",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-21T23:42:26.231019+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1900",
+    "closed": 9,
+    "no_quote": 0,
+    "mean_clv_prob": 0.0116,
+    "methods": {
+     "exact_line": 9
+    },
+    "prop_events": 1,
+    "credits_used": 18,
+    "credits_remaining": 15421,
+    "mins_to_tip": 17.6,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1900|pretip_delta",
+     "confirmed_teams": [
+      "CHA",
+      "CLE",
+      "NYK",
+      "ORL",
+      "PHI",
+      "SAC"
+     ],
+     "new_confirmed": [
+      "CHA",
+      "CLE",
+      "NYK",
+      "ORL",
+      "PHI",
+      "SAC"
+     ],
+     "official_sources": {
+      "CHA": "thescore",
+      "PHI": "thescore",
+      "CLE": "thescore",
+      "NYK": "thescore",
+      "ORL": "thescore",
+      "SAC": "thescore"
+     },
+     "tier_changes": 4,
+     "tracked_alerts": 0,
+     "props_changed": 171,
+     "changes": [
+      "Nikola Vucevic (ORL) ROLE_BUMP->SPOT_START",
+      "Tristan da Silva (ORL) SPOT_START->SPOT_START",
+      "Anthony Black (ORL) SPOT_START->SPOT_START",
+      "Precious Achiuwa (SAC) SPOT_START->SPOT_START"
+     ],
+     "status_moves": [
+      "Jose Alvarado (NYK) STARTING->BENCH",
+      "Tyler Kolek (NYK) BENCH->STARTING",
+      "Nikola Vucevic (ORL) BENCH->STARTING",
+      "Anthony Black (ORL) STARTING->BENCH"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "CHA",
+       "CLE",
+       "NYK",
+       "ORL",
+       "PHI",
+       "SAC"
+      ],
+      "n_injuries": 19,
+      "matched_games": 3,
+      "requests": 11,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 171,
+    "n_shadow": 51,
+    "error": null,
+    "at": "2026-12-21T23:42:26.231019+00:00"
+   }
   }
  },
  "alerts": {
@@ -18992,7 +19087,8 @@
   ],
   "2026-12-21": [
    "a1f803d2348bbcfc84b21efb30113bb0",
-   "8d7f6487d0ebc73217fde3d835823bce"
+   "8d7f6487d0ebc73217fde3d835823bce",
+   "6748a4ff8d7ad93bcd08836679beb889"
   ]
  }
 }
