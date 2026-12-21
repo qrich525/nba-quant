@@ -140151,7 +140151,101 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-21T00:42:33.815598+00:00",
+    "changes": [
+     {
+      "team": "BOS",
+      "player": "Mitchell Robinson",
+      "event_id": "401910156",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Queta OUT \u00b7 +0.2 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIL",
+      "player": "AJ Green",
+      "event_id": "401910157",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 Herro, Jaquez, Turner, Ament OUT \u00b7 +2.3 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 Herro, Jaquez, Turner, Ament OUT \u00b7 +2.3 PTS split",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIL",
+      "player": "Ousmane Dieng",
+      "event_id": "401910157",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10 \u00b7 Herro, Jaquez, Turner, Ament OUT \u00b7 +2.6 PTS split \u00b7 +4.6 MIN",
+      "new_text": "Herro, Jaquez, Turner, Ament OUT \u00b7 +2.6 PTS split \u00b7 +4.6 MIN",
+      "reason": "started 20% of last 10, 24.8 projected min with Tyler Herro, Jaime Jaquez Jr. OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIL",
+      "player": "Brayden Burries",
+      "event_id": "401910157",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Herro, Jaquez, Turner, Ament OUT \u00b7 +4.7 PTS split \u00b7 +5.8 MIN",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Herro, Jaquez, Turner, Ament OUT \u00b7 +4.7 PTS split \u00b7 +5.8 MIN",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 1,
+    "props_changed": 38,
+    "confirmed_teams": [
+     "BOS",
+     "DET",
+     "GSW",
+     "MIL"
+    ],
+    "moves": [
+     {
+      "team": "BOS",
+      "player": "Luka Garza",
+      "event_id": "401910156",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "BOS",
+      "player": "Mitchell Robinson",
+      "event_id": "401910156",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "DET",
+      "player": "Isaiah Joe",
+      "event_id": "401910156",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "MIL",
+      "player": "Ousmane Dieng",
+      "event_id": "401910157",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "MIL",
+      "player": "Brayden Burries",
+      "event_id": "401910157",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }

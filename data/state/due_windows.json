@@ -4,12 +4,6 @@
  "valid_until": "2026-12-21T15:30:00Z",
  "windows": [
   {
-   "key": "2026-12-20|tip_2000|lineup_close",
-   "mode": "lineup_close",
-   "start": "2026-12-21T00:40:00Z",
-   "end": "2026-12-21T00:59:00Z"
-  },
-  {
    "key": "2026-12-20|wave_1800|grade_clv",
    "mode": "grade_clv",
    "start": "2026-12-21T02:00:00Z",
