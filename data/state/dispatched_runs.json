@@ -17784,6 +17784,106 @@
     "error": null,
     "at": "2026-12-21T04:01:51.895211+00:00"
    }
+  },
+  "2026-12-20|wave_2200|grade_clv": {
+   "date": "2026-12-20",
+   "wave_id": "wave_2200",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-12-21T15:01:54.985844+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_2200",
+    "graded": 42,
+    "parlays_graded": 8,
+    "grades": {
+     "LOSS": 25,
+     "WIN": 12
+    },
+    "not_final": [],
+    "mean_clv_prob": 0.023,
+    "held_graded": 5,
+    "live_counts": {
+     "n": 460,
+     "open": 0,
+     "closed": 0,
+     "graded": 460,
+     "held": 62,
+     "held_graded": 62
+    },
+    "hybrid": {
+     "shadow_graded": 20,
+     "record": {
+      "n": 81,
+      "open": 0,
+      "graded": 81,
+      "wins": 33,
+      "losses": 42,
+      "pushes": 0,
+      "voids": 6,
+      "hitRate": 0.44,
+      "units": -12.27,
+      "roi": -0.1635
+     },
+     "guarded_record": {
+      "DIAMOND_HYBRID": {
+       "n": 29,
+       "open": 0,
+       "graded": 29,
+       "wins": 13,
+       "losses": 16,
+       "pushes": 0,
+       "voids": 0,
+       "hitRate": 0.4483,
+       "units": -4.41,
+       "roi": -0.1522
+      },
+      "STRONG_CONFLUENCE": {
+       "n": 279,
+       "open": 0,
+       "graded": 279,
+       "wins": 140,
+       "losses": 136,
+       "pushes": 0,
+       "voids": 3,
+       "hitRate": 0.5072,
+       "units": -9.93,
+       "roi": -0.036
+      }
+     }
+    },
+    "risk_shadow": {
+     "settled": 37,
+     "summary": "Uncapped Core Quant: 344 picks, ROI -6.1%, max DD 37.6% | Risk-Guarded Shadow: 97 picks, ROI -1.3%, max DD 5.0% (NORMAL, DD 3.4%)",
+     "uncapped": {
+      "picks": 344,
+      "roi": -0.0613,
+      "max_drawdown_pct": 0.376,
+      "equity": 718.39
+     },
+     "shadow": {
+      "picks": 97,
+      "roi": -0.0129,
+      "max_drawdown_pct": 0.0497,
+      "equity": 991.45,
+      "paper_pnl": 0.0
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.0337
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 37,
+    "n_shadow": 81,
+    "error": null,
+    "at": "2026-12-21T15:01:54.985844+00:00"
+   }
   }
  },
  "alerts": {
@@ -18547,6 +18647,14 @@
    "attempts": 1,
    "sent_at": "2026-12-21T02:41:58+00:00",
    "updated_at": "2026-12-21T02:41:58+00:00"
+  },
+  "2026-12-20|slate|grade_clv": {
+   "status": "sent",
+   "kind": "grade_clv",
+   "n_messages": 3,
+   "attempts": 1,
+   "sent_at": "2026-12-21T15:02:17+00:00",
+   "updated_at": "2026-12-21T15:02:17+00:00"
   }
  },
  "clv_milestones_notified": [
@@ -18574,7 +18682,8 @@
    "bae6d4fb560df896f0f98c71b5c169b1",
    "725c9c523406c054f9e1fc84d7e9631e",
    "7a285f8bee820d41d5556a82f252352c",
-   "d497a61fe868f84f9c590a2996f7fd7b"
+   "d497a61fe868f84f9c590a2996f7fd7b",
+   "f96750df737dcf1ec4f39476e151cdca"
   ]
  }
 }
