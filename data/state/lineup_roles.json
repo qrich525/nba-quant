@@ -143768,7 +143768,92 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-21T02:41:51.935772+00:00",
+    "changes": [
+     {
+      "team": "LAC",
+      "player": "Max Strus",
+      "event_id": "401910158",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 1/10 L10",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAC",
+      "player": "Kobe Sanders",
+      "event_id": "401910158",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAC",
+      "player": "Baba Miller",
+      "event_id": "401910158",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Niederhauser OUT \u00b7 +0.2 PTS split \u00b7 +10.5 MIN",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "IND",
+      "player": "Jalen Slawson",
+      "event_id": "401910158",
+      "old_tier": "ROTATION",
+      "new_tier": "SPOT_START",
+      "old_text": "",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 2,
+    "props_changed": 14,
+    "confirmed_teams": [
+     "IND",
+     "LAC"
+    ],
+    "moves": [
+     {
+      "team": "LAC",
+      "player": "Max Strus",
+      "event_id": "401910158",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "LAC",
+      "player": "Baba Miller",
+      "event_id": "401910158",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "IND",
+      "player": "T.J. McConnell",
+      "event_id": "401910158",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "IND",
+      "player": "Jalen Slawson",
+      "event_id": "401910158",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }

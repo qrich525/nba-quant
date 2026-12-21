@@ -17503,6 +17503,86 @@
     "error": null,
     "at": "2026-12-21T02:26:57.069179+00:00"
    }
+  },
+  "2026-12-20|tip_2200|lineup_close": {
+   "date": "2026-12-20",
+   "wave_id": "tip_2200",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-21T02:41:51.935772+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2200",
+    "closed": 37,
+    "no_quote": 0,
+    "mean_clv_prob": 0.023,
+    "methods": {
+     "exact_line": 31,
+     "line_shift_normal": 6
+    },
+    "prop_events": 1,
+    "credits_used": 22,
+    "credits_remaining": 15659,
+    "mins_to_tip": 18.1,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2200|pretip_delta",
+     "confirmed_teams": [
+      "IND",
+      "LAC"
+     ],
+     "new_confirmed": [
+      "IND",
+      "LAC"
+     ],
+     "official_sources": {
+      "LAC": "thescore",
+      "IND": "thescore"
+     },
+     "tier_changes": 4,
+     "tracked_alerts": 2,
+     "props_changed": 14,
+     "changes": [
+      "Max Strus (LAC) SPOT_START->ROTATION",
+      "Kobe Sanders (LAC) SPOT_START->SPOT_START",
+      "Baba Miller (LAC) ROLE_BUMP->SPOT_START",
+      "Jalen Slawson (IND) ROTATION->SPOT_START"
+     ],
+     "status_moves": [
+      "Max Strus (LAC) STARTING->BENCH",
+      "Baba Miller (LAC) BENCH->STARTING",
+      "T.J. McConnell (IND) STARTING->BENCH",
+      "Jalen Slawson (IND) BENCH->STARTING"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "IND",
+       "LAC"
+      ],
+      "n_injuries": 8,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 61,
+    "n_shadow": 81,
+    "error": null,
+    "at": "2026-12-21T02:41:51.935772+00:00"
+   }
   }
  },
  "alerts": {
@@ -18258,6 +18338,14 @@
    "attempts": 1,
    "sent_at": "2026-12-21T02:27:35+00:00",
    "updated_at": "2026-12-21T02:27:35+00:00"
+  },
+  "2026-12-20|tip_2200|role_update": {
+   "status": "sent",
+   "kind": "role_update",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-21T02:41:58+00:00",
+   "updated_at": "2026-12-21T02:41:58+00:00"
   }
  },
  "clv_milestones_notified": [
@@ -18282,7 +18370,8 @@
    "98f1a61ca13f661acae0fe9f15273f32",
    "2965465868dc66191cc9d1bded87be35",
    "2162b71d145a27e5ddc958487d15a941",
-   "bae6d4fb560df896f0f98c71b5c169b1"
+   "bae6d4fb560df896f0f98c71b5c169b1",
+   "725c9c523406c054f9e1fc84d7e9631e"
   ]
  }
 }
