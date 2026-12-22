@@ -4,12 +4,6 @@
  "valid_until": "2026-12-23T15:30:00Z",
  "windows": [
   {
-   "key": "2026-12-22|slate|morning_slate",
-   "mode": "morning_slate",
-   "start": "2026-12-22T17:00:00Z",
-   "end": "2026-12-22T23:25:00Z"
-  },
-  {
    "key": "2026-12-22|tip_1900|pretip_delta",
    "mode": "pretip_delta",
    "start": "2026-12-22T23:25:00Z",
