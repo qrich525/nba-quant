@@ -171145,7 +171145,91 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-22T00:12:19.893203+00:00",
+    "changes": [
+     {
+      "team": "BKN",
+      "player": "Jordan Poole",
+      "event_id": "401910162",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 Brown, Sharpe, Murphy OUT \u00b7 +1.9 PTS split",
+      "new_text": "Brown, Sharpe, Murphy OUT \u00b7 +1.9 PTS split",
+      "reason": "usual rotation; +0.0 min / +4.9 USG% with Mikel Brown Jr., Day'Ron Sharpe, Trey Murphy III OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "BKN",
+      "player": "Keon Ellis",
+      "event_id": "401910162",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Brown, Sharpe, Murphy OUT \u00b7 +1.0 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 Brown, Sharpe, Murphy OUT \u00b7 +1.0 PTS split",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "BKN",
+      "player": "Egor Demin",
+      "event_id": "401910162",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 Brown, Sharpe, Murphy OUT \u00b7 +2.2 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 Brown, Sharpe, Murphy OUT \u00b7 +2.2 PTS split",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "POR",
+      "player": "Jayson Kent",
+      "event_id": "401910162",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 4/10 L10",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "CHI",
+      "player": "Nic Claxton",
+      "event_id": "401910163",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Smith OUT \u00b7 +0.4 PTS split \u00b7 +6.2 MIN",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Smith OUT \u00b7 +0.4 PTS split \u00b7 +6.2 MIN",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 2,
+    "props_changed": 66,
+    "confirmed_teams": [
+     "BKN",
+     "CHI",
+     "MIA",
+     "POR"
+    ],
+    "moves": [
+     {
+      "team": "BKN",
+      "player": "Jordan Poole",
+      "event_id": "401910162",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "BKN",
+      "player": "Keon Ellis",
+      "event_id": "401910162",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
