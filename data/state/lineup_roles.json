@@ -182866,7 +182866,56 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-22T02:41:56.141431+00:00",
+    "changes": [
+     {
+      "team": "IND",
+      "player": "Kelly Oubre Jr.",
+      "event_id": "401910167",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 2/10 L10",
+      "new_text": "Haliburton, Jackson, McConnell OUT \u00b7 +2.0 PTS split",
+      "reason": "usual rotation; +0.0 min / +2.8 USG% with Tyrese Haliburton, Quenton Jackson, T.J. McConnell OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "IND",
+      "player": "Jalen Slawson",
+      "event_id": "401910167",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Haliburton, Jackson, McConnell OUT \u00b7 +1.2 PTS split \u00b7 +10.2 MIN",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 3,
+    "confirmed_teams": [
+     "IND",
+     "LAL"
+    ],
+    "moves": [
+     {
+      "team": "IND",
+      "player": "Kelly Oubre Jr.",
+      "event_id": "401910167",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "IND",
+      "player": "Jalen Slawson",
+      "event_id": "401910167",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
