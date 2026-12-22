@@ -180068,7 +180068,20 @@
      "closeNoVigProb": null,
      "ledgerCommitted": true
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-22T00:42:39.901718+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 118,
+    "confirmed_teams": [
+     "MEM",
+     "MIN",
+     "NOP",
+     "PHX"
+    ],
+    "moves": []
+   }
   }
  }
 }
