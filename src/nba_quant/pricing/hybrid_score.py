@@ -1,11 +1,12 @@
 """0-100 Hybrid Confluence Score for player props (quant model + matchup narrative).
 
-Runs after :func:`nba_quant.report.build_html_report.price_and_gate` (so every
-prop row already carries the shrunk edge, no-vig benchmark, Monte Carlo
-probability, role badge and the 5-pillar confluence checks) and adds
+Runs inside :func:`nba_quant.report.build_html_report.price_and_gate`, after the
+singles are priced and gated (so every prop row already carries the shrunk edge,
+no-vig benchmark, Monte Carlo probability, role badge and the 5-pillar confluence
+checks) and adds
 ``hybrid_score`` (0-100), ``hybrid_tier`` and ``hybrid_pillars``. It never
-changes a stake: it feeds the parallel shadow ledger and the Prop Tracker
-export only.
+changes a single's stake: it feeds the parallel shadow ledger, the Prop Tracker
+export and the parlay tier gate (:mod:`nba_quant.pricing.parlays`).
 
 Pillars
     1. **Quant Model Signal (0-45)**: shrinkage-adjusted edge (20; 12 points at

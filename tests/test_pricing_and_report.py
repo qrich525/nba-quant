@@ -353,13 +353,13 @@ def test_parlays_cross_game_common_book_and_hedge():
         rows += offers_for(f"P{i}", "h2h", np.nan, {"fanduel": {"home": +120, "away": -140},
                                                    "draftkings": {"home": +115, "away": -135}})
         mps += two_way_model(f"P{i}", "h2h", np.nan, 0.50)
-    priced = op.price_offers(pd.DataFrame(rows), pd.DataFrame(mps), NO_SHRINK)
+    priced = op.price_offers(pd.DataFrame(rows), pd.DataFrame(mps), NO_SHRINK).assign(hybrid_tier="DIAMOND_HYBRID")
     t = par.build_parlays(priced, NO_SHRINK, room=150.0)
-    assert set(t.n_legs) == {2, 3}
-    top3 = t[t.n_legs == 3].iloc[0]
-    assert top3.book == "fanduel" and top3.decimal == pytest.approx(2.2 ** 3)
-    assert top3.joint_prob == pytest.approx(0.125) and top3.ev == pytest.approx(0.125 * 2.2 ** 3 - 1)
-    assert len(set(top3.event_ids)) == 3
+    assert list(t.n_legs) == [2]                              # three legs: one 2-leg ticket, the third sits out
+    top = t.iloc[0]
+    assert top.book == "fanduel" and top.decimal == pytest.approx(2.2 ** 2)
+    assert top.joint_prob == pytest.approx(0.25) and top.ev == pytest.approx(0.25 * 2.2 ** 2 - 1)
+    assert len(set(top.event_ids)) == 2
     assert (t.stake <= 0.005 * 1000 + 1e-9).all()
     assert par.build_parlays(priced, NO_SHRINK, room=0.0).stake.sum() == 0
     h = par.hedge_calculator(10, 6.0, 1.91)

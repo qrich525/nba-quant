@@ -331,7 +331,7 @@ def test_low_confluence_legs_are_kept_out_of_parlays():
                                     n_consensus_books=2)]                     # 0.5 + 1 + 1 - 0.5 + 0 = 2.0
     games = [game(), game(event_id="G2", away_b2b=1, min_season_gp=5)]
     out = cf.apply_confluence(pd.DataFrame(rows), games=pd.DataFrame(games))
-    legs = par.eligible_legs(out)
+    legs = par.eligible_legs(out.assign(hybrid_tier="DIAMOND_HYBRID"))
     assert list(legs["event_id"]) == ["G1"]
 
 

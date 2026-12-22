@@ -331,7 +331,7 @@ def test_game_line_shadow_is_logged_held_graded_and_never_live():
     from nba_quant.pricing import parlays as par
     from nba_quant.pricing import risk_gate as rg
     priced = rg.apply_mainline_shadow(_mainline_priced())
-    assert "h2h" not in set(par.eligible_legs(priced.assign(guarded=False))["market"])   # never parlayed
+    assert "h2h" not in set(par.eligible_legs(priced.assign(guarded=False, hybrid_tier="DIAMOND_HYBRID"))["market"])   # never parlayed
     led, n_new, _ = lg.log_entries(None, priced, slate_date="2026-12-17", wave_id="tip_1900", event_ids=["g1"],
                                    placed_at=datetime(2026, 12, 17, 17, tzinfo=timezone.utc), odds_source="live")
     led, n_held = lg.log_held(led, priced, slate_date="2026-12-17", wave_id="tip_1900", event_ids=["g1"],
