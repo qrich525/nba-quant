@@ -143100,7 +143100,41 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-22T23:42:08.891681+00:00",
+    "changes": [
+     {
+      "team": "TOR",
+      "player": "Jamal Shead",
+      "event_id": "401910169",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 3/10 L10 \u00b7 Barnes, Poeltl OUT \u00b7 +2.1 PTS split \u00b7 +3.6 MIN",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10 \u00b7 Barnes, Poeltl OUT \u00b7 +2.1 PTS split \u00b7 +3.6 MIN",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "TOR",
+      "player": "Collin Murray-Boyles",
+      "event_id": "401910169",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 3/10 L10 \u00b7 Barnes, Poeltl OUT \u00b7 +2.9 PTS split \u00b7 +5.0 MIN",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10 \u00b7 Barnes, Poeltl OUT \u00b7 +2.9 PTS split \u00b7 +5.0 MIN",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 44,
+    "confirmed_teams": [
+     "TOR",
+     "WAS"
+    ],
+    "moves": []
+   }
   }
  }
 }
