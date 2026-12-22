@@ -18711,6 +18711,138 @@
     "error": null,
     "at": "2026-12-22T00:42:39.901718+00:00"
    }
+  },
+  "2026-12-21|tip_2200|pretip_delta": {
+   "date": "2026-12-21",
+   "wave_id": "tip_2200",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-22T02:27:37.244513+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_2200",
+    "games": 1,
+    "offers": 836,
+    "gate": "WARN",
+    "guarded": [
+     "401910159",
+     "401910160",
+     "401910161",
+     "401910162",
+     "401910164",
+     "401910166",
+     "401910168"
+    ],
+    "questionable": [],
+    "staked": 13,
+    "stake_total": 187.39,
+    "parlays": 0,
+    "ledger_new": 9,
+    "ledger_dup": 4,
+    "ledger_held": 2,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.4489,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 15239,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 218,
+     "tiers": {
+      "WATCH_LOW": 181,
+      "MODEL_ONLY": 28,
+      "STRONG_CONFLUENCE": 9
+     },
+     "shadow_new": 5,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 9,
+     "taken": 0,
+     "shadow_stake": 0.0,
+     "main_stake": 127.39,
+     "blocked": {
+      "player_cap": 3,
+      "game_cap": 6
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.033703
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "IND",
+      "LAL"
+     ],
+     "sources": {
+      "IND": "espn_depth",
+      "LAL": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 28,
+     "tracked": 6,
+     "spot_starts": 1
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 5,
+     "qualifying": 2,
+     "new": [
+      "Luka Doncic Under 33.5 Points"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 44,
+    "n_shadow": 63,
+    "error": null,
+    "at": "2026-12-22T02:27:37.244513+00:00"
+   }
   }
  },
  "alerts": {
@@ -19498,6 +19630,14 @@
    "attempts": 1,
    "sent_at": "2026-12-22T00:12:28+00:00",
    "updated_at": "2026-12-22T00:12:28+00:00"
+  },
+  "2026-12-21|tip_2200|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-22T02:28:39+00:00",
+   "updated_at": "2026-12-22T02:28:39+00:00"
   }
  },
  "clv_milestones_notified": [
@@ -19535,7 +19675,8 @@
    "ed3990c561d54cc3b7de45df95938986",
    "e577d65131a813d2ad9bf14286508ea5",
    "7e673a2ca3c0eec839942876b363229a",
-   "e7dc61f5c37d50c14765d03ab4f6cdf4"
+   "e7dc61f5c37d50c14765d03ab4f6cdf4",
+   "f52154638004f7c58678a5da73e340e2"
   ]
  }
 }
