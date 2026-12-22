@@ -234,7 +234,8 @@ def test_role_unconfirmed_holds_stake_at_zero_and_out_of_parlays():
     held = rg.apply_role_hold(raw)
     assert (held["stake"] == 0).all() and held["role_hold"].all()
     assert set(held["risk_flag"]) == {"⚠️ ROLE UNCONFIRMED"}
-    assert par.eligible_legs(held).empty
+    assert len(par.eligible_legs(raw.assign(hybrid_tier="DIAMOND_HYBRID"))) == 1
+    assert par.eligible_legs(held.assign(hybrid_tier="DIAMOND_HYBRID")).empty
     # payload + server-rendered props table show the badge; the browser re-sizer keeps $0
     singles = rep.singles_payload(held, slate.players)
     assert {s["role"] for s in singles} == {"⚠️ ROLE UNCONFIRMED"}
@@ -284,7 +285,7 @@ def _prop_leg(eid, player, team, line, p, sel="over"):
     return {"event_id": eid, "market": "player_points", "market_type": "prop", "player": player, "team": team,
             "selection": sel, "line": line, "model_p": p, "edge": p * 2.2 - 1, "novig_source": op.SRC_PINNACLE,
             "edge_flag": op.FLAG_OK, "best_decimal": 2.2, "stake": 10.0, "guarded": False, "ladder": ladder,
-            "game_label": f"{eid}"}
+            "game_label": f"{eid}", "hybrid_tier": "DIAMOND_HYBRID"}
 
 
 def test_parlay_tab_renders_team_tags_next_to_player_legs():

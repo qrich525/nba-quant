@@ -663,6 +663,7 @@ def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: s
     id. A pick already logged for the date (any line) is never logged twice. ``merge_dashboard``: keep
     the other games of the saved dashboard (the morning full-day board) and replace only this unit's games.
     Returns (result, internals) where internals carries the priced frame, hybrid scores and feed."""
+    from nba_quant.pricing.parlays import used_leg_keys
     from nba_quant.report import build_html_report as rep
     wave_ids = [str(e) for e in wave["event_ids"]]
     feed: InjuryLineupFeed = load_injuries_lineups(games, fixture_dir=ctx.fixtures, client=ctx.espn_client,
@@ -704,10 +705,18 @@ def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: s
     committed = lg.committed_stake(led, date_s, exclude_wave=wave["wave_id"])
     room = max(0.0, ctx.cfg.max_slate_exposure - committed / ctx.cfg.bankroll)
     cfg = replace(ctx.cfg, max_slate_exposure=room)
+    scoring: dict = {}                       # hybrid scores: parlay leg tiers now, shadow ledger + export below
+
+    def score_fn(priced):
+        scoring.update(_score_hybrid(ctx, slate, priced, feed, wave_ids))
+        return scoring.get("scored")
+    pled = lg.load_parlays(parlay_ledger_path(ctx))
+    used_legs = used_leg_keys(pled[pled["slate_date"].astype(str) == date_s].to_dict(orient="records"))
     final, guards, gate, tickets, legs = rep.price_and_gate(slate, offers, odds_meta, key_players=kp,
                                                            injuries=feed.injuries, lineups=feed.lineups,
                                                            cfg=cfg, now=ctx.now, confluence_cfg=ctx.confluence,
-                                                           projected_lineups=projected)
+                                                           projected_lineups=projected, score_fn=score_fn,
+                                                           used_legs=used_legs)
     src = "live" if live else ("mock" if meta.get("mock") else "fixture")
     n_new = n_dup = n_held = n_par = 0
     risk_shadow = None
@@ -723,11 +732,11 @@ def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: s
             n_new, n_dup, n_held = n_new + a, n_dup + b, n_held + c
         led, risk_shadow = _risk_shadow_wave(ctx, led, date_s, wave_ids)
         lg.save_ledger(led, ctx.ledger_path)
-        pled, n_par = lg.log_parlays(lg.load_parlays(parlay_ledger_path(ctx)), tickets, slate_date=date_s,
-                                     wave_id=wave["wave_id"], placed_at=ctx.now, odds_source=src)
+        pled, n_par = lg.log_parlays(pled, tickets, slate_date=date_s, wave_id=wave["wave_id"],
+                                     placed_at=ctx.now, odds_source=src)
         if n_par:
             lg.save_parlays(pled, parlay_ledger_path(ctx))
-    hybrid = _run_hybrid(ctx, slate, final, feed, wave, wave_ids, date_s, src, log=log, units=units)
+    hybrid = _run_hybrid(ctx, scoring, wave, wave_ids, date_s, src, log=log, units=units)
     if hybrid.get("export_props"):                     # also when nothing was logged: then nothing is staked
         hybrid["export_props"] = reconcile_export(hybrid["export_props"], led, date_s)
     role_snapshot = _save_role_snapshot(ctx, slate, kp, feed, projected, final, wave,
@@ -808,13 +817,11 @@ def _default_profiles(ctx: RunContext, slate, feed) -> dict:
     return build_profiles(ctx.day, slate.players, slate.games, injuries=feed.injuries)
 
 
-def _run_hybrid(ctx: RunContext, slate, final: pd.DataFrame, feed, wave: dict, wave_ids, date_s: str,
-                src: str, log: bool = True, units: list[tuple[str, list[str]]] | None = None) -> dict:
-    """Matchup profiles -> 0-100 hybrid scores -> shadow ledger (when ``log``). Never raises; never
-    touches stakes."""
+def _score_hybrid(ctx: RunContext, slate, final: pd.DataFrame, feed, wave_ids) -> dict:
+    """Matchup profiles -> 0-100 hybrid scores: ``{"scored", "profiles_source"}``, ``{"error"}`` or, with
+    hybrid off, ``{}``. Never raises; never touches single stakes."""
     if not ctx.hybrid:
         return {}
-    from nba_quant.export.prop_tracker_sync import select_props
     from nba_quant.pricing.hybrid_score import score_props
     try:
         try:
@@ -825,6 +832,20 @@ def _run_hybrid(ctx: RunContext, slate, final: pd.DataFrame, feed, wave: dict, w
             profiles = None
         scored = score_props(final, profiles, players=slate.players, games=slate.games)
         scored = scored[scored["event_id"].astype(str).isin(set(wave_ids))] if len(scored) else scored
+        return {"scored": scored, "profiles_source": (profiles or {}).get("source", "none")}
+    except Exception as e:  # noqa: BLE001 - no scores means no parlays, never a failed run
+        logger.error("hybrid scoring failed: %s: %s", type(e).__name__, e)
+        return {"error": type(e).__name__}
+
+
+def _run_hybrid(ctx: RunContext, scoring: dict, wave: dict, wave_ids, date_s: str, src: str, log: bool = True,
+                units: list[tuple[str, list[str]]] | None = None) -> dict:
+    """Hybrid scores (:func:`_score_hybrid`) -> shadow ledger (when ``log``) + export. Never raises."""
+    if "scored" not in scoring:
+        return {"summary": {"error": scoring["error"]}} if "error" in scoring else {}
+    from nba_quant.export.prop_tracker_sync import select_props
+    scored = scoring["scored"]
+    try:
         n_new = 0
         if log:
             path = hybrid_ledger_path(ctx)
@@ -837,10 +858,10 @@ def _run_hybrid(ctx: RunContext, slate, final: pd.DataFrame, feed, wave: dict, w
                 hl.save_shadow(shadow, path)
         tiers = scored["hybrid_tier"].value_counts().to_dict() if len(scored) else {}
         return {"summary": {"scored": int(len(scored)), "tiers": tiers, "shadow_new": n_new,
-                            "profiles_source": (profiles or {}).get("source", "none")},
+                            "profiles_source": scoring["profiles_source"]},
                 "export_props": select_props(scored), "scored": scored}
     except Exception as e:  # noqa: BLE001 - the shadow ledger never fails the main pipeline
-        logger.error("hybrid scoring failed: %s: %s", type(e).__name__, e)
+        logger.error("hybrid shadow ledger / export failed: %s: %s", type(e).__name__, e)
         return {"summary": {"error": type(e).__name__}}
 
 

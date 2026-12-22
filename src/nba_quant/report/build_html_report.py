@@ -14,9 +14,9 @@ tabs:
    probabilities, Model p vs No-vig p, best price, edge and Kelly stake.
 3. Backtest & CLV Diagnostics: Phase 2 walk-forward metrics
    (``outputs/backtest_summary.json``) and the CLV tracker.
-4. Parlays, Round Robins & Profit Lock: top 2- and 3-leg +EV tickets (no
-   guarded games; player legs tagged with the team, e.g. ``[BOS]``), a round
-   robin builder and a hedge / profit-lock calculator.
+4. Parlays, Round Robins & Profit Lock: 2-leg cross-game tickets from S-Tier
+   and Diamond legs (no guarded games; player legs tagged with the team, e.g.
+   ``[BOS]``), a round robin builder and a hedge / profit-lock calculator.
 
 The browser re-runs the sizing logic of :mod:`nba_quant.pricing.ontario_pricer`
 when you change books or bankroll; with the defaults (all nine Ontario books,
@@ -587,7 +587,7 @@ def static_props_html(singles: list[dict]) -> str:
 
 def static_parlays_html(p: dict) -> str:
     if not p["tickets"]:
-        return f'<div class="empty">No 2- or 3-leg ticket clears {par.PARLAY_MIN_EV:.0%} EV ({p["n_eligible"]} eligible legs).</div>'
+        return f'<div class="empty">No 2-leg ticket: it takes two S-Tier / Diamond legs and {par.PARLAY_MIN_EV:.0%} EV ({p["n_eligible"]} eligible legs).</div>'
     rows = [[f'{t["n"]}-leg', _e(" + ".join(l["label"] for l in t["legs"])), _e(t["book_display"]),
              f'{t["dec"]:.2f}', f'{t["joint"]:.3f}', f'{t["ev"] * 100:+.1f}%', f'${t["stake"]:,.2f}'] for t in p["tickets"]]
     return _table(["Size", "Legs", "Book", "Decimal", "Joint p", "EV", "Stake"], rows)
@@ -634,10 +634,12 @@ def price_and_gate(slate, offers: pd.DataFrame, odds_meta: dict, *, key_players:
                    injuries: pd.DataFrame | None, lineups: dict | None, cfg: PricingConfig = PricingConfig(),
                    gate_cfg: rg.GateConfig = rg.GateConfig(), now: datetime | None = None,
                    confluence_cfg: cf.ConfluenceConfig = cf.ConfluenceConfig(),
-                   projected_lineups: dict | None = None):
+                   projected_lineups: dict | None = None, score_fn=None, used_legs=()):
     """Offers -> priced singles, guards, gate result, parlays (all stakes final).
 
-    ``projected_lineups`` (depth-chart fives) only label rotation-role badges."""
+    ``projected_lineups`` (depth-chart fives) only label rotation-role badges. ``score_fn(final)`` returns
+    the hybrid-scored props (or None); parlay legs are picked by that tier, so without it there are no
+    tickets. ``used_legs``: legs already on a ticket for this slate date (:func:`parlays.leg_key`)."""
     from nba_quant.slate import apply_role_context, model_probs_for_offers
     now = now or datetime.now(timezone.utc)
     # tonight's roles (confirmed starting five + star absences / returns) before pricing props
@@ -653,8 +655,9 @@ def price_and_gate(slate, offers: pd.DataFrame, odds_meta: dict, *, key_players:
               injuries_available=injuries is not None, lineups_available=lineups is not None)
     final, gate = rg.finalize_slate(priced, cfg=cfg, gate=gate_cfg, guards=guards, **kw)
     room = cfg.max_slate_exposure * cfg.bankroll - float(final["stake"].sum()) if gate["status"] != rg.FAIL else 0.0
-    legs = par.eligible_legs(final)
-    tickets = par.build_parlays(final, cfg, room=room)
+    leg_pool = par.with_leg_context(final, score_fn(final) if score_fn else None, slate.players)
+    legs = par.eligible_legs(leg_pool, used_legs=used_legs)
+    tickets = par.build_parlays(leg_pool, cfg, room=room, used_legs=used_legs)
     if len(tickets):
         gate = rg.evaluate_slate(final, cfg=cfg, gate=gate_cfg, guards=guards,
                                  extra_exposure=float(tickets["stake"].sum()), **kw)

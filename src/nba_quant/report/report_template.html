@@ -251,7 +251,7 @@ __GATE_BANNER__
   <h2>Parlays, Round Robins &amp; Profit Lock</h2>
   <div class="kpis" id="pl-kpis"></div>
   <div class="cap" id="pl-cap"></div>
-  <h3>Top 2- and 3-leg +EV combinations</h3>
+  <h3>2-leg cross-game tickets (S-Tier, then Diamond 80+)</h3>
   <div id="tickets">__PARLAYS_STATIC__</div>
   <h3>Round Robin Matrix</h3>
   <div class="card" id="rr"></div>
@@ -510,15 +510,15 @@ function renderParlays(){
   const P = D.parlays;
   kpis($("pl-kpis"), [["Eligible legs (1 per game)", P.n_eligible], ["+EV tickets", P.tickets.length], ["Max stake per ticket", usd(K.parlay_cap*state.bankroll)],
     ["Slate room left", usd(Math.max(0, K.max_exposure*state.bankroll - ALL.reduce((s,x)=>s+x.stake,0)))]]);
-  $("pl-cap").textContent = `Legs pass every straight-bet gate except the single-bet floor: Pinnacle or 2+ book consensus, not stale, not guarded, leg edge ≥ ${(K.parlay_min_leg_edge*100).toFixed(1)}%, one leg per game (same-game correlation is not modelled). Tickets are priced at the one Ontario book carrying every leg, need ≥ ${Math.round(K.parlay_min_ev*100)}% EV, and are sized at ${K.parlay_kelly}× Kelly capped at ${(K.parlay_cap*100).toFixed(1)}% into whatever room is left under the ${(K.max_exposure*100).toFixed(0)}% slate cap. Computed at build time for all nine books.`;
+  $("pl-cap").textContent = `Legs are S-Tier (Diamond 80+ and 5.0/5 confluence) first, then Diamond 80+, ranked by win probability, with no lower-tier filler. They pass every straight-bet gate except the single-bet floor: Pinnacle or 2+ book consensus, not stale, not guarded, leg edge ≥ ${(K.parlay_min_leg_edge*100).toFixed(1)}%. Unders on a role bump or spot start and overs on limited minutes are dropped. One leg per game, each leg on at most one ticket. Tickets are priced at the one Ontario book carrying both legs, need ≥ ${Math.round(K.parlay_min_ev*100)}% EV, and are sized at ${K.parlay_kelly}× Kelly capped at ${(K.parlay_cap*100).toFixed(1)}% into whatever room is left under the ${(K.max_exposure*100).toFixed(0)}% slate cap. Computed at build time for all nine books.`;
   const card = t => { const on = state.books.has(t.book);
     return `<div class="card ticket"><h4>${t.n}-leg parlay · ${esc(t.book_display)} ${on?"":'<span class="pill warn">not one of your books</span>'}</h4>
       <div class="kpis">${[["Joint prob", pct(t.joint,2)], ["Odds (Am / dec)", esc(oddsTxt(t.dec))], ["EV", `<span class="${cls(t.ev)}">${spct(t.ev,1)}</span>`],
         ["Kelly stake", usd(floor2(t.frac*state.bankroll))], ["Allocated (slate cap)", usd(t.stake*state.bankroll/K.bankroll)]].map(([k,v])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")}</div>
       <ul>${t.legs.map(l=>`<li>${esc(l.label)} <span class="note">p ${l.prob.toFixed(3)} · edge ${spct(l.edge,1)} · ${l.decimal.toFixed(2)}</span></li>`).join("")}</ul></div>`; };
-  $("tickets").innerHTML = P.tickets.length ? [2,3].map(k=>{ const sub=P.tickets.filter(t=>t.n===k);
+  $("tickets").innerHTML = P.tickets.length ? [2].map(k=>{ const sub=P.tickets.filter(t=>t.n===k);
       return sub.length ? card(sub[0]) + (sub.length>1?`<details class="x"><summary>More ${k}-leg tickets (${sub.length-1})</summary><div class="inner">${sub.slice(1).map(card).join("")}</div></details>`:"") : `<div class="note">No ${k}-leg ticket clears ${Math.round(K.parlay_min_ev*100)}% EV.</div>`; }).join("")
-    : `<div class="empty">No 2- or 3-leg ticket clears ${Math.round(K.parlay_min_ev*100)}% EV (${P.n_eligible} eligible legs).</div>`;
+    : `<div class="empty">No 2-leg ticket: it takes two S-Tier / Diamond legs and ${Math.round(K.parlay_min_ev*100)}% EV (${P.n_eligible} eligible legs).</div>`;
   renderRR();
 }
 const RR = {rows:null, by:2, unit:1.0};
