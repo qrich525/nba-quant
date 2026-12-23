@@ -149453,7 +149453,15 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-23T03:12:45.792468+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 47,
+    "confirmed_teams": [],
+    "moves": []
+   }
   }
  }
 }
