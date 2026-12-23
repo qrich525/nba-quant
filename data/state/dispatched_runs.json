@@ -20815,6 +20815,163 @@
     "error": "HTTP 500",
     "at": "2026-12-23T23:42:37.821462+00:00"
    }
+  },
+  "2026-12-23|tip_1930|pretip_delta": {
+   "date": "2026-12-23",
+   "wave_id": "tip_1930",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-23T23:57:36.445329+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_1930",
+    "games": 5,
+    "offers": 3930,
+    "gate": "WARN",
+    "guarded": [
+     "401910173",
+     "401910174",
+     "401910175",
+     "401910179",
+     "401910182",
+     "401910183"
+    ],
+    "questionable": [
+     "Cedric Coward (MEM) QUESTIONABLE",
+     "Ivica Zubac (IND) QUESTIONABLE",
+     "Miles Bridges (PHX) QUESTIONABLE",
+     "Stephen Curry (GSW) QUESTIONABLE"
+    ],
+    "staked": 11,
+    "stake_total": 152.62,
+    "parlays": 0,
+    "ledger_new": 6,
+    "ledger_dup": 5,
+    "ledger_held": 2,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.355,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 14645,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [
+     "thescore injuries DAL: request cap 40 reached",
+     "thescore injuries LAC: request cap 40 reached",
+     "thescore injuries GSW: request cap 40 reached"
+    ],
+    "hybrid": {
+     "scored": 1014,
+     "tiers": {
+      "WATCH_LOW": 877,
+      "MODEL_ONLY": 108,
+      "STRONG_CONFLUENCE": 28,
+      "DIAMOND_HYBRID": 1
+     },
+     "shadow_new": 23,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 6,
+     "taken": 0,
+     "shadow_stake": 0.0,
+     "main_stake": 81.34,
+     "blocked": {
+      "game_cap": 4,
+      "player_cap": 2
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.018966
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "BKN",
+      "BOS",
+      "CHI",
+      "HOU",
+      "MIA",
+      "NYK",
+      "PHI",
+      "POR",
+      "SAS",
+      "UTA"
+     ],
+     "sources": {
+      "BKN": "espn_depth",
+      "BOS": "espn_depth",
+      "CHI": "espn_depth",
+      "HOU": "espn_depth",
+      "MIA": "espn_depth",
+      "NYK": "espn_depth",
+      "PHI": "espn_depth",
+      "POR": "espn_depth",
+      "SAS": "espn_depth",
+      "UTA": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 122,
+     "tracked": 11,
+     "spot_starts": 7
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 5,
+     "qualifying": 1,
+     "new": [
+      "Jalen Brunson Under 35.5 PRA"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 279,
+    "n_shadow": 102,
+    "error": "HTTP 500",
+    "at": "2026-12-23T23:57:36.445329+00:00"
+   }
   }
  },
  "alerts": {
@@ -21650,6 +21807,14 @@
    "attempts": 1,
    "sent_at": "2026-12-23T23:29:01+00:00",
    "updated_at": "2026-12-23T23:29:01+00:00"
+  },
+  "2026-12-23|tip_1930|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-23T23:59:17+00:00",
+   "updated_at": "2026-12-23T23:59:17+00:00"
   }
  },
  "clv_milestones_notified": [
