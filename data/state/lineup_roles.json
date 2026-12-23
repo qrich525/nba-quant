@@ -146591,7 +146591,81 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-23T00:42:40.388909+00:00",
+    "changes": [
+     {
+      "team": "OKC",
+      "player": "Kenrich Williams",
+      "event_id": "401910170",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 3/10 L10 \u00b7 Mitchell, Caruso, Williams OUT \u00b7 +1.5 PTS split \u00b7 +4.7 MIN",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10 \u00b7 Mitchell, Caruso, Williams OUT \u00b7 +1.5 PTS split \u00b7 +4.7 MIN",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "OKC",
+      "player": "Aday Mara",
+      "event_id": "401910170",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 4/10 L10 \u00b7 Mitchell, Caruso, Williams OUT \u00b7 +1.6 PTS split",
+      "new_text": "Mitchell, Caruso, Williams OUT \u00b7 +1.6 PTS split",
+      "reason": "usual rotation; +0.0 min / +3.0 USG% with Ajay Mitchell, Alex Caruso, Jaylin Williams OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "DET",
+      "player": "Paul Reed",
+      "event_id": "401910170",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 0/10 L10",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 62,
+    "confirmed_teams": [
+     "DET",
+     "OKC"
+    ],
+    "moves": [
+     {
+      "team": "OKC",
+      "player": "Aday Mara",
+      "event_id": "401910170",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "OKC",
+      "player": "Bennett Stirtz",
+      "event_id": "401910170",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "DET",
+      "player": "Paul Reed",
+      "event_id": "401910170",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "DET",
+      "player": "Isaiah Joe",
+      "event_id": "401910170",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
