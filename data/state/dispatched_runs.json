@@ -20580,6 +20580,151 @@
     "error": "HTTP 500",
     "at": "2026-12-23T17:02:25.995904+00:00"
    }
+  },
+  "2026-12-23|tip_1900|pretip_delta": {
+   "date": "2026-12-23",
+   "wave_id": "tip_1900",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-23T23:27:28.776868+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_1900",
+    "games": 3,
+    "offers": 2196,
+    "gate": "WARN",
+    "guarded": [
+     "401910173",
+     "401910174",
+     "401910175",
+     "401910179",
+     "401910182",
+     "401910183"
+    ],
+    "questionable": [
+     "Cedric Coward (MEM) QUESTIONABLE",
+     "Ivica Zubac (IND) QUESTIONABLE",
+     "Miles Bridges (PHX) QUESTIONABLE",
+     "Stephen Curry (GSW) QUESTIONABLE"
+    ],
+    "staked": 10,
+    "stake_total": 146.57,
+    "parlays": 0,
+    "ledger_new": 3,
+    "ledger_dup": 7,
+    "ledger_held": 0,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.3072,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 14759,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 608,
+     "tiers": {
+      "WATCH_LOW": 559,
+      "MODEL_ONLY": 34,
+      "STRONG_CONFLUENCE": 11,
+      "DIAMOND_HYBRID": 4
+     },
+     "shadow_new": 8,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 3,
+     "taken": 0,
+     "shadow_stake": 0.0,
+     "main_stake": 42.86,
+     "blocked": {
+      "game_cap": 2,
+      "player_cap": 1
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.018966
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "ATL",
+      "CHA",
+      "CLE",
+      "DET",
+      "ORL",
+      "WAS"
+     ],
+     "sources": {
+      "ATL": "espn_depth",
+      "CHA": "espn_depth",
+      "CLE": "espn_depth",
+      "DET": "espn_depth",
+      "ORL": "espn_depth",
+      "WAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 66,
+     "tracked": 6,
+     "spot_starts": 7
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 8,
+     "qualifying": 6,
+     "new": [
+      "Daniss Jenkins Under 4.5 Assists"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 178,
+    "n_shadow": 94,
+    "error": "HTTP 500",
+    "at": "2026-12-23T23:27:28.776868+00:00"
+   }
   }
  },
  "alerts": {
@@ -21407,6 +21552,14 @@
    "attempts": 1,
    "sent_at": "2026-12-23T17:04:29+00:00",
    "updated_at": "2026-12-23T17:04:29+00:00"
+  },
+  "2026-12-23|tip_1900|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-23T23:29:01+00:00",
+   "updated_at": "2026-12-23T23:29:01+00:00"
   }
  },
  "clv_milestones_notified": [
