@@ -20725,6 +20725,96 @@
     "error": "HTTP 500",
     "at": "2026-12-23T23:27:28.776868+00:00"
    }
+  },
+  "2026-12-23|tip_1900|lineup_close": {
+   "date": "2026-12-23",
+   "wave_id": "tip_1900",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-23T23:42:37.821462+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1900",
+    "closed": 16,
+    "no_quote": 0,
+    "mean_clv_prob": 0.0041,
+    "methods": {
+     "exact_line": 16
+    },
+    "prop_events": 2,
+    "credits_used": 28,
+    "credits_remaining": 14731,
+    "mins_to_tip": 17.4,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1900|pretip_delta",
+     "confirmed_teams": [
+      "ATL",
+      "CLE",
+      "DET",
+      "WAS"
+     ],
+     "new_confirmed": [
+      "ATL",
+      "CLE",
+      "DET",
+      "WAS"
+     ],
+     "official_sources": {
+      "ATL": "thescore",
+      "DET": "thescore",
+      "WAS": "thescore",
+      "CLE": "thescore"
+     },
+     "tier_changes": 5,
+     "tracked_alerts": 0,
+     "props_changed": 126,
+     "changes": [
+      "Luguentz Dort (ATL) SPOT_START->SPOT_START",
+      "Zuby Ejiofor (ATL) SPOT_START->ROLE_BUMP",
+      "Paul Reed (DET) SPOT_START->ROTATION",
+      "Bilal Coulibaly (WAS) ROTATION->SPOT_START",
+      "Will Riley (WAS) SPOT_START->ROTATION"
+     ],
+     "status_moves": [
+      "Luguentz Dort (ATL) BENCH->STARTING",
+      "Zuby Ejiofor (ATL) STARTING->BENCH",
+      "Paul Reed (DET) STARTING->BENCH",
+      "Isaiah Joe (DET) BENCH->STARTING",
+      "Bilal Coulibaly (WAS) BENCH->STARTING",
+      "Will Riley (WAS) STARTING->BENCH"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "ATL",
+       "CLE",
+       "DET",
+       "WAS"
+      ],
+      "n_injuries": 24,
+      "matched_games": 3,
+      "requests": 11,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 178,
+    "n_shadow": 94,
+    "error": "HTTP 500",
+    "at": "2026-12-23T23:42:37.821462+00:00"
+   }
   }
  },
  "alerts": {

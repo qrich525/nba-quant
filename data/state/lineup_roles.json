@@ -177678,7 +177678,119 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-23T23:42:37.821462+00:00",
+    "changes": [
+     {
+      "team": "ATL",
+      "player": "Luguentz Dort",
+      "event_id": "401910172",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Johnson, Wiggins OUT \u00b7 +1.7 PTS split \u00b7 +2.6 MIN",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10 \u00b7 Johnson, Wiggins OUT \u00b7 +1.7 PTS split \u00b7 +2.6 MIN",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "ATL",
+      "player": "Zuby Ejiofor",
+      "event_id": "401910172",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 Johnson, Wiggins OUT \u00b7 +1.2 PTS split",
+      "new_text": "Johnson, Wiggins OUT \u00b7 +1.2 PTS split",
+      "reason": "usual rotation; +0.1 min / +2.5 USG% with Jalen Johnson, Aaron Wiggins OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "DET",
+      "player": "Paul Reed",
+      "event_id": "401910172",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 0/10 L10",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "WAS",
+      "player": "Bilal Coulibaly",
+      "event_id": "401910174",
+      "old_tier": "ROTATION",
+      "new_tier": "SPOT_START",
+      "old_text": "",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 Davis OUT \u00b7 +0.5 PTS split",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "WAS",
+      "player": "Will Riley",
+      "event_id": "401910174",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Davis OUT \u00b7 +0.7 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 126,
+    "confirmed_teams": [
+     "ATL",
+     "CLE",
+     "DET",
+     "WAS"
+    ],
+    "moves": [
+     {
+      "team": "ATL",
+      "player": "Luguentz Dort",
+      "event_id": "401910172",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "ATL",
+      "player": "Zuby Ejiofor",
+      "event_id": "401910172",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "DET",
+      "player": "Paul Reed",
+      "event_id": "401910172",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "DET",
+      "player": "Isaiah Joe",
+      "event_id": "401910172",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "WAS",
+      "player": "Bilal Coulibaly",
+      "event_id": "401910174",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "WAS",
+      "player": "Will Riley",
+      "event_id": "401910174",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }
