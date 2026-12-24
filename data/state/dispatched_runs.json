@@ -21685,6 +21685,80 @@
     "error": "HTTP 500",
     "at": "2026-12-24T02:27:32.598215+00:00"
    }
+  },
+  "2026-12-23|tip_2200|lineup_close": {
+   "date": "2026-12-23",
+   "wave_id": "tip_2200",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-24T02:42:41.328121+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2200",
+    "closed": 17,
+    "no_quote": 0,
+    "mean_clv_prob": -0.0067,
+    "methods": {
+     "exact_line": 17
+    },
+    "prop_events": 2,
+    "credits_used": 28,
+    "credits_remaining": 14451,
+    "mins_to_tip": 17.3,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2200|pretip_delta",
+     "confirmed_teams": [
+      "DAL",
+      "DEN",
+      "LAL",
+      "SAC"
+     ],
+     "new_confirmed": [
+      "DAL",
+      "DEN",
+      "LAL",
+      "SAC"
+     ],
+     "official_sources": {
+      "LAL": "thescore",
+      "DEN": "thescore",
+      "SAC": "thescore",
+      "DAL": "thescore"
+     },
+     "tier_changes": 2,
+     "tracked_alerts": 0,
+     "props_changed": 0,
+     "changes": [
+      "Morez Johnson Jr. (DAL) SPOT_START->SPOT_START",
+      "Walter Clayton Jr. (DAL) SPOT_START->ROLE_BUMP"
+     ],
+     "status_moves": [
+      "Walter Clayton Jr. (DAL) STARTING->BENCH",
+      "Zaccharie Risacher (DAL) BENCH->STARTING"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "DAL",
+       "DEN",
+       "LAL",
+       "SAC"
+      ],
+      "n_injuries": 11,
+      "matched_games": 2,
+      "requests": 8,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {

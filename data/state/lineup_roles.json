@@ -209788,7 +209788,58 @@
      "closeNoVigProb": null,
      "ledgerCommitted": true
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-24T02:42:41.328121+00:00",
+    "changes": [
+     {
+      "team": "DAL",
+      "player": "Morez Johnson Jr.",
+      "event_id": "401910185",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 4/10 L10 \u00b7 Washington, Irving OUT \u00b7 +1.3 PTS split \u00b7 +5.2 MIN",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10 \u00b7 Washington, Irving OUT \u00b7 +1.3 PTS split \u00b7 +5.2 MIN",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "DAL",
+      "player": "Walter Clayton Jr.",
+      "event_id": "401910185",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 Washington, Irving OUT \u00b7 +1.0 PTS split \u00b7 +2.4 MIN",
+      "new_text": "Washington, Irving OUT \u00b7 +1.0 PTS split \u00b7 +2.4 MIN",
+      "reason": "usual rotation; +2.4 min / +2.7 USG% with P.J. Washington, Kyrie Irving OUT",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 0,
+    "confirmed_teams": [
+     "DAL",
+     "DEN",
+     "LAL",
+     "SAC"
+    ],
+    "moves": [
+     {
+      "team": "DAL",
+      "player": "Walter Clayton Jr.",
+      "event_id": "401910185",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "DAL",
+      "player": "Zaccharie Risacher",
+      "event_id": "401910185",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
