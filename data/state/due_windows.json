@@ -1,15 +1,8 @@
 {
  "version": 1,
- "slate_date": "2026-12-23",
- "valid_until": "2026-12-24T15:30:00Z",
+ "slate_date": "2026-12-24",
+ "valid_until": "2026-12-25T15:30:00Z",
  "windows": [
-  {
-   "key": "2026-12-23|wave_2100|grade_clv",
-   "mode": "grade_clv",
-   "start": "2026-12-24T05:00:00Z",
-   "end": "2026-12-24T23:00:00Z",
-   "every_min": 15
-  },
   {
    "key": "2026-12-23|wave_2200|grade_clv",
    "mode": "grade_clv",
@@ -116,6 +109,145 @@
    "mode": "grade_clv",
    "start": "2026-12-26T06:30:00Z",
    "end": "2026-12-27T00:30:00Z",
+   "every_min": 15
+  },
+  {
+   "key": "2026-12-26|slate|morning_slate",
+   "mode": "morning_slate",
+   "start": "2026-12-26T16:00:00Z",
+   "end": "2026-12-26T17:25:00Z"
+  },
+  {
+   "key": "2026-12-26|tip_1300|pretip_delta",
+   "mode": "pretip_delta",
+   "start": "2026-12-26T17:25:00Z",
+   "end": "2026-12-26T17:40:00Z"
+  },
+  {
+   "key": "2026-12-26|tip_1300|lineup_close",
+   "mode": "lineup_close",
+   "start": "2026-12-26T17:40:00Z",
+   "end": "2026-12-26T17:59:00Z"
+  },
+  {
+   "key": "2026-12-26|tip_1530|pretip_delta",
+   "mode": "pretip_delta",
+   "start": "2026-12-26T19:55:00Z",
+   "end": "2026-12-26T20:10:00Z"
+  },
+  {
+   "key": "2026-12-26|tip_1530|lineup_close",
+   "mode": "lineup_close",
+   "start": "2026-12-26T20:10:00Z",
+   "end": "2026-12-26T20:29:00Z"
+  },
+  {
+   "key": "2026-12-26|wave_1300|grade_clv",
+   "mode": "grade_clv",
+   "start": "2026-12-26T21:00:00Z",
+   "end": "2026-12-27T15:00:00Z",
+   "every_min": 15
+  },
+  {
+   "key": "2026-12-26|tip_1700|pretip_delta",
+   "mode": "pretip_delta",
+   "start": "2026-12-26T21:25:00Z",
+   "end": "2026-12-26T21:40:00Z"
+  },
+  {
+   "key": "2026-12-26|tip_1700|lineup_close",
+   "mode": "lineup_close",
+   "start": "2026-12-26T21:40:00Z",
+   "end": "2026-12-26T21:59:00Z"
+  },
+  {
+   "key": "2026-12-26|tip_1800|pretip_delta",
+   "mode": "pretip_delta",
+   "start": "2026-12-26T22:25:00Z",
+   "end": "2026-12-26T22:40:00Z"
+  },
+  {
+   "key": "2026-12-26|tip_1800|lineup_close",
+   "mode": "lineup_close",
+   "start": "2026-12-26T22:40:00Z",
+   "end": "2026-12-26T22:59:00Z"
+  },
+  {
+   "key": "2026-12-26|tip_1900|pretip_delta",
+   "mode": "pretip_delta",
+   "start": "2026-12-26T23:25:00Z",
+   "end": "2026-12-26T23:40:00Z"
+  },
+  {
+   "key": "2026-12-26|wave_1530|grade_clv",
+   "mode": "grade_clv",
+   "start": "2026-12-26T23:30:00Z",
+   "end": "2026-12-27T17:30:00Z",
+   "every_min": 15
+  },
+  {
+   "key": "2026-12-26|tip_1900|lineup_close",
+   "mode": "lineup_close",
+   "start": "2026-12-26T23:40:00Z",
+   "end": "2026-12-26T23:59:00Z"
+  },
+  {
+   "key": "2026-12-26|tip_2000|pretip_delta",
+   "mode": "pretip_delta",
+   "start": "2026-12-27T00:25:00Z",
+   "end": "2026-12-27T00:40:00Z"
+  },
+  {
+   "key": "2026-12-26|tip_2000|lineup_close",
+   "mode": "lineup_close",
+   "start": "2026-12-27T00:40:00Z",
+   "end": "2026-12-27T00:59:00Z"
+  },
+  {
+   "key": "2026-12-26|wave_1700|grade_clv",
+   "mode": "grade_clv",
+   "start": "2026-12-27T01:00:00Z",
+   "end": "2026-12-27T19:00:00Z",
+   "every_min": 15
+  },
+  {
+   "key": "2026-12-26|wave_1800|grade_clv",
+   "mode": "grade_clv",
+   "start": "2026-12-27T02:00:00Z",
+   "end": "2026-12-27T20:00:00Z",
+   "every_min": 15
+  },
+  {
+   "key": "2026-12-26|tip_2230|pretip_delta",
+   "mode": "pretip_delta",
+   "start": "2026-12-27T02:55:00Z",
+   "end": "2026-12-27T03:10:00Z"
+  },
+  {
+   "key": "2026-12-26|wave_1900|grade_clv",
+   "mode": "grade_clv",
+   "start": "2026-12-27T03:00:00Z",
+   "end": "2026-12-27T21:00:00Z",
+   "every_min": 15
+  },
+  {
+   "key": "2026-12-26|tip_2230|lineup_close",
+   "mode": "lineup_close",
+   "start": "2026-12-27T03:10:00Z",
+   "end": "2026-12-27T03:29:00Z"
+  },
+  {
+   "key": "2026-12-26|wave_2000|grade_clv",
+   "mode": "grade_clv",
+   "start": "2026-12-27T04:00:00Z",
+   "end": "2026-12-27T22:00:00Z",
+   "every_min": 15
+  },
+  {
+   "key": "2026-12-26|wave_2230|grade_clv",
+   "mode": "grade_clv",
+   "start": "2026-12-27T06:30:00Z",
+   "end": "2026-12-28T00:30:00Z",
    "every_min": 15
   }
  ]
