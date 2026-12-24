@@ -21096,6 +21096,157 @@
     "error": "HTTP 500",
     "at": "2026-12-24T00:12:16.438283+00:00"
    }
+  },
+  "2026-12-23|tip_2000|pretip_delta": {
+   "date": "2026-12-23",
+   "wave_id": "tip_2000",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-24T00:27:28.291130+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_2000",
+    "games": 3,
+    "offers": 2080,
+    "gate": "WARN",
+    "guarded": [
+     "401910173",
+     "401910174",
+     "401910175",
+     "401910179",
+     "401910182",
+     "401910183"
+    ],
+    "questionable": [
+     "Ivica Zubac (IND) QUESTIONABLE",
+     "Miles Bridges (PHX) QUESTIONABLE",
+     "Stephen Curry (GSW) QUESTIONABLE"
+    ],
+    "staked": 9,
+    "stake_total": 119.87,
+    "parlays": 0,
+    "ledger_new": 4,
+    "ledger_dup": 5,
+    "ledger_held": 9,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.1199,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 14561,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [
+     "thescore injuries DAL: request cap 40 reached",
+     "thescore injuries LAC: request cap 40 reached",
+     "thescore injuries GSW: request cap 40 reached"
+    ],
+    "hybrid": {
+     "scored": 552,
+     "tiers": {
+      "WATCH_LOW": 476,
+      "MODEL_ONLY": 52,
+      "STRONG_CONFLUENCE": 21,
+      "DIAMOND_HYBRID": 3
+     },
+     "shadow_new": 25,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 4,
+     "taken": 0,
+     "shadow_stake": 0.0,
+     "main_stake": 55.51,
+     "blocked": {
+      "game_cap": 3,
+      "player_cap": 1
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.018966
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "MEM",
+      "MIL",
+      "MIN",
+      "NOP",
+      "OKC",
+      "TOR"
+     ],
+     "sources": {
+      "MEM": "espn_depth",
+      "MIL": "espn_depth",
+      "MIN": "espn_depth",
+      "NOP": "espn_depth",
+      "OKC": "espn_depth",
+      "TOR": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 71,
+     "tracked": 7,
+     "spot_starts": 9
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 4,
+     "qualifying": 6,
+     "new": [
+      "Jonathan Kuminga Over 1.5 3PM",
+      "Immanuel Quickley Under 2.5 3PM",
+      "Ryan Rollins Under 5.5 Assists",
+      "Ryan Rollins Under 10.5 R+A"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 143,
+    "n_shadow": 117,
+    "error": "HTTP 500",
+    "at": "2026-12-24T00:27:28.291130+00:00"
+   }
   }
  },
  "alerts": {
@@ -21939,6 +22090,14 @@
    "attempts": 1,
    "sent_at": "2026-12-23T23:59:17+00:00",
    "updated_at": "2026-12-23T23:59:17+00:00"
+  },
+  "2026-12-23|tip_2000|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-24T00:28:48+00:00",
+   "updated_at": "2026-12-24T00:28:48+00:00"
   }
  },
  "clv_milestones_notified": [
