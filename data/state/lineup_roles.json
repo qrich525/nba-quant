@@ -204935,7 +204935,67 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-24T01:42:20.466132+00:00",
+    "changes": [
+     {
+      "team": "IND",
+      "player": "Jalen Slawson",
+      "event_id": "401910183",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "PHX",
+      "player": "Jordan Goodwin",
+      "event_id": "401910183",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 Brooks, Gillespie OUT \u00b7 +0.9 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "PHX",
+      "player": "Ryan Dunn",
+      "event_id": "401910183",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Brooks, Gillespie OUT \u00b7 +0.7 PTS split \u00b7 +5.0 MIN",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Brooks, Gillespie OUT \u00b7 +0.7 PTS split \u00b7 +5.0 MIN",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 39,
+    "confirmed_teams": [
+     "IND",
+     "PHX"
+    ],
+    "moves": [
+     {
+      "team": "PHX",
+      "player": "Jordan Goodwin",
+      "event_id": "401910183",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "PHX",
+      "player": "Ryan Dunn",
+      "event_id": "401910183",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }

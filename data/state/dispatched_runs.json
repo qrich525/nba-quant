@@ -21469,6 +21469,76 @@
     "error": "HTTP 500",
     "at": "2026-12-24T01:27:38.249351+00:00"
    }
+  },
+  "2026-12-23|tip_2100|lineup_close": {
+   "date": "2026-12-23",
+   "wave_id": "tip_2100",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-24T01:42:20.466132+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2100",
+    "closed": 0,
+    "no_quote": 0,
+    "note": "no open ledger entries; no odds pulled",
+    "mins_to_tip": 17.7,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2100|pretip_delta",
+     "confirmed_teams": [
+      "IND",
+      "PHX"
+     ],
+     "new_confirmed": [
+      "IND",
+      "PHX"
+     ],
+     "official_sources": {
+      "PHX": "thescore",
+      "IND": "thescore"
+     },
+     "tier_changes": 3,
+     "tracked_alerts": 0,
+     "props_changed": 39,
+     "changes": [
+      "Jalen Slawson (IND) SPOT_START->SPOT_START",
+      "Jordan Goodwin (PHX) SPOT_START->ROTATION",
+      "Ryan Dunn (PHX) ROLE_BUMP->SPOT_START"
+     ],
+     "status_moves": [
+      "Jordan Goodwin (PHX) STARTING->BENCH",
+      "Ryan Dunn (PHX) BENCH->STARTING"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "IND",
+       "PHX"
+      ],
+      "n_injuries": 8,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 39,
+    "n_shadow": 117,
+    "error": "HTTP 500",
+    "at": "2026-12-24T01:42:20.466132+00:00"
+   }
   }
  },
  "alerts": {
