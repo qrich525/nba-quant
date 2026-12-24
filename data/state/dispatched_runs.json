@@ -21539,6 +21539,152 @@
     "error": "HTTP 500",
     "at": "2026-12-24T01:42:20.466132+00:00"
    }
+  },
+  "2026-12-23|tip_2200|pretip_delta": {
+   "date": "2026-12-23",
+   "wave_id": "tip_2200",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-24T02:27:32.598215+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_2200",
+    "games": 2,
+    "offers": 1490,
+    "gate": "WARN",
+    "guarded": [
+     "401910173",
+     "401910174",
+     "401910175",
+     "401910179",
+     "401910182",
+     "401910183"
+    ],
+    "questionable": [
+     "Stephen Curry (GSW) QUESTIONABLE"
+    ],
+    "staked": 8,
+    "stake_total": 104.99,
+    "parlays": 0,
+    "ledger_new": 6,
+    "ledger_dup": 2,
+    "ledger_held": 5,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.105,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 14479,
+    "dropped_books": [
+     "betanysports",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [
+     "thescore injuries SAC: request cap 40 reached",
+     "thescore injuries DAL: request cap 40 reached",
+     "thescore records LAC: request cap 40 reached",
+     "thescore injuries LAC: request cap 40 reached",
+     "thescore injuries GSW: request cap 40 reached"
+    ],
+    "hybrid": {
+     "scored": 370,
+     "tiers": {
+      "WATCH_LOW": 304,
+      "MODEL_ONLY": 54,
+      "STRONG_CONFLUENCE": 12
+     },
+     "shadow_new": 4,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 6,
+     "taken": 0,
+     "shadow_stake": 0.0,
+     "main_stake": 74.99,
+     "blocked": {
+      "player_cap": 2,
+      "game_cap": 4
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.018966
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "DAL",
+      "DEN",
+      "LAL",
+      "SAC"
+     ],
+     "sources": {
+      "DAL": "espn_depth",
+      "DEN": "espn_depth",
+      "LAL": "espn_depth",
+      "SAC": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 49,
+     "tracked": 4,
+     "spot_starts": 2
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 2,
+     "qualifying": 7,
+     "new": [
+      "Domantas Sabonis Under 4.5 Assists",
+      "Darius Acuff Jr. Under 2.5 3PM",
+      "Nikola Jokic Under 10.5 Rebounds",
+      "Darius Acuff Jr. Under 23.5 Points",
+      "Luka Doncic Under 6.5 Rebounds"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 76,
+    "n_shadow": 121,
+    "error": "HTTP 500",
+    "at": "2026-12-24T02:27:32.598215+00:00"
+   }
   }
  },
  "alerts": {
@@ -22398,6 +22544,14 @@
    "attempts": 1,
    "sent_at": "2026-12-24T00:42:54+00:00",
    "updated_at": "2026-12-24T00:42:54+00:00"
+  },
+  "2026-12-23|tip_2200|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-24T02:28:52+00:00",
+   "updated_at": "2026-12-24T02:28:52+00:00"
   }
  },
  "clv_milestones_notified": [
