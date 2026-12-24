@@ -20972,6 +20972,130 @@
     "error": "HTTP 500",
     "at": "2026-12-23T23:57:36.445329+00:00"
    }
+  },
+  "2026-12-23|tip_1930|lineup_close": {
+   "date": "2026-12-23",
+   "wave_id": "tip_1930",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-24T00:12:16.438283+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1930",
+    "closed": 25,
+    "no_quote": 1,
+    "mean_clv_prob": 0.0299,
+    "methods": {
+     "exact_line": 19,
+     "line_shift_normal": 6,
+     "no_close_quote": 1
+    },
+    "prop_events": 3,
+    "credits_used": 30,
+    "credits_remaining": 14615,
+    "mins_to_tip": 17.7,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1930|pretip_delta",
+     "confirmed_teams": [
+      "BKN",
+      "BOS",
+      "CHI",
+      "HOU",
+      "MIA",
+      "NYK",
+      "PHI",
+      "POR",
+      "SAS",
+      "UTA"
+     ],
+     "new_confirmed": [
+      "BKN",
+      "BOS",
+      "CHI",
+      "HOU",
+      "MIA",
+      "NYK",
+      "PHI",
+      "POR",
+      "SAS",
+      "UTA"
+     ],
+     "official_sources": {
+      "BOS": "thescore",
+      "POR": "thescore",
+      "BKN": "thescore",
+      "SAS": "thescore",
+      "MIA": "thescore",
+      "CHI": "thescore",
+      "NYK": "thescore",
+      "UTA": "thescore",
+      "PHI": "thescore",
+      "HOU": "thescore"
+     },
+     "tier_changes": 9,
+     "tracked_alerts": 0,
+     "props_changed": 140,
+     "changes": [
+      "Jrue Holiday (POR) SPOT_START->SPOT_START",
+      "Scoot Henderson (POR) SPOT_START->SPOT_START",
+      "Nic Claxton (CHI) SPOT_START->SPOT_START",
+      "Svi Mykhailiuk (UTA) SPOT_START->ROTATION",
+      "Brice Sensabaugh (UTA) ROTATION->SPOT_START",
+      "Marcus Smart (HOU) ROTATION->SPOT_START",
+      "Tari Eason (HOU) SPOT_START->SPOT_START",
+      "Dean Wade (PHI) ROTATION->SPOT_START",
+      "Adem Bona (PHI) SPOT_START->SPOT_START"
+     ],
+     "status_moves": [
+      "Jrue Holiday (POR) STARTING->BENCH",
+      "Scoot Henderson (POR) BENCH->STARTING",
+      "Jusuf Nurkic (UTA) STARTING->BENCH",
+      "Svi Mykhailiuk (UTA) STARTING->BENCH",
+      "Ace Bailey (UTA) BENCH->STARTING",
+      "Brice Sensabaugh (UTA) BENCH->STARTING",
+      "Marcus Smart (HOU) BENCH->STARTING",
+      "Tari Eason (HOU) STARTING->BENCH",
+      "Dean Wade (PHI) BENCH->STARTING",
+      "Dominick Barlow (PHI) STARTING->BENCH"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "BKN",
+       "BOS",
+       "CHI",
+       "HOU",
+       "MIA",
+       "NYK",
+       "PHI",
+       "POR",
+       "SAS",
+       "UTA"
+      ],
+      "n_injuries": 24,
+      "matched_games": 5,
+      "requests": 17,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 279,
+    "n_shadow": 102,
+    "error": "HTTP 500",
+    "at": "2026-12-24T00:12:16.438283+00:00"
+   }
   }
  },
  "alerts": {

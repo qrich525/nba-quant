@@ -193662,7 +193662,197 @@
      "closeNoVigProb": null,
      "ledgerCommitted": true
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-24T00:12:16.438283+00:00",
+    "changes": [
+     {
+      "team": "POR",
+      "player": "Jrue Holiday",
+      "event_id": "401910175",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Morant OUT \u00b7 +1.0 PTS split",
+      "new_text": "Morant OUT \u00b7 +1.0 PTS split",
+      "reason": "started 10% of last 10, 28.7 projected min with Ja Morant OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "POR",
+      "player": "Scoot Henderson",
+      "event_id": "401910175",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Morant OUT \u00b7 +1.0 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 Morant OUT \u00b7 +1.0 PTS split",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "CHI",
+      "player": "Nic Claxton",
+      "event_id": "401910177",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10 \u00b7 Smith, Williams, Essengue OUT \u00b7 +1.2 PTS split \u00b7 +5.3 MIN",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Smith, Williams, Essengue OUT \u00b7 +1.2 PTS split \u00b7 +5.3 MIN",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "UTA",
+      "player": "Svi Mykhailiuk",
+      "event_id": "401910178",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Peterson, Green OUT \u00b7 +0.6 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "UTA",
+      "player": "Brice Sensabaugh",
+      "event_id": "401910178",
+      "old_tier": "ROTATION",
+      "new_tier": "SPOT_START",
+      "old_text": "",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Peterson, Green OUT \u00b7 +0.9 PTS split",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "HOU",
+      "player": "Marcus Smart",
+      "event_id": "401910179",
+      "old_tier": "ROTATION",
+      "new_tier": "SPOT_START",
+      "old_text": "",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Smith OUT \u00b7 +0.3 PTS split",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "HOU",
+      "player": "Tari Eason",
+      "event_id": "401910179",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Smith OUT \u00b7 +0.5 PTS split",
+      "new_text": "Smith OUT \u00b7 +0.5 PTS split",
+      "reason": "started 10% of last 10, 24.1 projected min with Jabari Smith Jr. OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "PHI",
+      "player": "Dean Wade",
+      "event_id": "401910179",
+      "old_tier": "ROTATION",
+      "new_tier": "SPOT_START",
+      "old_text": "",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 James, Embiid OUT \u00b7 +1.0 PTS split",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "PHI",
+      "player": "Adem Bona",
+      "event_id": "401910179",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 3/10 L10 \u00b7 James, Embiid OUT \u00b7 +1.1 PTS split \u00b7 +6.9 MIN",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10 \u00b7 James, Embiid OUT \u00b7 +1.1 PTS split \u00b7 +6.9 MIN",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 140,
+    "confirmed_teams": [
+     "BKN",
+     "BOS",
+     "CHI",
+     "HOU",
+     "MIA",
+     "NYK",
+     "PHI",
+     "POR",
+     "SAS",
+     "UTA"
+    ],
+    "moves": [
+     {
+      "team": "POR",
+      "player": "Jrue Holiday",
+      "event_id": "401910175",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "POR",
+      "player": "Scoot Henderson",
+      "event_id": "401910175",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "UTA",
+      "player": "Jusuf Nurkic",
+      "event_id": "401910178",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "UTA",
+      "player": "Svi Mykhailiuk",
+      "event_id": "401910178",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "UTA",
+      "player": "Ace Bailey",
+      "event_id": "401910178",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "UTA",
+      "player": "Brice Sensabaugh",
+      "event_id": "401910178",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "HOU",
+      "player": "Marcus Smart",
+      "event_id": "401910179",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "HOU",
+      "player": "Tari Eason",
+      "event_id": "401910179",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "PHI",
+      "player": "Dean Wade",
+      "event_id": "401910179",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "PHI",
+      "player": "Dominick Barlow",
+      "event_id": "401910179",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }
