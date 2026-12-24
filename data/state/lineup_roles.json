@@ -211871,7 +211871,143 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-24T03:11:54.228631+00:00",
+    "changes": [
+     {
+      "team": "GSW",
+      "player": "Stephen Curry",
+      "event_id": "401910186",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "STARTER",
+      "old_text": "Green, Melton OUT \u00b7 +1.9 PTS split",
+      "new_text": "",
+      "reason": "started >= 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "GSW",
+      "player": "Brandon Williams",
+      "event_id": "401910186",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "ROTATION",
+      "old_text": "Green, Melton OUT \u00b7 +0.8 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "GSW",
+      "player": "Charles Bassey",
+      "event_id": "401910186",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Green, Melton OUT \u00b7 +0.9 PTS split \u00b7 +4.3 MIN",
+      "new_text": "Melton OUT \u00b7 +0.5 PTS split \u00b7 +4.3 MIN",
+      "reason": "usual starter; +4.3 min / +0.7 USG% with De'Anthony Melton OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "GSW",
+      "player": "Will Richard",
+      "event_id": "401910186",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Green, Melton OUT \u00b7 +0.5 PTS split \u00b7 +3.4 MIN",
+      "new_text": "Melton OUT \u00b7 +0.2 PTS split \u00b7 +3.4 MIN",
+      "reason": "usual rotation; +3.4 min / +0.4 USG% with De'Anthony Melton OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "GSW",
+      "player": "Malevy Leons",
+      "event_id": "401910186",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Green, Melton OUT \u00b7 +0.5 PTS split \u00b7 +16.1 MIN",
+      "new_text": "Melton OUT \u00b7 +0.2 PTS split \u00b7 +16.1 MIN",
+      "reason": "usual rotation; +16.1 min / +0.4 USG% with De'Anthony Melton OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "GSW",
+      "player": "Gui Santos",
+      "event_id": "401910186",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Green, Melton OUT \u00b7 +0.9 PTS split \u00b7 +3.3 MIN",
+      "new_text": "Melton OUT \u00b7 +0.4 PTS split \u00b7 +3.3 MIN",
+      "reason": "usual starter; +3.3 min / +0.6 USG% with De'Anthony Melton OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAC",
+      "player": "Max Strus",
+      "event_id": "401910186",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 1/10 L10",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAC",
+      "player": "Baba Miller",
+      "event_id": "401910186",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Wagler OUT \u00b7 +0.4 PTS split \u00b7 +3.2 MIN",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 1,
+    "props_changed": 12,
+    "confirmed_teams": [
+     "GSW",
+     "LAC"
+    ],
+    "moves": [
+     {
+      "team": "GSW",
+      "player": "Charles Bassey",
+      "event_id": "401910186",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "LAC",
+      "player": "Brook Lopez",
+      "event_id": "401910186",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "LAC",
+      "player": "Max Strus",
+      "event_id": "401910186",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "LAC",
+      "player": "Baba Miller",
+      "event_id": "401910186",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "LAC",
+      "player": "Yanic Konan Niederhauser",
+      "event_id": "401910186",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
