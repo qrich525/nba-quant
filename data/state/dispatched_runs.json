@@ -21247,6 +21247,98 @@
     "error": "HTTP 500",
     "at": "2026-12-24T00:27:28.291130+00:00"
    }
+  },
+  "2026-12-23|tip_2000|lineup_close": {
+   "date": "2026-12-23",
+   "wave_id": "tip_2000",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-24T00:42:43.731922+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2000",
+    "closed": 12,
+    "no_quote": 0,
+    "mean_clv_prob": 0.0024,
+    "methods": {
+     "exact_line": 11,
+     "line_shift_normal": 1
+    },
+    "prop_events": 2,
+    "credits_used": 22,
+    "credits_remaining": 14539,
+    "mins_to_tip": 17.3,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2000|pretip_delta",
+     "confirmed_teams": [
+      "MEM",
+      "MIL",
+      "MIN",
+      "TOR"
+     ],
+     "new_confirmed": [
+      "MEM",
+      "MIL",
+      "MIN",
+      "TOR"
+     ],
+     "official_sources": {
+      "MEM": "thescore",
+      "TOR": "thescore",
+      "MIL": "thescore",
+      "MIN": "thescore"
+     },
+     "tier_changes": 6,
+     "tracked_alerts": 1,
+     "props_changed": 62,
+     "changes": [
+      "Jamal Shead (TOR) SPOT_START->SPOT_START",
+      "Collin Murray-Boyles (TOR) SPOT_START->SPOT_START",
+      "Pete Nance (MIL) SPOT_START->SPOT_START",
+      "AJ Green (MIL) SPOT_START->SPOT_START",
+      "Ousmane Dieng (MIL) SPOT_START->ROLE_BUMP",
+      "Brayden Burries (MIL) SPOT_START->SPOT_START"
+     ],
+     "status_moves": [
+      "Kris Murray (MEM) BENCH->STARTING",
+      "Cameron Boozer (MEM) STARTING->BENCH",
+      "Pete Nance (MIL) BENCH->STARTING",
+      "AJ Green (MIL) STARTING->BENCH",
+      "Ousmane Dieng (MIL) STARTING->BENCH",
+      "Brayden Burries (MIL) BENCH->STARTING"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "MEM",
+       "MIL",
+       "MIN",
+       "TOR"
+      ],
+      "n_injuries": 29,
+      "matched_games": 3,
+      "requests": 11,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 143,
+    "n_shadow": 117,
+    "error": "HTTP 500",
+    "at": "2026-12-24T00:42:43.731922+00:00"
+   }
   }
  },
  "alerts": {
@@ -22098,6 +22190,14 @@
    "attempts": 1,
    "sent_at": "2026-12-24T00:28:48+00:00",
    "updated_at": "2026-12-24T00:28:48+00:00"
+  },
+  "2026-12-23|tip_2000|role_update": {
+   "status": "sent",
+   "kind": "role_update",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-24T00:42:54+00:00",
+   "updated_at": "2026-12-24T00:42:54+00:00"
   }
  },
  "clv_milestones_notified": [
