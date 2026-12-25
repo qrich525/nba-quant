@@ -118746,7 +118746,18 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-25T16:42:09.652580+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 0,
+    "confirmed_teams": [
+     "NYK",
+     "SAS"
+    ],
+    "moves": []
+   }
   }
  }
 }
