@@ -22512,6 +22512,133 @@
     "error": "HTTP 500",
     "at": "2026-12-25T15:02:14.997469+00:00"
    }
+  },
+  "2026-12-25|tip_1200|pretip_delta": {
+   "date": "2026-12-25",
+   "wave_id": "tip_1200",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-25T16:26:44.512036+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_1200",
+    "games": 1,
+    "offers": 733,
+    "gate": "WARN",
+    "guarded": [
+     "401909099"
+    ],
+    "questionable": [
+     "Jonathan Kuminga (MIN) QUESTIONABLE",
+     "Stephen Curry (GSW) QUESTIONABLE"
+    ],
+    "staked": 4,
+    "stake_total": 60.0,
+    "parlays": 0,
+    "ledger_new": 0,
+    "ledger_dup": 4,
+    "ledger_held": 0,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.5377,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 14279,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 166,
+     "tiers": {
+      "WATCH_LOW": 108,
+      "MODEL_ONLY": 45,
+      "STRONG_CONFLUENCE": 10,
+      "DIAMOND_HYBRID": 3
+     },
+     "shadow_new": 3,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 0,
+     "taken": 0,
+     "shadow_stake": 0,
+     "main_stake": 0,
+     "blocked": {},
+     "regime": "NORMAL",
+     "drawdown_pct": 0.008209
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "NYK",
+      "SAS"
+     ],
+     "sources": {
+      "NYK": "espn_depth",
+      "SAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 23,
+     "tracked": 2,
+     "spot_starts": 0
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 5,
+     "qualifying": 3,
+     "new": [
+      "Jalen Brunson Under 28.5 P+R"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 60,
+    "n_shadow": 65,
+    "error": "HTTP 500",
+    "at": "2026-12-25T16:26:44.512036+00:00"
+   }
   }
  },
  "alerts": {
@@ -23403,6 +23530,14 @@
    "attempts": 1,
    "sent_at": "2026-12-25T15:03:28+00:00",
    "updated_at": "2026-12-25T15:03:28+00:00"
+  },
+  "2026-12-25|tip_1200|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-25T16:27:23+00:00",
+   "updated_at": "2026-12-25T16:27:23+00:00"
   }
  },
  "clv_milestones_notified": [
