@@ -22370,6 +22370,148 @@
     "error": "HTTP 500",
     "at": "2026-12-24T15:02:31.801868+00:00"
    }
+  },
+  "2026-12-25|slate|morning_slate": {
+   "date": "2026-12-25",
+   "wave_id": "slate",
+   "mode": "morning_slate",
+   "status": "ok",
+   "dispatched_at": "2026-12-25T15:02:14.997469+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "morning_slate",
+    "wave_id": "slate",
+    "games": 5,
+    "offers": 3646,
+    "gate": "WARN",
+    "guarded": [
+     "401909099"
+    ],
+    "questionable": [
+     "Jonathan Kuminga (MIN) QUESTIONABLE",
+     "Stephen Curry (GSW) QUESTIONABLE"
+    ],
+    "staked": 39,
+    "stake_total": 566.54,
+    "parlays": 0,
+    "ledger_new": 39,
+    "ledger_dup": 0,
+    "ledger_held": 8,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 1.0,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 14301,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 2,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 860,
+     "tiers": {
+      "WATCH_LOW": 650,
+      "MODEL_ONLY": 148,
+      "STRONG_CONFLUENCE": 55,
+      "DIAMOND_HYBRID": 7
+     },
+     "shadow_new": 88,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 39,
+     "taken": 8,
+     "shadow_stake": 60.0,
+     "main_stake": 566.54,
+     "blocked": {
+      "player_cap": 15,
+      "game_cap": 16
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.008209
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "BOS",
+      "DEN",
+      "GSW",
+      "LAL",
+      "MIA",
+      "MIN",
+      "NYK",
+      "OKC",
+      "PHI",
+      "SAS"
+     ],
+     "sources": {
+      "BOS": "espn_depth",
+      "DEN": "espn_depth",
+      "GSW": "espn_depth",
+      "LAL": "espn_depth",
+      "MIA": "espn_depth",
+      "MIN": "espn_depth",
+      "NYK": "espn_depth",
+      "OKC": "espn_depth",
+      "PHI": "espn_depth",
+      "SAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 122,
+     "tracked": 22,
+     "spot_starts": 4
+    },
+    "qualifying": {
+     "total": 22,
+     "core": 20,
+     "diamond": 7
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 290,
+    "n_shadow": 62,
+    "error": "HTTP 500",
+    "at": "2026-12-25T15:02:14.997469+00:00"
+   }
   }
  },
  "alerts": {
@@ -23253,6 +23395,14 @@
    "attempts": 1,
    "sent_at": "2026-12-24T15:02:41+00:00",
    "updated_at": "2026-12-24T15:02:41+00:00"
+  },
+  "2026-12-25|slate|morning_slate": {
+   "status": "sent",
+   "kind": "morning_slate",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-25T15:03:28+00:00",
+   "updated_at": "2026-12-25T15:03:28+00:00"
   }
  },
  "clv_milestones_notified": [
