@@ -22829,6 +22829,66 @@
     "error": "HTTP 500",
     "at": "2026-12-25T18:57:38.832782+00:00"
    }
+  },
+  "2026-12-25|tip_1430|lineup_close": {
+   "date": "2026-12-25",
+   "wave_id": "tip_1430",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-25T19:11:52.907508+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1430",
+    "closed": 15,
+    "no_quote": 0,
+    "mean_clv_prob": -0.0008,
+    "methods": {
+     "exact_line": 15
+    },
+    "prop_events": 1,
+    "credits_used": 20,
+    "credits_remaining": 14193,
+    "mins_to_tip": 18.1,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1430|pretip_delta",
+     "confirmed_teams": [
+      "BOS",
+      "MIA"
+     ],
+     "new_confirmed": [
+      "BOS",
+      "MIA"
+     ],
+     "official_sources": {
+      "BOS": "thescore",
+      "MIA": "thescore"
+     },
+     "tier_changes": 0,
+     "tracked_alerts": 0,
+     "props_changed": 0,
+     "changes": [],
+     "status_moves": [],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "BOS",
+       "MIA"
+      ],
+      "n_injuries": 1,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {

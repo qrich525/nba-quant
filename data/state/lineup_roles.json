@@ -122590,7 +122590,18 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-25T19:11:52.907508+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 0,
+    "confirmed_teams": [
+     "BOS",
+     "MIA"
+    ],
+    "moves": []
+   }
   }
  }
 }
