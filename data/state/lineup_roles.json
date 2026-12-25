@@ -126436,7 +126436,56 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-25T21:42:12.024990+00:00",
+    "changes": [
+     {
+      "team": "LAL",
+      "player": "Quentin Grimes",
+      "event_id": "401909099",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Doncic OUT \u00b7 +1.8 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10 \u00b7 Doncic OUT \u00b7 +1.8 PTS split",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "PHI",
+      "player": "Adem Bona",
+      "event_id": "401909099",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 4/10 L10 \u00b7 Embiid OUT \u00b7 +0.5 PTS split \u00b7 +4.1 MIN",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10 \u00b7 Embiid OUT \u00b7 +0.5 PTS split \u00b7 +4.1 MIN",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 70,
+    "confirmed_teams": [
+     "LAL",
+     "PHI"
+    ],
+    "moves": [
+     {
+      "team": "LAL",
+      "player": "Collin Sexton",
+      "event_id": "401909099",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "LAL",
+      "player": "Quentin Grimes",
+      "event_id": "401909099",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
