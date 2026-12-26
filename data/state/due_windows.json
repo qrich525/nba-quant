@@ -4,13 +4,6 @@
  "valid_until": "2026-12-27T15:30:00Z",
  "windows": [
   {
-   "key": "2026-12-26|wave_1300|grade_clv",
-   "mode": "grade_clv",
-   "start": "2026-12-26T21:00:00Z",
-   "end": "2026-12-27T15:00:00Z",
-   "every_min": 15
-  },
-  {
    "key": "2026-12-26|tip_1700|pretip_delta",
    "mode": "pretip_delta",
    "start": "2026-12-26T21:25:00Z",
@@ -131,6 +124,12 @@
    "end": "2026-12-27T20:29:00Z"
   },
   {
+   "key": "2026-12-27|slate|afternoon_refresh",
+   "mode": "afternoon_refresh",
+   "start": "2026-12-27T21:00:00Z",
+   "end": "2026-12-27T22:30:00Z"
+  },
+  {
    "key": "2026-12-27|tip_1800|pretip_delta",
    "mode": "pretip_delta",
    "start": "2026-12-27T22:25:00Z",
@@ -230,6 +229,12 @@
    "mode": "morning_slate",
    "start": "2026-12-28T17:00:00Z",
    "end": "2026-12-28T23:55:00Z"
+  },
+  {
+   "key": "2026-12-28|slate|afternoon_refresh",
+   "mode": "afternoon_refresh",
+   "start": "2026-12-28T21:00:00Z",
+   "end": "2026-12-28T22:30:00Z"
   },
   {
    "key": "2026-12-28|tip_1930|pretip_delta",
