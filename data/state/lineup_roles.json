@@ -129106,7 +129106,26 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-26T00:42:15.936010+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 44,
+    "confirmed_teams": [
+     "MIN",
+     "OKC"
+    ],
+    "moves": [
+     {
+      "team": "MIN",
+      "player": "Jaylen Clark",
+      "event_id": "401909100",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }

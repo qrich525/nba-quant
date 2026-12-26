@@ -23402,6 +23402,77 @@
     "error": "HTTP 500",
     "at": "2026-12-26T00:27:31.256227+00:00"
    }
+  },
+  "2026-12-25|tip_2000|lineup_close": {
+   "date": "2026-12-25",
+   "wave_id": "tip_2000",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-26T00:42:15.936010+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2000",
+    "closed": 15,
+    "no_quote": 0,
+    "mean_clv_prob": -0.008,
+    "methods": {
+     "exact_line": 15
+    },
+    "prop_events": 1,
+    "credits_used": 20,
+    "credits_remaining": 14090,
+    "mins_to_tip": 17.7,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2000|pretip_delta",
+     "confirmed_teams": [
+      "MIN",
+      "OKC"
+     ],
+     "new_confirmed": [
+      "MIN",
+      "OKC"
+     ],
+     "official_sources": {
+      "MIN": "thescore",
+      "OKC": "thescore"
+     },
+     "tier_changes": 0,
+     "tracked_alerts": 0,
+     "props_changed": 44,
+     "changes": [],
+     "status_moves": [
+      "Jaylen Clark (MIN) BENCH->STARTING"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "MIN",
+       "OKC"
+      ],
+      "n_injuries": 11,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 44,
+    "n_shadow": 71,
+    "error": "HTTP 500",
+    "at": "2026-12-26T00:42:15.936010+00:00"
+   }
   }
  },
  "alerts": {
