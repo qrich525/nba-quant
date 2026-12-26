@@ -14,6 +14,7 @@ with prices): 3 x 2 = 6 for the mainline batch and up to 8 x 2 = 16 per event fo
 five distinct tip times costs roughly:
 
 * ``morning_slate`` (once, ~12 PM ET): 6 + 11 x 16 = 182 credits (every game, one batch);
+* ``afternoon_refresh`` (once, ~4 PM ET): up to the same 182 credits (games an hour or more from tip);
 * ``pretip_delta`` (T-35m .. T-30m per tip cluster): 5 x 6 + 11 x 16 = 206 credits, each
   cluster pulling props for its own games only;
 * ``lineup_close`` (T-20m .. T-10m per tip cluster): 6 per cluster with open entries + 2 per

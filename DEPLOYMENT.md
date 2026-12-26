@@ -86,7 +86,7 @@ python -m nba_quant.pipeline.wave_scheduler --date 2026-11-27 --mode morning_sla
 ### Window gate (free-tier)
 
 Each tick the Worker reads `data/state/due_windows.json` from `main` (one GitHub contents GET with
-the same PAT) and dispatches only when a not-yet-run `morning_slate` / `pretip_delta` /
+the same PAT) and dispatches only when a not-yet-run `morning_slate` / `afternoon_refresh` / `pretip_delta` /
 `lineup_close` / `grade_clv` window is open (grade_clv windows are paged every 15 minutes).
 It also dispatches once a day at 15:00 UTC to re-read the schedule, hourly while the file is
 past its `valid_until`, and on every tick when the file can't be read (fail open). The
@@ -107,6 +107,10 @@ missing and the Worker simply fails open).
      the first cluster's T-35m): every game and prop market in one Odds API batch, Monte Carlo +
      hybrid scoring, the full-day dashboard and Prop Tracker ingest. Nothing is logged to the
      ledgers; its 5.0/5 Core and DIAMOND 80+ picks go to `data/state/morning_slate.json`.
+   * `afternoon_refresh` once per date (4:00-5:30 PM ET): fresh odds, injuries and scores for the
+     games at least an hour from tip, re-pushed to Prop Tracker. Display only: no ledger entries,
+     no Telegram, dashboard picks unchanged. Skipped (0 credits) when
+     `morning_slate` ran < 90 min ago or its Prop Tracker export failed.
    * `pretip_delta` per tip cluster (T-35m..T-30m, still due until T-20m): odds, injuries and
      lineups for that cluster's games only; stakes logged to the ledger; its games re-pushed to
      Prop Tracker and merged into the dashboard.

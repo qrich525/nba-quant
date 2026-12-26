@@ -22,7 +22,7 @@ on:
         description: "Pipeline mode (auto = run whatever stage window is open; the last three are legacy)"
         required: true
         type: choice
-        options: ['auto', 'morning_slate', 'pretip_delta', 'lineup_close', 'grade_clv', 'full_slate', 'closing_snapshot', 'tipoff_close']
+        options: ['auto', 'morning_slate', 'afternoon_refresh', 'pretip_delta', 'lineup_close', 'grade_clv', 'full_slate', 'closing_snapshot', 'tipoff_close']
         default: 'auto'
       dry_run_alerts:
         description: "Print the Telegram payloads instead of sending them"
@@ -88,7 +88,7 @@ jobs:
 
       - name: Validate inputs
         run: |
-          case "$MODE" in auto|morning_slate|pretip_delta|lineup_close|grade_clv|full_slate|closing_snapshot|tipoff_close) ;; *) echo "::error::bad mode '$MODE'"; exit 1;; esac
+          case "$MODE" in auto|morning_slate|afternoon_refresh|pretip_delta|lineup_close|grade_clv|full_slate|closing_snapshot|tipoff_close) ;; *) echo "::error::bad mode '$MODE'"; exit 1;; esac
           case "$DRY_RUN_ALERTS" in true|false) ;; *) echo "::error::dry_run_alerts must be true/false"; exit 1;; esac
           case "$FORCE" in true|false) ;; *) echo "::error::force must be true/false"; exit 1;; esac
           if [ -n "$WAVE" ] && ! printf '%s' "$WAVE" | grep -Eq '^((wave|tip)_[0-9]{4}(_[0-9])?|slate)$'; then

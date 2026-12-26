@@ -18,6 +18,11 @@ only the games of one tip-off cluster each:
   injury report already guards still get their props pulled here and again at
   ``pretip_delta`` (stakes stay $0), so Prop Tracker shows every game of the day
   and a guarded game's ranking is refreshed with near-final injuries / lineups.
+* **``afternoon_refresh``** (once per slate date, 4:00 - 5:30 PM ET): the same pricing on fresh odds for
+  the games at least an hour from tip, re-pushed to Prop Tracker so its prices are not the noon ones
+  until T-35m. Display only: nothing is logged, no Telegram, the delta baseline and the dashboard's picks
+  stay as the morning left them. Skipped without a pull when ``morning_slate`` ran under 90 minutes ago
+  or could not be delivered to Prop Tracker.
 * **Stage 2, ``pretip_delta``** (T-35m .. T-30m before each cluster's tip, still
   due until T-20m if a run starts late): fresh injuries / lineups and odds for
   that cluster's games only (props for its non-guarded events), priced and logged
@@ -111,7 +116,7 @@ MORNING_PATH = STATE_DIR / "morning_slate.json"
 WINDOWS_PATH = STATE_DIR / "due_windows.json"   # read by the Cloudflare Worker: dispatch only inside a window
 WAVE_GAP = timedelta(minutes=45)
 SLATE_ID = "slate"                             # unit id of the once-a-day morning_slate run
-MODES = ("morning_slate", "pretip_delta", "lineup_close", "grade_clv")     # what --mode auto schedules
+MODES = ("morning_slate", "afternoon_refresh", "pretip_delta", "lineup_close", "grade_clv")   # --mode auto
 LEGACY_MODES = ("full_slate", "closing_snapshot", "tipoff_close")          # manual --mode only
 ALL_MODES = MODES + LEGACY_MODES
 WINDOWS = {"full_slate": (timedelta(minutes=45), timedelta(minutes=30)),
@@ -120,12 +125,16 @@ WINDOWS = {"full_slate": (timedelta(minutes=45), timedelta(minutes=30)),
            "pretip_delta": (timedelta(minutes=35), timedelta(minutes=30)),
            "lineup_close": (timedelta(minutes=20), timedelta(minutes=10))}
 TIP_MODES = ("pretip_delta", "lineup_close", "tipoff_close")   # per tip cluster (``tip_HHMM``), not per wave
-SLATE_MODES = ("morning_slate",)               # once per slate date (unit ``slate``)
+SLATE_MODES = ("morning_slate", "afternoon_refresh")   # once per slate date (unit ``slate``)
 # a run that starts late (Actions queue, the pytest gate) is still due for a while after its window
 LATE_GRACE = {"tipoff_close": timedelta(minutes=4), "pretip_delta": timedelta(minutes=10),
               "lineup_close": timedelta(minutes=9)}
 MORNING_OPEN_ET = (12, 0)                      # 12:00 PM ET, once the day's prop markets are posted
 MORNING_MIN_LEAD = timedelta(hours=2)          # an earlier first tip (holiday matinee) opens it sooner
+REFRESH_OPEN_ET = (16, 0)                      # afternoon_refresh: 4:00 PM ET ...
+REFRESH_WINDOW = timedelta(minutes=90)         # ... still due until 5:30 PM ET if the tick or run is late
+REFRESH_MIN_LEAD = timedelta(hours=1)          # a game tipping sooner is about to get its own pretip_delta
+REFRESH_MIN_AGE = timedelta(minutes=90)        # a late morning_slate this recent is still fresh: no second pull
 QUALIFY_CONFLUENCE = 5.0                       # 5.0/5 Core Quant confluence
 QUALIFY_HYBRID = 80.0                          # DIAMOND hybrid
 MORNING_KEEP_DAYS = 3
@@ -237,10 +246,20 @@ def morning_window(first_tip) -> tuple[pd.Timestamp, pd.Timestamp]:
     return min(noon, first - MORNING_MIN_LEAD), end
 
 
+def refresh_window(first_tip, last_tip) -> tuple[pd.Timestamp, pd.Timestamp]:
+    """``afternoon_refresh``: 4:00 PM ET on the slate date for ``REFRESH_WINDOW``, or until no game is
+    ``REFRESH_MIN_LEAD`` away. The end is before the start on an all-matinee date: never due."""
+    local = pd.Timestamp(first_tip).tz_convert(ET)
+    start = local.normalize().replace(hour=REFRESH_OPEN_ET[0], minute=REFRESH_OPEN_ET[1]).tz_convert("UTC")
+    return start, min(start + REFRESH_WINDOW, pd.Timestamp(last_tip) - REFRESH_MIN_LEAD)
+
+
 def run_window(wave: pd.Series | dict, mode: str) -> tuple[pd.Timestamp, pd.Timestamp | None]:
     first, last = pd.Timestamp(wave["first_tip"]), pd.Timestamp(wave["last_tip"])
     if mode == "morning_slate":
         return morning_window(first)
+    if mode == "afternoon_refresh":
+        return refresh_window(first, last)
     if mode in WINDOWS:
         a, b = WINDOWS[mode]
         return first - a, first - b
@@ -256,11 +275,12 @@ def due_runs(waves: pd.DataFrame, now: datetime, modes=MODES, tips: pd.DataFrame
     Tip modes (``pretip_delta``, ``lineup_close``, legacy ``tipoff_close``) run per tip cluster
     from ``tips`` (:func:`group_tips`) and stay due for ``LATE_GRACE`` after their window so a
     late-starting run still lands before tip. Order: morning, then wave modes, then tip modes
-    in ``modes`` order (``pretip_delta`` before ``lineup_close`` when both are due)."""
+    in ``modes`` order (``pretip_delta`` before ``lineup_close`` when both are due), then
+    ``afternoon_refresh``, which can wait."""
     now = pd.Timestamp(now)
     now = now.tz_localize("UTC") if now.tzinfo is None else now
     out = []
-    if any(m in SLATE_MODES for m in modes) and len(waves):
+    if "morning_slate" in modes and len(waves):
         a, b = morning_window(pd.Timestamp(waves["first_tip"].min()))
         if a <= now <= b:
             out.append((SLATE_ID, "morning_slate"))
@@ -280,6 +300,10 @@ def due_runs(waves: pd.DataFrame, now: datetime, modes=MODES, tips: pd.DataFrame
                 tip_due.append((deadline, t["wave_id"], m))
     # the most urgent first: a cluster's lineup_close (deadline T-1m) beats a later cluster's pretip_delta
     out += [(w, m) for _, w, m in sorted(tip_due, key=lambda x: x[0])]
+    if "afternoon_refresh" in modes and len(waves):
+        a, b = refresh_window(waves["first_tip"].min(), waves["last_tip"].max())
+        if a <= now <= b:
+            out.append((SLATE_ID, "afternoon_refresh"))
     return out
 
 
@@ -427,7 +451,7 @@ class RunContext:
     guarded_props_morning: bool = True
 
 
-GUARDED_PROP_MODES = ("morning_slate", "pretip_delta")    # runs that still price an injury-guarded game's props
+GUARDED_PROP_MODES = ("morning_slate", "afternoon_refresh", "pretip_delta")    # runs that still price an injury-guarded game's props
 
 
 def parlay_ledger_path(ctx: RunContext) -> Path:
@@ -653,12 +677,31 @@ def reconcile_export(props: list[dict], led: pd.DataFrame, date_s: str) -> list[
     return out
 
 
+def keep_logged_bets(props: list[dict], led: pd.DataFrame, date_s: str) -> list[dict]:
+    """``afternoon_refresh`` export rows: the new price for display only. A row whose pick is already a
+    live ledger bet shows the stake that was logged, whatever today's edge now is. No row is marked
+    ``ledgerCommitted``, so Prop Tracker leaves the booked bet at the price it was logged at."""
+    live = lg.live_entries(led) if led is not None and len(led) else None
+    day = live[live["slate_date"].astype(str) == date_s] if live is not None else None
+    stakes = dict(zip(day["entry_id"].astype(str), pd.to_numeric(day["stake"], errors="coerce").fillna(0.0))) \
+        if day is not None else {}
+    out = []
+    for r in reconcile_export(props, led, date_s):
+        eid = r.get("entryId") or lg.entry_id(date_s, r.get("eventId"), r.get("market"), r.get("player"),
+                                              r.get("selection"), r.get("line"))
+        if eid in stakes:
+            r = {**r, "entryId": eid, "stake": float(stakes[eid])}
+        out.append({**r, "ledgerCommitted": False})
+    return out
+
+
 def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: str, log: bool = True,
                 snapshot_mode: str | None = None, merge_dashboard: bool = False,
                 log_per_tip: bool = False) -> tuple[dict, dict]:
     """Price ``wave``'s games (a wave, a tip cluster or the whole ``slate``).
 
-    ``log``: append staked singles / HELD rows / parlays / hybrid shadow picks to the ledgers.
+    ``log``: append staked singles / HELD rows / parlays / hybrid shadow picks to the ledgers. False
+    (``afternoon_refresh``): only new prices for Prop Tracker; no ledger or dashboard pick changes.
     ``log_per_tip`` (``morning_slate``): log the whole day at once, each game under its tip cluster's
     id. A pick already logged for the date (any line) is never logged twice. ``merge_dashboard``: keep
     the other games of the saved dashboard (the morning full-day board) and replace only this unit's games.
@@ -702,7 +745,8 @@ def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: s
         odds_meta["label"] = oa.MOCK_LABEL if meta.get("mock") else odds_meta.get("label")
     led = lg.load_ledger(ctx.ledger_path)
     date_s = ctx.day.strftime("%Y-%m-%d")
-    committed = lg.committed_stake(led, date_s, exclude_wave=wave["wave_id"])
+    committed = lg.committed_stake(led, date_s, exclude_wave=wave["wave_id"]) if log else \
+        lg.committed_stake(led[~led["event_id"].astype(str).isin(set(wave_ids))], date_s)
     room = max(0.0, ctx.cfg.max_slate_exposure - committed / ctx.cfg.bankroll)
     cfg = replace(ctx.cfg, max_slate_exposure=room)
     scoring: dict = {}                       # hybrid scores: parlay leg tiers now, shadow ledger + export below
@@ -738,26 +782,29 @@ def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: s
             lg.save_parlays(pled, parlay_ledger_path(ctx))
     hybrid = _run_hybrid(ctx, scoring, wave, wave_ids, date_s, src, log=log, units=units)
     if hybrid.get("export_props"):                     # also when nothing was logged: then nothing is staked
-        hybrid["export_props"] = reconcile_export(hybrid["export_props"], led, date_s)
+        hybrid["export_props"] = (reconcile_export if log else keep_logged_bets)(hybrid["export_props"], led, date_s)
     role_snapshot = _save_role_snapshot(ctx, slate, kp, feed, projected, final, wave,
                                         hybrid.get("export_props") or [], mode=snapshot_mode or run_type)
-    clv_led, clv_info = clv_source(ctx, led)
-    run_info = {"mode": run_type, "wave_id": wave["wave_id"], "wave_games": len(wave_ids),
-                "first_tip_et": _et_label(wave["first_tip"]), "committed_other_waves": round(committed, 2)}
-    parts = dict(slate=slate, priced=final, gate=gate, guards=guards, key_players=kp, injuries=feed.injuries,
-                 tickets=tickets, legs=legs, backtest=rep._read_json(rep.OUTPUTS_DIR / "backtest_summary.json"),
-                 ledger=clv_led, odds_meta=odds_meta, now=ctx.now, cfg=cfg,
-                 source_label=(f"{'Live' if live else 'Fixture'} feeds · {wave['wave_id']} {run_type}"),
-                 feed_meta=feed.meta(), clv_info=clv_info, run_info=run_info)
-    payload = rep.build_payload(**parts)
-    if merge_dashboard:
-        payload = merge_dashboard_payload(_read_payload(ctx), payload, wave_ids)
-    Path(ctx.payload_path).parent.mkdir(parents=True, exist_ok=True)
-    Path(ctx.payload_path).write_text(json.dumps(rep._deep(payload)), encoding="utf-8")
-    dist = Path(ctx.dist_dir or rep.DIST_DIR)
-    dist.mkdir(parents=True, exist_ok=True)
-    html_path = dist / rep.REPORT_FILE
-    html_path.write_text(rep.render_html(rep._deep(payload)), encoding="utf-8")
+    if log:
+        clv_led, clv_info = clv_source(ctx, led)
+        run_info = {"mode": run_type, "wave_id": wave["wave_id"], "wave_games": len(wave_ids),
+                    "first_tip_et": _et_label(wave["first_tip"]), "committed_other_waves": round(committed, 2)}
+        parts = dict(slate=slate, priced=final, gate=gate, guards=guards, key_players=kp, injuries=feed.injuries,
+                     tickets=tickets, legs=legs, backtest=rep._read_json(rep.OUTPUTS_DIR / "backtest_summary.json"),
+                     ledger=clv_led, odds_meta=odds_meta, now=ctx.now, cfg=cfg,
+                     source_label=(f"{'Live' if live else 'Fixture'} feeds · {wave['wave_id']} {run_type}"),
+                     feed_meta=feed.meta(), clv_info=clv_info, run_info=run_info)
+        payload = rep.build_payload(**parts)
+        if merge_dashboard:
+            payload = merge_dashboard_payload(_read_payload(ctx), payload, wave_ids)
+        Path(ctx.payload_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(ctx.payload_path).write_text(json.dumps(rep._deep(payload)), encoding="utf-8")
+        dist = Path(ctx.dist_dir or rep.DIST_DIR)
+        dist.mkdir(parents=True, exist_ok=True)
+        html_path = dist / rep.REPORT_FILE
+        html_path.write_text(rep.render_html(rep._deep(payload)), encoding="utf-8")
+    else:                                              # the day's board keeps the picks as they were logged
+        html_path = _rerender_clv(ctx, led)
     staked = final[final["stake"] > 0]
     alert_data = full_slate_alert_data(ctx, games, wave, final, guards, gate, tickets, src)
     res = {"mode": run_type, "wave_id": wave["wave_id"], "games": len(wave_ids), "offers": int(len(offers)),
@@ -1144,6 +1191,30 @@ def run_morning_slate(ctx: RunContext, games: pd.DataFrame, unit: dict) -> dict:
     return res
 
 
+def run_afternoon_refresh(ctx: RunContext, games: pd.DataFrame, unit: dict) -> dict:
+    """4 PM ET: fresh odds, injuries and scores for the games still ``REFRESH_MIN_LEAD`` or more from tip,
+    re-pushed to Prop Tracker so its odds are not the noon ones until ``pretip_delta``. Logs no pick,
+    sends no alert, and leaves the morning baseline and the dashboard's picks alone. Spends nothing when
+    ``morning_slate`` itself ran less than ``REFRESH_MIN_AGE`` ago, its Prop Tracker export failed, or no
+    game is left to refresh. ``--force`` overrides the first two."""
+    now = pd.Timestamp(ctx.now)
+    res = {"mode": "afternoon_refresh", "wave_id": unit["wave_id"], "games": 0}
+    morning = DispatchState(ctx.state_path).runs.get(run_key(ctx.day, SLATE_ID, "morning_slate")) or {}
+    fresh = morning.get("status") == "ok" and now - pd.Timestamp(morning["dispatched_at"]) < REFRESH_MIN_AGE
+    left = games[pd.to_datetime(games["tip_utc"], utc=True) >= now + REFRESH_MIN_LEAD]
+    # the pull is only for Prop Tracker: don't pay for it on a day it is down (e.g. its database is over quota)
+    down = ctx.prop_tracker and (morning.get("prop_tracker") or {}).get("status") == "error"
+    skip = "no game left to refresh" if left.empty else None if ctx.force else \
+        "morning_slate just ran" if fresh else "Prop Tracker did not take the morning export" if down else None
+    if skip:
+        _rerender_clv(ctx, lg.load_ledger(ctx.ledger_path))      # dist/ is deployed after every ok run
+        return {**res, "note": skip}
+    todo = slate_unit(left).iloc[0].to_dict()
+    res, _ = _price_unit(ctx, games, todo, run_type="afternoon_refresh", log=False)
+    res.pop("alert_data", None)
+    return res
+
+
 def run_pretip_delta(ctx: RunContext, games: pd.DataFrame, tip: dict) -> dict:
     """Stage 2 (T-35m .. T-30m): re-price only this tip cluster's games, log picks that newly qualify
     (a morning pick is never logged twice, whatever its line now), re-push them to Prop Tracker, and
@@ -1171,7 +1242,8 @@ def run_pretip_delta(ctx: RunContext, games: pd.DataFrame, tip: dict) -> dict:
 def run_lineup_close(ctx: RunContext, games: pd.DataFrame, tip: dict) -> dict:
     """Stage 3 (T-20m .. T-10m): official starting fives (0 prop credits) re-tier the cluster's
     players, then the final pre-tipoff odds snapshot closes its open entries (true tip-off CLV)."""
-    keys = [run_key(ctx.day, tip["wave_id"], "pretip_delta"), run_key(ctx.day, SLATE_ID, "morning_slate")]
+    keys = [run_key(ctx.day, tip["wave_id"], "pretip_delta"), run_key(ctx.day, SLATE_ID, "afternoon_refresh"),
+            run_key(ctx.day, SLATE_ID, "morning_slate")]
     roles = refresh_roles(ctx, games, tip, snapshot_keys=keys)       # 0 Odds API credits; never raises
     res = _close_odds(ctx, games, tip, "lineup_close", lg.CLOSE_TIPOFF)
     res["mins_to_tip"] = round((pd.Timestamp(tip["first_tip"]) - pd.Timestamp(ctx.now)).total_seconds() / 60.0, 1)
@@ -1249,8 +1321,8 @@ def refresh_roles(ctx: RunContext, games: pd.DataFrame, wave: dict, snapshot_key
     """Re-run the rotation-role tiers on the official starters (0 Odds API credits).
 
     ``snapshot_keys``: role snapshots to try in order (default: this wave's ``full_slate``;
-    ``lineup_close`` passes its cluster's ``pretip_delta`` then the ``morning_slate`` one, cut to
-    the cluster's games). Returns ``summary`` (for the dispatch log), plus ``alert_data`` when a
+    ``lineup_close`` passes its cluster's ``pretip_delta``, then the ``afternoon_refresh`` and
+    ``morning_slate`` ones, cut to the cluster's games; one that covers none of them is passed over). Returns ``summary`` (for the dispatch log), plus ``alert_data`` when a
     tracked player's tier changed and ``export_props`` when an exported prop's tier / text
     changed. Never raises."""
     if not ctx.starting_lineups:
@@ -1258,10 +1330,11 @@ def refresh_roles(ctx: RunContext, games: pd.DataFrame, wave: dict, snapshot_key
     keys = snapshot_keys or [run_key(ctx.day, wave["wave_id"], "full_slate")]
     try:
         store = lr.load_store(lr.snapshot_path(ctx.state_path))["waves"]
-        key = next((k for k in keys if store.get(k)), None)
+        wave_ids = {str(e) for e in wave["event_ids"]}
+        key = next((k for k in keys if store.get(k)
+                    and wave_ids & set(map(str, store[k].get("event_ids") or wave_ids))), None)
         if key is None:
             return {"summary": {"status": "no_snapshot", "note": f"no role snapshot for {wave['wave_id']}"}}
-        wave_ids = {str(e) for e in wave["event_ids"]}
         rec = lr.subset(store[key], wave_ids)
         wg = games[games["event_id"].astype(str).isin(wave_ids)]
         teams = set(wg["home"].astype(str)) | set(wg["away"].astype(str))
@@ -1385,11 +1458,13 @@ def _grade_hybrid(ctx: RunContext, games: pd.DataFrame, wave_ids, finals: dict) 
         return {"error": type(e).__name__}
 
 
-RUNNERS = {"morning_slate": run_morning_slate, "pretip_delta": run_pretip_delta, "lineup_close": run_lineup_close,
-           "grade_clv": run_grade_clv, "full_slate": run_full_slate, "closing_snapshot": run_closing_snapshot,
+RUNNERS = {"morning_slate": run_morning_slate, "afternoon_refresh": run_afternoon_refresh,
+           "pretip_delta": run_pretip_delta, "lineup_close": run_lineup_close, "grade_clv": run_grade_clv, "full_slate": run_full_slate, "closing_snapshot": run_closing_snapshot,
            "tipoff_close": run_tipoff_close}
-EXPORT_MODES = ("morning_slate", "pretip_delta", "lineup_close", "full_slate", "grade_clv", "closing_snapshot")
-REPUSH_ONLY_MODES = ("closing_snapshot", "lineup_close")       # export only when a role tier / text moved
+EXPORT_MODES = ("morning_slate", "afternoon_refresh", "pretip_delta", "lineup_close", "full_slate", "grade_clv",
+                "closing_snapshot")
+# export only when there are props to send (a role tier / text moved, or the refresh really pulled odds)
+REPUSH_ONLY_MODES = ("closing_snapshot", "lineup_close", "afternoon_refresh")
 
 
 def export_prop_tracker(ctx: RunContext, res: dict, state: DispatchState | None = None) -> dict | None:
@@ -1403,7 +1478,7 @@ def export_prop_tracker(ctx: RunContext, res: dict, state: DispatchState | None 
     if not ctx.prop_tracker or res.get("mode") not in EXPORT_MODES:
         return None
     if res.get("mode") in REPUSH_ONLY_MODES and not (data or {}).get("props"):
-        return None                                  # only re-push when a role tier / bump text changed
+        return None
     from nba_quant.export import prop_tracker_sync as pts
     try:
         shadow = hl.load_shadow(hybrid_ledger_path(ctx))
@@ -1513,7 +1588,7 @@ def _dispatch(ctx: RunContext, mode: str, wave_id: str | None, *, games: pd.Data
         return slate if m in SLATE_MODES else tips if m in TIP_MODES else waves
 
     if mode in SLATE_MODES and not wave_id:
-        wave_id = SLATE_ID                          # a manual morning_slate always covers the whole day
+        wave_id = SLATE_ID                          # a manual slate run always covers the whole day
     if mode == "auto":
         todo = due_runs(waves, ctx.now, tips=tips)
     elif wave_id:
@@ -1595,6 +1670,10 @@ def due_windows(state: DispatchState, schedules, now) -> list[dict]:
         units = []
         if "morning_slate" in modes and len(waves):
             units.append((SLATE_ID, "morning_slate", *morning_window(waves["first_tip"].min())))
+        if "afternoon_refresh" in modes and len(waves):
+            a, b = refresh_window(waves["first_tip"].min(), waves["last_tip"].max())
+            if a < b:
+                units.append((SLATE_ID, "afternoon_refresh", a, b))
         for w in waves.to_dict(orient="records"):
             for m in modes:
                 if m in TIP_MODES or m in SLATE_MODES:
@@ -1697,6 +1776,9 @@ def _print_waves(day, games, waves) -> None:
     if len(waves):
         ms = morning_window(waves["first_tip"].min())
         print(f"  morning_slate {f(ms[0])}-{f(ms[1])} ET (all {len(games)} games, one batch)")
+        ar = refresh_window(waves["first_tip"].min(), waves["last_tip"].max())
+        if ar[0] < ar[1]:
+            print(f"  afternoon_refresh {f(ar[0])}-{f(ar[1])} ET (odds only, games 1h+ from tip)")
     for w in waves.to_dict(orient="records"):
         tips = games[games["wave_id"] == w["wave_id"]]
         gr = run_window(w, "grade_clv")[0]
@@ -1710,13 +1792,13 @@ def _print_waves(day, games, waves) -> None:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="NBA daily scheduler: morning_slate / pretip_delta / lineup_close / "
+    ap = argparse.ArgumentParser(description="NBA daily scheduler: morning_slate / afternoon_refresh / pretip_delta / lineup_close / "
                                              "grade_clv (legacy: full_slate / closing_snapshot / tipoff_close)")
     ap.add_argument("--date", default=None, help="slate date (ET), default today ET")
     ap.add_argument("--mode", choices=ALL_MODES + ("auto",), default="auto")
     ap.add_argument("--wave", default=None,
                     help="tip cluster id for pretip_delta / lineup_close / tipoff_close, e.g. tip_1930; wave id for "
-                         "grade_clv / full_slate / closing_snapshot, e.g. wave_1900; morning_slate is always 'slate' "
+                         "grade_clv / full_slate / closing_snapshot, e.g. wave_1900; morning_slate / afternoon_refresh are always 'slate' "
                          "(default: whichever is due)")
     ap.add_argument("--now", default=None, help="override the clock (ISO time) for dry runs")
     ap.add_argument("--force", action="store_true", help="re-run even if (date, wave, mode) was dispatched")
