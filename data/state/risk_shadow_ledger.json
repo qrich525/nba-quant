@@ -16464,6 +16464,35 @@
    "equity_after": null,
    "regime_after": null,
    "settled_at": null
+  },
+  "e2dba2013ec4933d": {
+   "risk_shadow_eligible": false,
+   "risk_shadow_stake": 0.0,
+   "risk_shadow_blocked_reason": "game_cap",
+   "risk_shadow_regime": "NORMAL",
+   "risk_shadow_paper_stake": 0.0,
+   "entry_id": "e2dba2013ec4933d",
+   "slate_date": "2026-12-26",
+   "wave_id": "tip_1800",
+   "event_id": "401910190",
+   "game_label": "NOP @ BKN",
+   "market": "player_assists",
+   "player": "Jeremiah Fears",
+   "team": "NOP",
+   "selection": "under",
+   "line": 5.5,
+   "edge": 0.0628991705225117,
+   "entry_decimal": 1.8695652173913042,
+   "main_stake": 15.0,
+   "placed_at": "2026-12-26T22:27:14.762023+00:00",
+   "settled": false,
+   "grade": null,
+   "main_pnl": null,
+   "shadow_pnl": null,
+   "paper_pnl": null,
+   "equity_after": null,
+   "regime_after": null,
+   "settled_at": null
   }
  }
 }
