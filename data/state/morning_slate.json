@@ -1,15 +1,5 @@
 {
  "dates": {
-  "2026-12-22": {
-   "saved_at": "2026-12-22T17:01:58.160846+00:00",
-   "event_ids": [
-    "401910169",
-    "401910170",
-    "401910171"
-   ],
-   "odds_source": "live",
-   "picks": []
-  },
   "2026-12-23": {
    "saved_at": "2026-12-23T17:02:25.995904+00:00",
    "event_ids": [
@@ -1247,6 +1237,284 @@
      "hybrid_score": 83.0,
      "why": [
       "diamond"
+     ]
+    }
+   ]
+  },
+  "2026-12-26": {
+   "saved_at": "2026-12-26T16:02:35.683032+00:00",
+   "event_ids": [
+    "401910187",
+    "401910188",
+    "401910189",
+    "401910190",
+    "401910191",
+    "401910192",
+    "401910193",
+    "401910194"
+   ],
+   "odds_source": "live",
+   "picks": [
+    {
+     "label": "Anthony Davis Under 23.5 Points",
+     "game": "POR @ WAS",
+     "book": "FanDuel ON",
+     "american": -111.0,
+     "edge": 0.0469031720381905,
+     "stake": 13.01,
+     "kelly_frac": 0.013015630240597877,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 46 role games",
+     "key": "401910187|player_points|Anthony Davis|under",
+     "event_id": "401910187",
+     "market": "player_points",
+     "player": "Anthony Davis",
+     "team": "WAS",
+     "selection": "under",
+     "line": 23.5,
+     "hybrid_score": 81.8,
+     "why": [
+      "core",
+      "diamond"
+     ]
+    },
+    {
+     "label": "Anthony Black Under 12.5 Points",
+     "game": "TOR @ ORL",
+     "book": "DraftKings ON",
+     "american": -104.0,
+     "edge": 0.05017319691016753,
+     "stake": 13.04,
+     "kelly_frac": 0.013045031196643584,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 36 role games",
+     "key": "401910191|player_points|Anthony Black|under",
+     "event_id": "401910191",
+     "market": "player_points",
+     "player": "Anthony Black",
+     "team": "ORL",
+     "selection": "under",
+     "line": 12.5,
+     "hybrid_score": 81.7,
+     "why": [
+      "core",
+      "diamond"
+     ]
+    },
+    {
+     "label": "Ausar Thompson Under 12.5 Points",
+     "game": "DET @ CHI",
+     "book": "FanDuel ON",
+     "american": -102.0,
+     "edge": 0.09390475011339805,
+     "stake": 15.0,
+     "kelly_frac": 0.015,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 101 role games",
+     "key": "401910192|player_points|Ausar Thompson|under",
+     "event_id": "401910192",
+     "market": "player_points",
+     "player": "Ausar Thompson",
+     "team": "DET",
+     "selection": "under",
+     "line": 12.5,
+     "hybrid_score": null,
+     "why": [
+      "core"
+     ]
+    },
+    {
+     "label": "Allen Graves Under 8.5 Points",
+     "game": "TOR @ ORL",
+     "book": "BetMGM ON",
+     "american": -115.0,
+     "edge": 0.08838550152660751,
+     "stake": 15.0,
+     "kelly_frac": 0.015,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 13 role games",
+     "key": "401910191|player_points|Allen Graves|under",
+     "event_id": "401910191",
+     "market": "player_points",
+     "player": "Allen Graves",
+     "team": "TOR",
+     "selection": "under",
+     "line": 8.5,
+     "hybrid_score": null,
+     "why": [
+      "core"
+     ]
+    },
+    {
+     "label": "Ja'Kobe Walter Under 1.5 3PM",
+     "game": "TOR @ ORL",
+     "book": "BetMGM ON",
+     "american": 130.0,
+     "edge": 0.08807539490015026,
+     "stake": 15.0,
+     "kelly_frac": 0.015,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 61 role games",
+     "key": "401910191|player_threes|Ja'Kobe Walter|under",
+     "event_id": "401910191",
+     "market": "player_threes",
+     "player": "Ja'Kobe Walter",
+     "team": "TOR",
+     "selection": "under",
+     "line": 1.5,
+     "hybrid_score": null,
+     "why": [
+      "core"
+     ]
+    },
+    {
+     "label": "RJ Barrett Under 19.5 Points",
+     "game": "TOR @ ORL",
+     "book": "FanDuel ON",
+     "american": -114.0,
+     "edge": 0.06593877202101606,
+     "stake": 15.0,
+     "kelly_frac": 0.015,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 78 role games",
+     "key": "401910191|player_points|RJ Barrett|under",
+     "event_id": "401910191",
+     "market": "player_points",
+     "player": "RJ Barrett",
+     "team": "TOR",
+     "selection": "under",
+     "line": 19.5,
+     "hybrid_score": null,
+     "why": [
+      "core"
+     ]
+    },
+    {
+     "label": "Andrew Nembhard Under 14.5 Points",
+     "game": "IND @ UTA",
+     "book": "FanDuel ON",
+     "american": -112.0,
+     "edge": 0.06411516753879698,
+     "stake": 15.0,
+     "kelly_frac": 0.015,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 83 role games",
+     "key": "401910189|player_points|Andrew Nembhard|under",
+     "event_id": "401910189",
+     "market": "player_points",
+     "player": "Andrew Nembhard",
+     "team": "IND",
+     "selection": "under",
+     "line": 14.5,
+     "hybrid_score": null,
+     "why": [
+      "core"
+     ]
+    },
+    {
+     "label": "Danny Wolf Over 1.5 3PM",
+     "game": "NOP @ BKN",
+     "book": "FanDuel ON",
+     "american": 124.0,
+     "edge": 0.058476824655135484,
+     "stake": 11.78,
+     "kelly_frac": 0.011789682390148281,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 35 role games",
+     "key": "401910190|player_threes|Danny Wolf|over",
+     "event_id": "401910190",
+     "market": "player_threes",
+     "player": "Danny Wolf",
+     "team": "BKN",
+     "selection": "over",
+     "line": 1.5,
+     "hybrid_score": null,
+     "why": [
+      "core"
+     ]
+    },
+    {
+     "label": "Andrew Nembhard Under 25.5 PRA",
+     "game": "IND @ UTA",
+     "book": "FanDuel ON",
+     "american": -106.0,
+     "edge": 0.05111720029089484,
+     "stake": 13.54,
+     "kelly_frac": 0.013546058077087161,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 83 role games",
+     "key": "401910189|player_points_rebounds_assists|Andrew Nembhard|under",
+     "event_id": "401910189",
+     "market": "player_points_rebounds_assists",
+     "player": "Andrew Nembhard",
+     "team": "IND",
+     "selection": "under",
+     "line": 25.5,
+     "hybrid_score": null,
+     "why": [
+      "core"
+     ]
+    },
+    {
+     "label": "RJ Barrett Under 28.5 PRA",
+     "game": "TOR @ ORL",
+     "book": "FanDuel ON",
+     "american": -106.0,
+     "edge": 0.0498447243900797,
+     "stake": 13.2,
+     "kelly_frac": 0.01320885196337112,
+     "market_type": "prop",
+     "role": "REGULAR",
+     "confluence_score": 5.0,
+     "confluence_tier": "\ud83d\udd25 HIGH CONFLUENCE",
+     "confluence_badge": "5.0/5 \ud83d\udd25",
+     "confluence_summary": "\u2705 Pinnacle \u00b7 \u2705 Lineup \u00b7 \u2705 Role \u00b7 \u2705 Rest/Matchup \u00b7 \u2705 78 role games",
+     "key": "401910191|player_points_rebounds_assists|RJ Barrett|under",
+     "event_id": "401910191",
+     "market": "player_points_rebounds_assists",
+     "player": "RJ Barrett",
+     "team": "TOR",
+     "selection": "under",
+     "line": 28.5,
+     "hybrid_score": null,
+     "why": [
+      "core"
      ]
     }
    ]

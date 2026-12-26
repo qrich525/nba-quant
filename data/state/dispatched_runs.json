@@ -23951,6 +23951,162 @@
     "error": "HTTP 500",
     "at": "2026-12-26T15:02:40.777734+00:00"
    }
+  },
+  "2026-12-26|slate|morning_slate": {
+   "date": "2026-12-26",
+   "wave_id": "slate",
+   "mode": "morning_slate",
+   "status": "ok",
+   "dispatched_at": "2026-12-26T16:02:35.683032+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "morning_slate",
+    "wave_id": "slate",
+    "games": 8,
+    "offers": 5315,
+    "gate": "WARN",
+    "guarded": [
+     "401910188",
+     "401910194"
+    ],
+    "questionable": [
+     "Anthony Davis (WAS) QUESTIONABLE",
+     "Kyshawn George (WAS) QUESTIONABLE",
+     "Grayson Allen (CHA) QUESTIONABLE",
+     "Lauri Markkanen (UTA) QUESTIONABLE"
+    ],
+    "staked": 24,
+    "stake_total": 335.54,
+    "parlays": 0,
+    "ledger_new": 24,
+    "ledger_dup": 0,
+    "ledger_held": 7,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 1.0,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 13901,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 1,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 1354,
+     "tiers": {
+      "WATCH_LOW": 1125,
+      "MODEL_ONLY": 178,
+      "STRONG_CONFLUENCE": 49,
+      "DIAMOND_HYBRID": 2
+     },
+     "shadow_new": 78,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 24,
+     "taken": 10,
+     "shadow_stake": 72.37,
+     "main_stake": 335.54,
+     "blocked": {
+      "game_cap": 10,
+      "player_cap": 4
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.037952
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "ATL",
+      "BKN",
+      "CHA",
+      "CHI",
+      "DAL",
+      "DET",
+      "IND",
+      "LAC",
+      "MEM",
+      "NOP",
+      "ORL",
+      "PHX",
+      "POR",
+      "TOR",
+      "UTA",
+      "WAS"
+     ],
+     "sources": {
+      "ATL": "espn_depth",
+      "BKN": "espn_depth",
+      "CHA": "espn_depth",
+      "CHI": "espn_depth",
+      "DAL": "espn_depth",
+      "DET": "espn_depth",
+      "IND": "espn_depth",
+      "LAC": "espn_depth",
+      "MEM": "espn_depth",
+      "NOP": "espn_depth",
+      "ORL": "espn_depth",
+      "PHX": "espn_depth",
+      "POR": "espn_depth",
+      "TOR": "espn_depth",
+      "UTA": "espn_depth",
+      "WAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 187,
+     "tracked": 20,
+     "spot_starts": 18
+    },
+    "qualifying": {
+     "total": 10,
+     "core": 10,
+     "diamond": 2
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 361,
+    "n_shadow": 51,
+    "error": "HTTP 500",
+    "at": "2026-12-26T16:02:35.683032+00:00"
+   }
   }
  },
  "alerts": {
@@ -24866,6 +25022,14 @@
    "attempts": 1,
    "sent_at": "2026-12-26T15:02:47+00:00",
    "updated_at": "2026-12-26T15:02:47+00:00"
+  },
+  "2026-12-26|slate|morning_slate": {
+   "status": "sent",
+   "kind": "morning_slate",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-26T16:04:12+00:00",
+   "updated_at": "2026-12-26T16:04:12+00:00"
   }
  },
  "clv_milestones_notified": [
