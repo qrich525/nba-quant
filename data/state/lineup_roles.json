@@ -151602,7 +151602,74 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-26T23:42:12.196671+00:00",
+    "changes": [
+     {
+      "team": "ORL",
+      "player": "Nikola Vucevic",
+      "event_id": "401910191",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 3/10 L10 \u00b7 Wagner, Bitadze OUT \u00b7 +1.4 PTS split \u00b7 +6.9 MIN",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10 \u00b7 Wagner, Bitadze OUT \u00b7 +1.4 PTS split \u00b7 +6.9 MIN",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "TOR",
+      "player": "Ja'Kobe Walter",
+      "event_id": "401910191",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Barnes, Battle OUT \u00b7 +1.7 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10 \u00b7 Barnes, Battle OUT \u00b7 +1.7 PTS split",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "TOR",
+      "player": "Collin Murray-Boyles",
+      "event_id": "401910191",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 3/10 L10 \u00b7 Barnes, Battle OUT \u00b7 +2.6 PTS split \u00b7 +4.2 MIN",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10 \u00b7 Barnes, Battle OUT \u00b7 +2.6 PTS split \u00b7 +4.2 MIN",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 2,
+    "props_changed": 10,
+    "confirmed_teams": [
+     "ORL",
+     "TOR"
+    ],
+    "moves": [
+     {
+      "team": "TOR",
+      "player": "Jamal Shead",
+      "event_id": "401910191",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "TOR",
+      "player": "Ja'Kobe Walter",
+      "event_id": "401910191",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "TOR",
+      "player": "Allen Graves",
+      "event_id": "401910191",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }
