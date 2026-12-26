@@ -140235,7 +140235,41 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-26T17:42:35.722020+00:00",
+    "changes": [
+     {
+      "team": "WAS",
+      "player": "Bilal Coulibaly",
+      "event_id": "401910187",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Davis, George, Ayton OUT \u00b7 +1.8 PTS split \u00b7 +5.6 MIN",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Davis, George, Ayton OUT \u00b7 +1.8 PTS split \u00b7 +5.6 MIN",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "WAS",
+      "player": "Will Riley",
+      "event_id": "401910187",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Davis, George, Ayton OUT \u00b7 +1.9 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Davis, George, Ayton OUT \u00b7 +1.9 PTS split",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 61,
+    "confirmed_teams": [
+     "POR",
+     "WAS"
+    ],
+    "moves": []
+   }
   }
  }
 }

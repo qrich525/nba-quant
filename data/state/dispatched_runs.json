@@ -24233,6 +24233,79 @@
     "error": "HTTP 500",
     "at": "2026-12-26T17:26:46.822494+00:00"
    }
+  },
+  "2026-12-26|tip_1300|lineup_close": {
+   "date": "2026-12-26",
+   "wave_id": "tip_1300",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-26T17:42:35.722020+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1300",
+    "closed": 1,
+    "no_quote": 1,
+    "mean_clv_prob": 0.0879,
+    "methods": {
+     "no_close_quote": 1,
+     "line_shift_normal": 1
+    },
+    "prop_events": 1,
+    "credits_used": 8,
+    "credits_remaining": 13871,
+    "mins_to_tip": 17.4,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1300|pretip_delta",
+     "confirmed_teams": [
+      "POR",
+      "WAS"
+     ],
+     "new_confirmed": [
+      "POR",
+      "WAS"
+     ],
+     "official_sources": {
+      "WAS": "thescore",
+      "POR": "thescore"
+     },
+     "tier_changes": 2,
+     "tracked_alerts": 0,
+     "props_changed": 61,
+     "changes": [
+      "Bilal Coulibaly (WAS) SPOT_START->SPOT_START",
+      "Will Riley (WAS) SPOT_START->SPOT_START"
+     ],
+     "status_moves": [],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "POR",
+       "WAS"
+      ],
+      "n_injuries": 8,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 61,
+    "n_shadow": 51,
+    "error": "HTTP 500",
+    "at": "2026-12-26T17:42:35.722020+00:00"
+   }
   }
  },
  "alerts": {
