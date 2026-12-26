@@ -347,7 +347,7 @@ def workflow():
 def test_workflow_triggers_and_inputs():
     on = workflow()["on"]
     inp = on["workflow_dispatch"]["inputs"]
-    assert inp["mode"]["options"] == ["auto", "morning_slate", "pretip_delta", "lineup_close", "grade_clv",
+    assert inp["mode"]["options"] == ["auto", "morning_slate", "afternoon_refresh", "pretip_delta", "lineup_close", "grade_clv",
                                       "full_slate", "closing_snapshot", "tipoff_close"]
     assert set(inp["mode"]["options"]) == {"auto", *ws.ALL_MODES}                   # in step with the scheduler
     assert inp["mode"]["default"] == "auto"

@@ -359,7 +359,7 @@ def test_lineup_close_falls_back_to_the_morning_role_snapshot(tmp_path):
 
 
 def test_manual_morning_slate_and_cli_modes():
-    assert set(ws.MODES) == {"morning_slate", "pretip_delta", "lineup_close", "grade_clv"}
+    assert set(ws.MODES) == {"morning_slate", "afternoon_refresh", "pretip_delta", "lineup_close", "grade_clv"}
     assert set(ws.LEGACY_MODES) == {"full_slate", "closing_snapshot", "tipoff_close"}
     assert all(m in ws.RUNNERS for m in ws.ALL_MODES)
 

@@ -21,6 +21,7 @@ WINDOW_GATE = "true"
 # Every 5 minutes, 15:00-05:59 UTC (10 AM - 12:59 AM ET in EST, 11 AM - 1:59 AM in EDT):
 #   * morning grade_clv daily recap for the previous night's late waves
 #   * morning_slate once a day from 12:00 PM ET (the full prop slate in one batch)
+#   * afternoon_refresh once a day from 4:00 PM ET (fresh odds for Prop Tracker)
 #   * pretip_delta (T-35..T-30 min) and lineup_close (T-20..T-10 min) for every tip cluster,
 #     including 12:00-3:30 PM ET weekend / holiday matinees and 10:30 PM ET West Coast tips;
 #     5-minute ticks so each 5-minute pretip_delta window gets a tick inside it
