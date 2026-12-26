@@ -23751,6 +23751,106 @@
     "error": "HTTP 500",
     "at": "2026-12-26T03:12:14.372240+00:00"
    }
+  },
+  "2026-12-25|wave_2000|grade_clv": {
+   "date": "2026-12-25",
+   "wave_id": "wave_2000",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-12-26T04:02:08.650786+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_2000",
+    "graded": 22,
+    "parlays_graded": 0,
+    "grades": {
+     "LOSS": 11,
+     "WIN": 4
+    },
+    "not_final": [],
+    "mean_clv_prob": -0.008,
+    "held_graded": 7,
+    "live_counts": {
+     "n": 658,
+     "open": 0,
+     "closed": 21,
+     "graded": 637,
+     "held": 120,
+     "held_graded": 118
+    },
+    "hybrid": {
+     "shadow_graded": 17,
+     "record": {
+      "n": 74,
+      "open": 19,
+      "graded": 55,
+      "wins": 34,
+      "losses": 21,
+      "pushes": 0,
+      "voids": 0,
+      "hitRate": 0.6182,
+      "units": 6.82,
+      "roi": 0.1239
+     },
+     "guarded_record": {
+      "DIAMOND_HYBRID": {
+       "n": 73,
+       "open": 0,
+       "graded": 73,
+       "wins": 38,
+       "losses": 35,
+       "pushes": 0,
+       "voids": 0,
+       "hitRate": 0.5205,
+       "units": -0.8,
+       "roi": -0.0109
+      },
+      "STRONG_CONFLUENCE": {
+       "n": 522,
+       "open": 0,
+       "graded": 522,
+       "wins": 274,
+       "losses": 244,
+       "pushes": 0,
+       "voids": 4,
+       "hitRate": 0.529,
+       "units": 3.35,
+       "roi": 0.0065
+      }
+     }
+    },
+    "risk_shadow": {
+     "settled": 15,
+     "summary": "Uncapped Core Quant: 521 picks, ROI -2.4%, max DD 43.7% | Risk-Guarded Shadow: 138 picks, ROI +0.7%, max DD 5.0% (NORMAL, DD 2.3%)",
+     "uncapped": {
+      "picks": 521,
+      "roi": -0.0235,
+      "max_drawdown_pct": 0.4368,
+      "equity": 834.01
+     },
+     "shadow": {
+      "picks": 138,
+      "roi": 0.0067,
+      "max_drawdown_pct": 0.0497,
+      "equity": 1006.41,
+      "paper_pnl": 0.0
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.0234
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 15,
+    "n_shadow": 74,
+    "error": "HTTP 500",
+    "at": "2026-12-26T04:02:08.650786+00:00"
+   }
   }
  },
  "alerts": {
