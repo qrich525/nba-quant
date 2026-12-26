@@ -148584,7 +148584,26 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-26T22:41:56.504232+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 1,
+    "confirmed_teams": [
+     "BKN",
+     "NOP"
+    ],
+    "moves": [
+     {
+      "team": "NOP",
+      "player": "Yves Missi",
+      "event_id": "401910190",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }

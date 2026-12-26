@@ -24946,6 +24946,78 @@
     "error": "HTTP 500",
     "at": "2026-12-26T22:27:14.762023+00:00"
    }
+  },
+  "2026-12-26|tip_1800|lineup_close": {
+   "date": "2026-12-26",
+   "wave_id": "tip_1800",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-26T22:41:56.504232+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1800",
+    "closed": 5,
+    "no_quote": 0,
+    "mean_clv_prob": 0.0429,
+    "methods": {
+     "exact_line": 3,
+     "line_shift_normal": 2
+    },
+    "prop_events": 1,
+    "credits_used": 14,
+    "credits_remaining": 13751,
+    "mins_to_tip": 18.1,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1800|pretip_delta",
+     "confirmed_teams": [
+      "BKN",
+      "NOP"
+     ],
+     "new_confirmed": [
+      "BKN",
+      "NOP"
+     ],
+     "official_sources": {
+      "BKN": "thescore",
+      "NOP": "thescore"
+     },
+     "tier_changes": 0,
+     "tracked_alerts": 0,
+     "props_changed": 1,
+     "changes": [],
+     "status_moves": [
+      "Yves Missi (NOP) STARTING->BENCH"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "BKN",
+       "NOP"
+      ],
+      "n_injuries": 1,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 29,
+    "n_shadow": 54,
+    "error": "HTTP 500",
+    "at": "2026-12-26T22:41:56.504232+00:00"
+   }
   }
  },
  "alerts": {
