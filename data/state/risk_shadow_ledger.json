@@ -16435,6 +16435,35 @@
    "equity_after": null,
    "regime_after": null,
    "settled_at": null
+  },
+  "6baceff59345f2e5": {
+   "risk_shadow_eligible": true,
+   "risk_shadow_stake": 6.81,
+   "risk_shadow_blocked_reason": null,
+   "risk_shadow_regime": "NORMAL",
+   "risk_shadow_paper_stake": 0.0,
+   "entry_id": "6baceff59345f2e5",
+   "slate_date": "2026-12-26",
+   "wave_id": "tip_1700",
+   "event_id": "401910189",
+   "game_label": "IND @ UTA",
+   "market": "player_points",
+   "player": "Ace Bailey",
+   "team": "UTA",
+   "selection": "over",
+   "line": 13.5,
+   "edge": 0.05189861508601723,
+   "entry_decimal": 1.9523809523809523,
+   "main_stake": 13.62,
+   "placed_at": "2026-12-26T21:26:55.152104+00:00",
+   "settled": false,
+   "grade": null,
+   "main_pnl": null,
+   "shadow_pnl": null,
+   "paper_pnl": null,
+   "equity_after": null,
+   "regime_after": null,
+   "settled_at": null
   }
  }
 }
