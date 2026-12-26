@@ -146556,7 +146556,117 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-26T21:42:36.338109+00:00",
+    "changes": [
+     {
+      "team": "IND",
+      "player": "Kelly Oubre Jr.",
+      "event_id": "401910189",
+      "old_tier": "ROTATION",
+      "new_tier": "SPOT_START",
+      "old_text": "",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "IND",
+      "player": "Jalen Slawson",
+      "event_id": "401910189",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 3/10 L10",
+      "new_text": "Haliburton, Jackson OUT \u00b7 +0.7 PTS split \u00b7 +9.3 MIN",
+      "reason": "usual rotation; +9.3 min / +1.0 USG% with Tyrese Haliburton, Quenton Jackson OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "UTA",
+      "player": "Svi Mykhailiuk",
+      "event_id": "401910189",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Peterson, Nurkic OUT \u00b7 +0.8 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "UTA",
+      "player": "Jaxson Hayes",
+      "event_id": "401910189",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Peterson, Nurkic OUT \u00b7 +0.9 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "UTA",
+      "player": "Brice Sensabaugh",
+      "event_id": "401910189",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Peterson, Nurkic OUT \u00b7 +1.3 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10 \u00b7 Peterson, Nurkic OUT \u00b7 +1.3 PTS split",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 1,
+    "props_changed": 2,
+    "confirmed_teams": [
+     "IND",
+     "UTA"
+    ],
+    "moves": [
+     {
+      "team": "IND",
+      "player": "Kelly Oubre Jr.",
+      "event_id": "401910189",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "IND",
+      "player": "Jalen Slawson",
+      "event_id": "401910189",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "UTA",
+      "player": "Svi Mykhailiuk",
+      "event_id": "401910189",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "UTA",
+      "player": "Jaxson Hayes",
+      "event_id": "401910189",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "UTA",
+      "player": "Ace Bailey",
+      "event_id": "401910189",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "UTA",
+      "player": "Brice Sensabaugh",
+      "event_id": "401910189",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }

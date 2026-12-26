@@ -24740,6 +24740,88 @@
     "error": "HTTP 500",
     "at": "2026-12-26T21:26:55.152104+00:00"
    }
+  },
+  "2026-12-26|tip_1700|lineup_close": {
+   "date": "2026-12-26",
+   "wave_id": "tip_1700",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-26T21:42:36.338109+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1700",
+    "closed": 5,
+    "no_quote": 0,
+    "mean_clv_prob": 0.0077,
+    "methods": {
+     "exact_line": 5
+    },
+    "prop_events": 1,
+    "credits_used": 14,
+    "credits_remaining": 13787,
+    "mins_to_tip": 17.4,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1700|pretip_delta",
+     "confirmed_teams": [
+      "IND",
+      "UTA"
+     ],
+     "new_confirmed": [
+      "IND",
+      "UTA"
+     ],
+     "official_sources": {
+      "UTA": "thescore",
+      "IND": "thescore"
+     },
+     "tier_changes": 5,
+     "tracked_alerts": 1,
+     "props_changed": 2,
+     "changes": [
+      "Kelly Oubre Jr. (IND) ROTATION->SPOT_START",
+      "Jalen Slawson (IND) SPOT_START->ROLE_BUMP",
+      "Svi Mykhailiuk (UTA) SPOT_START->ROTATION",
+      "Jaxson Hayes (UTA) SPOT_START->ROTATION",
+      "Brice Sensabaugh (UTA) SPOT_START->SPOT_START"
+     ],
+     "status_moves": [
+      "Kelly Oubre Jr. (IND) BENCH->STARTING",
+      "Jalen Slawson (IND) STARTING->BENCH",
+      "Svi Mykhailiuk (UTA) STARTING->BENCH",
+      "Jaxson Hayes (UTA) STARTING->BENCH",
+      "Ace Bailey (UTA) BENCH->STARTING",
+      "Brice Sensabaugh (UTA) BENCH->STARTING"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "IND",
+       "UTA"
+      ],
+      "n_injuries": 6,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 33,
+    "n_shadow": 52,
+    "error": "HTTP 500",
+    "at": "2026-12-26T21:42:36.338109+00:00"
+   }
   }
  },
  "alerts": {
@@ -25679,6 +25761,14 @@
    "attempts": 1,
    "sent_at": "2026-12-26T21:27:48+00:00",
    "updated_at": "2026-12-26T21:27:48+00:00"
+  },
+  "2026-12-26|tip_1700|role_update": {
+   "status": "sent",
+   "kind": "role_update",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-26T21:42:42+00:00",
+   "updated_at": "2026-12-26T21:42:42+00:00"
   }
  },
  "clv_milestones_notified": [
