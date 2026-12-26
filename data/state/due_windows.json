@@ -1,15 +1,8 @@
 {
  "version": 1,
- "slate_date": "2026-12-25",
- "valid_until": "2026-12-26T15:30:00Z",
+ "slate_date": "2026-12-26",
+ "valid_until": "2026-12-27T15:30:00Z",
  "windows": [
-  {
-   "key": "2026-12-25|wave_2230|grade_clv",
-   "mode": "grade_clv",
-   "start": "2026-12-26T06:30:00Z",
-   "end": "2026-12-27T00:30:00Z",
-   "every_min": 15
-  },
   {
    "key": "2026-12-26|slate|morning_slate",
    "mode": "morning_slate",
@@ -260,6 +253,81 @@
    "mode": "grade_clv",
    "start": "2026-12-28T05:00:00Z",
    "end": "2026-12-28T23:00:00Z",
+   "every_min": 15
+  },
+  {
+   "key": "2026-12-28|slate|morning_slate",
+   "mode": "morning_slate",
+   "start": "2026-12-28T17:00:00Z",
+   "end": "2026-12-28T23:55:00Z"
+  },
+  {
+   "key": "2026-12-28|tip_1930|pretip_delta",
+   "mode": "pretip_delta",
+   "start": "2026-12-28T23:55:00Z",
+   "end": "2026-12-29T00:10:00Z"
+  },
+  {
+   "key": "2026-12-28|tip_1930|lineup_close",
+   "mode": "lineup_close",
+   "start": "2026-12-29T00:10:00Z",
+   "end": "2026-12-29T00:29:00Z"
+  },
+  {
+   "key": "2026-12-28|tip_2000|pretip_delta",
+   "mode": "pretip_delta",
+   "start": "2026-12-29T00:25:00Z",
+   "end": "2026-12-29T00:40:00Z"
+  },
+  {
+   "key": "2026-12-28|tip_2000|lineup_close",
+   "mode": "lineup_close",
+   "start": "2026-12-29T00:40:00Z",
+   "end": "2026-12-29T00:59:00Z"
+  },
+  {
+   "key": "2026-12-28|tip_2100|pretip_delta",
+   "mode": "pretip_delta",
+   "start": "2026-12-29T01:25:00Z",
+   "end": "2026-12-29T01:40:00Z"
+  },
+  {
+   "key": "2026-12-28|tip_2100|lineup_close",
+   "mode": "lineup_close",
+   "start": "2026-12-29T01:40:00Z",
+   "end": "2026-12-29T01:59:00Z"
+  },
+  {
+   "key": "2026-12-28|tip_2230|pretip_delta",
+   "mode": "pretip_delta",
+   "start": "2026-12-29T02:55:00Z",
+   "end": "2026-12-29T03:10:00Z"
+  },
+  {
+   "key": "2026-12-28|tip_2230|lineup_close",
+   "mode": "lineup_close",
+   "start": "2026-12-29T03:10:00Z",
+   "end": "2026-12-29T03:29:00Z"
+  },
+  {
+   "key": "2026-12-28|wave_1930|grade_clv",
+   "mode": "grade_clv",
+   "start": "2026-12-29T04:00:00Z",
+   "end": "2026-12-29T22:00:00Z",
+   "every_min": 15
+  },
+  {
+   "key": "2026-12-28|wave_2100|grade_clv",
+   "mode": "grade_clv",
+   "start": "2026-12-29T05:00:00Z",
+   "end": "2026-12-29T23:00:00Z",
+   "every_min": 15
+  },
+  {
+   "key": "2026-12-28|wave_2230|grade_clv",
+   "mode": "grade_clv",
+   "start": "2026-12-29T06:30:00Z",
+   "end": "2026-12-30T00:30:00Z",
    "every_min": 15
   }
  ]
