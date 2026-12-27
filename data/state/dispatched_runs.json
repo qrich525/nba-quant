@@ -26766,6 +26766,132 @@
     "error": "HTTP 500",
     "at": "2026-12-27T22:27:36.830562+00:00"
    }
+  },
+  "2026-12-27|tip_1800|lineup_close": {
+   "date": "2026-12-27",
+   "wave_id": "tip_1800",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-27T22:42:26.586010+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1800",
+    "closed": 27,
+    "no_quote": 0,
+    "mean_clv_prob": 0.0104,
+    "methods": {
+     "exact_line": 25,
+     "line_shift_normal": 2
+    },
+    "prop_events": 4,
+    "credits_used": 46,
+    "credits_remaining": 13040,
+    "mins_to_tip": 17.6,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1800|pretip_delta",
+     "confirmed_teams": [
+      "BKN",
+      "CHA",
+      "CLE",
+      "MIA",
+      "MIL",
+      "NYK",
+      "ORL",
+      "SAC",
+      "UTA",
+      "WAS"
+     ],
+     "new_confirmed": [
+      "BKN",
+      "CHA",
+      "CLE",
+      "MIA",
+      "MIL",
+      "NYK",
+      "ORL",
+      "SAC",
+      "UTA",
+      "WAS"
+     ],
+     "official_sources": {
+      "CLE": "thescore",
+      "WAS": "thescore",
+      "MIA": "thescore",
+      "CHA": "thescore",
+      "NYK": "thescore",
+      "BKN": "thescore",
+      "ORL": "thescore",
+      "MIL": "thescore",
+      "SAC": "thescore",
+      "UTA": "thescore"
+     },
+     "tier_changes": 12,
+     "tracked_alerts": 0,
+     "props_changed": 93,
+     "changes": [
+      "Bub Carrington (WAS) ROLE_BUMP->SPOT_START",
+      "Bilal Coulibaly (WAS) SPOT_START->ROTATION",
+      "Dennis Schroder (CHA) SPOT_START->SPOT_START",
+      "Grant Williams (CHA) ROLE_BUMP->SPOT_START",
+      "Ryan Kalkbrenner (CHA) SPOT_START->SPOT_START",
+      "Christian Anderson (CHA) SPOT_START->ROLE_BUMP",
+      "Pete Nance (MIL) SPOT_START->SPOT_START",
+      "AJ Green (MIL) ROLE_BUMP->SPOT_START",
+      "Nate Ament (MIL) SPOT_START->ROLE_BUMP",
+      "Nikola Vucevic (ORL) SPOT_START->SPOT_START",
+      "Svi Mykhailiuk (UTA) SPOT_START->SPOT_START",
+      "Jaxson Hayes (UTA) SPOT_START->ROTATION"
+     ],
+     "status_moves": [
+      "Bub Carrington (WAS) BENCH->STARTING",
+      "Bilal Coulibaly (WAS) STARTING->BENCH",
+      "Dennis Schroder (CHA) BENCH->STARTING",
+      "Grant Williams (CHA) BENCH->STARTING",
+      "Christian Anderson (CHA) STARTING->BENCH",
+      "Tidjane Salaun (CHA) STARTING->BENCH",
+      "AJ Green (MIL) BENCH->STARTING",
+      "Nate Ament (MIL) STARTING->BENCH",
+      "Jaxson Hayes (UTA) STARTING->BENCH",
+      "Ace Bailey (UTA) BENCH->STARTING"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "BKN",
+       "CHA",
+       "CLE",
+       "MIA",
+       "MIL",
+       "NYK",
+       "ORL",
+       "SAC",
+       "UTA",
+       "WAS"
+      ],
+      "n_injuries": 30,
+      "matched_games": 5,
+      "requests": 17,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 203,
+    "n_shadow": 75,
+    "error": "HTTP 500",
+    "at": "2026-12-27T22:42:26.586010+00:00"
+   }
   }
  },
  "alerts": {

@@ -125686,7 +125686,230 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-27T22:42:26.586010+00:00",
+    "changes": [
+     {
+      "team": "WAS",
+      "player": "Bub Carrington",
+      "event_id": "401910196",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "George OUT \u00b7 +0.4 PTS split \u00b7 +6.4 MIN",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 George OUT \u00b7 +0.4 PTS split \u00b7 +6.4 MIN",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "WAS",
+      "player": "Bilal Coulibaly",
+      "event_id": "401910196",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 2/10 L10 \u00b7 George OUT \u00b7 +0.3 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "CHA",
+      "player": "Dennis Schroder",
+      "event_id": "401910197",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Reid, White, Diabate OUT \u00b7 +2.9 PTS split \u00b7 +7.4 MIN",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Reid, White, Diabate OUT \u00b7 +2.9 PTS split \u00b7 +7.4 MIN",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "CHA",
+      "player": "Grant Williams",
+      "event_id": "401910197",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Reid, White, Diabate OUT \u00b7 +2.2 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 Reid, White, Diabate OUT \u00b7 +2.2 PTS split",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "CHA",
+      "player": "Ryan Kalkbrenner",
+      "event_id": "401910197",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10 \u00b7 Reid, White, Diabate OUT \u00b7 +2.2 PTS split \u00b7 +6.9 MIN",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Reid, White, Diabate OUT \u00b7 +2.2 PTS split \u00b7 +6.9 MIN",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "CHA",
+      "player": "Christian Anderson",
+      "event_id": "401910197",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Reid, White, Diabate OUT \u00b7 +2.0 PTS split",
+      "new_text": "Reid, White, Diabate OUT \u00b7 +2.0 PTS split",
+      "reason": "usual rotation; +0.0 min / +5.0 USG% with Naz Reid, Coby White, Moussa Diabate OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIL",
+      "player": "Pete Nance",
+      "event_id": "401910199",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 4/10 L10 \u00b7 Jaquez, Kuzma, Dieng OUT \u00b7 +1.3 PTS split \u00b7 +4.6 MIN",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10 \u00b7 Jaquez, Kuzma, Dieng OUT \u00b7 +1.3 PTS split \u00b7 +4.6 MIN",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIL",
+      "player": "AJ Green",
+      "event_id": "401910199",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Jaquez, Kuzma, Dieng OUT \u00b7 +1.4 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Jaquez, Kuzma, Dieng OUT \u00b7 +1.4 PTS split",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIL",
+      "player": "Nate Ament",
+      "event_id": "401910199",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 3/10 L10 \u00b7 Jaquez, Kuzma, Dieng OUT \u00b7 +1.1 PTS split",
+      "new_text": "Jaquez, Kuzma, Dieng OUT \u00b7 +1.1 PTS split",
+      "reason": "usual rotation; +0.0 min / +2.8 USG% with Jaime Jaquez Jr., Kyle Kuzma, Ousmane Dieng OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "ORL",
+      "player": "Nikola Vucevic",
+      "event_id": "401910199",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 4/10 L10 \u00b7 Wagner, Bitadze OUT \u00b7 +1.4 PTS split \u00b7 +7.3 MIN",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10 \u00b7 Wagner, Bitadze OUT \u00b7 +1.4 PTS split \u00b7 +7.3 MIN",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "UTA",
+      "player": "Svi Mykhailiuk",
+      "event_id": "401910200",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Peterson, Nurkic OUT \u00b7 +0.8 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Peterson, Nurkic OUT \u00b7 +0.8 PTS split",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "UTA",
+      "player": "Jaxson Hayes",
+      "event_id": "401910200",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Peterson, Nurkic OUT \u00b7 +1.0 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 93,
+    "confirmed_teams": [
+     "BKN",
+     "CHA",
+     "CLE",
+     "MIA",
+     "MIL",
+     "NYK",
+     "ORL",
+     "SAC",
+     "UTA",
+     "WAS"
+    ],
+    "moves": [
+     {
+      "team": "WAS",
+      "player": "Bub Carrington",
+      "event_id": "401910196",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "WAS",
+      "player": "Bilal Coulibaly",
+      "event_id": "401910196",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "CHA",
+      "player": "Dennis Schroder",
+      "event_id": "401910197",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "CHA",
+      "player": "Grant Williams",
+      "event_id": "401910197",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "CHA",
+      "player": "Christian Anderson",
+      "event_id": "401910197",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "CHA",
+      "player": "Tidjane Salaun",
+      "event_id": "401910197",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "MIL",
+      "player": "AJ Green",
+      "event_id": "401910199",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "MIL",
+      "player": "Nate Ament",
+      "event_id": "401910199",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "UTA",
+      "player": "Jaxson Hayes",
+      "event_id": "401910200",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "UTA",
+      "player": "Ace Bailey",
+      "event_id": "401910200",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
