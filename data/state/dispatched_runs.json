@@ -26892,6 +26892,150 @@
     "error": "HTTP 500",
     "at": "2026-12-27T22:42:26.586010+00:00"
    }
+  },
+  "2026-12-27|tip_1900|pretip_delta": {
+   "date": "2026-12-27",
+   "wave_id": "tip_1900",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-27T23:27:19.352675+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_1900",
+    "games": 2,
+    "offers": 1382,
+    "gate": "WARN",
+    "guarded": [
+     "401910196",
+     "401910197",
+     "401910202",
+     "401910203",
+     "401910205",
+     "401910206"
+    ],
+    "questionable": [
+     "Jonathan Kuminga (MIN) QUESTIONABLE",
+     "Stephen Curry (GSW) QUESTIONABLE"
+    ],
+    "staked": 6,
+    "stake_total": 79.73,
+    "parlays": 0,
+    "ledger_new": 5,
+    "ledger_dup": 1,
+    "ledger_held": 1,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.0797,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 13002,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 360,
+     "tiers": {
+      "WATCH_LOW": 305,
+      "MODEL_ONLY": 42,
+      "STRONG_CONFLUENCE": 7,
+      "DIAMOND_HYBRID": 6
+     },
+     "shadow_new": 15,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 5,
+     "taken": 1,
+     "shadow_stake": 7.5,
+     "main_stake": 64.73,
+     "blocked": {
+      "game_cap": 4
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.029752
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "ATL",
+      "DET",
+      "POR",
+      "SAS"
+     ],
+     "sources": {
+      "ATL": "espn_depth",
+      "DET": "espn_depth",
+      "POR": "espn_depth",
+      "SAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 48,
+     "tracked": 7,
+     "spot_starts": 4
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 1,
+     "qualifying": 8,
+     "new": [
+      "Duncan Robinson Under 2.5 3PM",
+      "Deni Avdija Under 22.5 Points",
+      "Paul Reed Under 21.5 P+R",
+      "Paul Reed Under 10.5 R+A",
+      "Paul Reed Under 7.5 Rebounds",
+      "Paul Reed Under 2.5 Assists",
+      "Paul Reed Under 13.5 Points"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 115,
+    "n_shadow": 85,
+    "error": "HTTP 500",
+    "at": "2026-12-27T23:27:19.352675+00:00"
+   }
   }
  },
  "alerts": {
@@ -27903,6 +28047,14 @@
    "attempts": 1,
    "sent_at": "2026-12-27T22:29:00+00:00",
    "updated_at": "2026-12-27T22:29:00+00:00"
+  },
+  "2026-12-27|tip_1900|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-27T23:28:27+00:00",
+   "updated_at": "2026-12-27T23:28:27+00:00"
   }
  },
  "clv_milestones_notified": [
