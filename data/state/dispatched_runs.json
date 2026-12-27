@@ -26234,6 +26234,180 @@
     "error": "HTTP 500",
     "at": "2026-12-27T15:02:45.874889+00:00"
    }
+  },
+  "2026-12-27|slate|morning_slate": {
+   "date": "2026-12-27",
+   "wave_id": "slate",
+   "mode": "morning_slate",
+   "status": "ok",
+   "dispatched_at": "2026-12-27T17:02:21.181684+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "morning_slate",
+    "wave_id": "slate",
+    "games": 12,
+    "offers": 7856,
+    "gate": "WARN",
+    "guarded": [
+     "401910195",
+     "401910197",
+     "401910202",
+     "401910206"
+    ],
+    "questionable": [
+     "Anthony Davis (WAS) QUESTIONABLE",
+     "Kyshawn George (WAS) QUESTIONABLE",
+     "Grayson Allen (CHA) QUESTIONABLE",
+     "Jonathan Kuminga (MIN) QUESTIONABLE",
+     "Stephen Curry (GSW) QUESTIONABLE"
+    ],
+    "staked": 59,
+    "stake_total": 851.78,
+    "parlays": 0,
+    "ledger_new": 59,
+    "ledger_dup": 0,
+    "ledger_held": 13,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 1.0,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 13296,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 5,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 1936,
+     "tiers": {
+      "WATCH_LOW": 1605,
+      "MODEL_ONLY": 266,
+      "STRONG_CONFLUENCE": 61,
+      "DIAMOND_HYBRID": 4
+     },
+     "shadow_new": 138,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 59,
+     "taken": 14,
+     "shadow_stake": 103.66,
+     "main_stake": 851.78,
+     "blocked": {
+      "player_cap": 17,
+      "game_cap": 28
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.029752
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "ATL",
+      "BKN",
+      "CHA",
+      "CLE",
+      "DEN",
+      "DET",
+      "GSW",
+      "HOU",
+      "IND",
+      "LAC",
+      "LAL",
+      "MEM",
+      "MIA",
+      "MIL",
+      "MIN",
+      "NYK",
+      "ORL",
+      "PHI",
+      "POR",
+      "SAC",
+      "SAS",
+      "UTA",
+      "WAS"
+     ],
+     "sources": {
+      "ATL": "espn_depth",
+      "BKN": "espn_depth",
+      "CHA": "espn_depth",
+      "CLE": "espn_depth",
+      "DEN": "espn_depth",
+      "DET": "espn_depth",
+      "GSW": "espn_depth",
+      "HOU": "espn_depth",
+      "IND": "espn_depth",
+      "LAC": "espn_depth",
+      "LAL": "espn_depth",
+      "MEM": "espn_depth",
+      "MIA": "espn_depth",
+      "MIL": "espn_depth",
+      "MIN": "espn_depth",
+      "NYK": "espn_depth",
+      "ORL": "espn_depth",
+      "PHI": "espn_depth",
+      "POR": "espn_depth",
+      "SAC": "espn_depth",
+      "SAS": "espn_depth",
+      "UTA": "espn_depth",
+      "WAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 288,
+     "tracked": 42,
+     "spot_starts": 15
+    },
+    "qualifying": {
+     "total": 28,
+     "core": 25,
+     "diamond": 4
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 540,
+    "n_shadow": 65,
+    "error": "HTTP 500",
+    "at": "2026-12-27T17:02:21.181684+00:00"
+   }
   }
  },
  "alerts": {
@@ -27221,6 +27395,14 @@
    "attempts": 1,
    "sent_at": "2026-12-27T15:02:52+00:00",
    "updated_at": "2026-12-27T15:02:52+00:00"
+  },
+  "2026-12-27|slate|morning_slate": {
+   "status": "sent",
+   "kind": "morning_slate",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-27T17:04:09+00:00",
+   "updated_at": "2026-12-27T17:04:09+00:00"
   }
  },
  "clv_milestones_notified": [
