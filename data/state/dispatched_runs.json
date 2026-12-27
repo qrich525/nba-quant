@@ -25453,6 +25453,96 @@
     "error": "HTTP 500",
     "at": "2026-12-27T00:27:16.123681+00:00"
    }
+  },
+  "2026-12-26|tip_2000|lineup_close": {
+   "date": "2026-12-26",
+   "wave_id": "tip_2000",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-27T00:42:17.052285+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2000",
+    "closed": 25,
+    "no_quote": 0,
+    "mean_clv_prob": 0.0099,
+    "methods": {
+     "exact_line": 24,
+     "line_shift_normal": 1
+    },
+    "prop_events": 2,
+    "credits_used": 32,
+    "credits_remaining": 13632,
+    "mins_to_tip": 17.7,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2000|pretip_delta",
+     "confirmed_teams": [
+      "CHI",
+      "DAL",
+      "DET",
+      "PHX"
+     ],
+     "new_confirmed": [
+      "CHI",
+      "DAL",
+      "DET",
+      "PHX"
+     ],
+     "official_sources": {
+      "CHI": "thescore",
+      "DET": "thescore",
+      "DAL": "thescore",
+      "PHX": "thescore"
+     },
+     "tier_changes": 4,
+     "tracked_alerts": 2,
+     "props_changed": 5,
+     "changes": [
+      "Nic Claxton (CHI) SPOT_START->SPOT_START",
+      "Paul Reed (DET) SPOT_START->ROTATION",
+      "Jordan Goodwin (PHX) SPOT_START->ROTATION",
+      "Ryan Dunn (PHX) ROTATION->SPOT_START"
+     ],
+     "status_moves": [
+      "Paul Reed (DET) STARTING->BENCH",
+      "Isaiah Joe (DET) BENCH->STARTING",
+      "Walter Clayton Jr. (DAL) STARTING->BENCH",
+      "Zaccharie Risacher (DAL) BENCH->STARTING",
+      "Jordan Goodwin (PHX) STARTING->BENCH",
+      "Ryan Dunn (PHX) BENCH->STARTING"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "CHI",
+       "DAL",
+       "DET",
+       "PHX"
+      ],
+      "n_injuries": 13,
+      "matched_games": 2,
+      "requests": 8,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 73,
+    "n_shadow": 68,
+    "error": "HTTP 500",
+    "at": "2026-12-27T00:42:17.052285+00:00"
+   }
   }
  },
  "alerts": {
@@ -26424,6 +26514,14 @@
    "attempts": 1,
    "sent_at": "2026-12-27T00:27:55+00:00",
    "updated_at": "2026-12-27T00:27:55+00:00"
+  },
+  "2026-12-26|tip_2000|role_update": {
+   "status": "sent",
+   "kind": "role_update",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-27T00:42:24+00:00",
+   "updated_at": "2026-12-27T00:42:24+00:00"
   }
  },
  "clv_milestones_notified": [
