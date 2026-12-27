@@ -159191,7 +159191,106 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-27T03:12:02.435145+00:00",
+    "changes": [
+     {
+      "team": "LAC",
+      "player": "Max Strus",
+      "event_id": "401910194",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Garland OUT \u00b7 +0.6 PTS split",
+      "new_text": "Garland OUT \u00b7 +0.6 PTS split",
+      "reason": "started 10% of last 10, 24.8 projected min with Darius Garland OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAC",
+      "player": "Baba Miller",
+      "event_id": "401910194",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Garland OUT \u00b7 +0.7 PTS split \u00b7 +10.2 MIN",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Garland OUT \u00b7 +0.7 PTS split \u00b7 +10.2 MIN",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAC",
+      "player": "Yanic Konan Niederhauser",
+      "event_id": "401910194",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Garland OUT \u00b7 +0.6 PTS split \u00b7 +9.6 MIN",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Garland OUT \u00b7 +0.6 PTS split \u00b7 +9.6 MIN",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAC",
+      "player": "Keaton Wagler",
+      "event_id": "401910194",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Garland OUT \u00b7 +0.8 PTS split \u00b7 +5.7 MIN",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Garland OUT \u00b7 +0.8 PTS split \u00b7 +5.7 MIN",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 42,
+    "confirmed_teams": [
+     "LAC",
+     "MEM"
+    ],
+    "moves": [
+     {
+      "team": "LAC",
+      "player": "Brook Lopez",
+      "event_id": "401910194",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "LAC",
+      "player": "Max Strus",
+      "event_id": "401910194",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "LAC",
+      "player": "Baba Miller",
+      "event_id": "401910194",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "LAC",
+      "player": "Yanic Konan Niederhauser",
+      "event_id": "401910194",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "MEM",
+      "player": "Kris Murray",
+      "event_id": "401910194",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "MEM",
+      "player": "Cameron Boozer",
+      "event_id": "401910194",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }

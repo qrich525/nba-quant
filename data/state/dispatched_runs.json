@@ -25962,6 +25962,81 @@
     "error": "HTTP 500",
     "at": "2026-12-27T03:01:54.438061+00:00"
    }
+  },
+  "2026-12-26|tip_2230|lineup_close": {
+   "date": "2026-12-26",
+   "wave_id": "tip_2230",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-27T03:12:02.435145+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2230",
+    "closed": 0,
+    "no_quote": 0,
+    "note": "no open ledger entries; no odds pulled",
+    "mins_to_tip": 18.0,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2230|pretip_delta",
+     "confirmed_teams": [
+      "LAC",
+      "MEM"
+     ],
+     "new_confirmed": [
+      "LAC",
+      "MEM"
+     ],
+     "official_sources": {
+      "LAC": "thescore",
+      "MEM": "thescore"
+     },
+     "tier_changes": 4,
+     "tracked_alerts": 0,
+     "props_changed": 42,
+     "changes": [
+      "Max Strus (LAC) SPOT_START->SPOT_START",
+      "Baba Miller (LAC) SPOT_START->SPOT_START",
+      "Yanic Konan Niederhauser (LAC) SPOT_START->SPOT_START",
+      "Keaton Wagler (LAC) SPOT_START->SPOT_START"
+     ],
+     "status_moves": [
+      "Brook Lopez (LAC) STARTING->BENCH",
+      "Max Strus (LAC) STARTING->BENCH",
+      "Baba Miller (LAC) BENCH->STARTING",
+      "Yanic Konan Niederhauser (LAC) BENCH->STARTING",
+      "Kris Murray (MEM) BENCH->STARTING",
+      "Cameron Boozer (MEM) STARTING->BENCH"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "LAC",
+       "MEM"
+      ],
+      "n_injuries": 9,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 42,
+    "n_shadow": 68,
+    "error": "HTTP 500",
+    "at": "2026-12-27T03:12:02.435145+00:00"
+   }
   }
  },
  "alerts": {
