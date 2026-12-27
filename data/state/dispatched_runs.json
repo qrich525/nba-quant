@@ -26531,6 +26531,72 @@
     "error": "HTTP 500",
     "at": "2026-12-27T19:57:38.462914+00:00"
    }
+  },
+  "2026-12-27|tip_1530|lineup_close": {
+   "date": "2026-12-27",
+   "wave_id": "tip_1530",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-27T20:12:42.830389+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1530",
+    "closed": 0,
+    "no_quote": 0,
+    "note": "no open ledger entries; no odds pulled",
+    "mins_to_tip": 17.3,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1530|pretip_delta",
+     "confirmed_teams": [
+      "HOU",
+      "OKC"
+     ],
+     "new_confirmed": [
+      "HOU",
+      "OKC"
+     ],
+     "official_sources": {
+      "HOU": "thescore",
+      "OKC": "thescore"
+     },
+     "tier_changes": 2,
+     "tracked_alerts": 1,
+     "props_changed": 46,
+     "changes": [
+      "Aday Mara (OKC) SPOT_START->SPOT_START",
+      "Bennett Stirtz (OKC) ROLE_BUMP->SPOT_START"
+     ],
+     "status_moves": [],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "HOU",
+       "OKC"
+      ],
+      "n_injuries": 9,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 46,
+    "n_shadow": 65,
+    "error": "HTTP 500",
+    "at": "2026-12-27T20:12:42.830389+00:00"
+   }
   }
  },
  "alerts": {
@@ -27526,6 +27592,14 @@
    "attempts": 1,
    "sent_at": "2026-12-27T17:04:09+00:00",
    "updated_at": "2026-12-27T17:04:09+00:00"
+  },
+  "2026-12-27|tip_1530|role_update": {
+   "status": "sent",
+   "kind": "role_update",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-27T20:12:48+00:00",
+   "updated_at": "2026-12-27T20:12:48+00:00"
   }
  },
  "clv_milestones_notified": [
