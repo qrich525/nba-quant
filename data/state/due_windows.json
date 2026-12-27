@@ -4,13 +4,6 @@
  "valid_until": "2026-12-27T15:30:00Z",
  "windows": [
   {
-   "key": "2026-12-26|wave_1800|grade_clv",
-   "mode": "grade_clv",
-   "start": "2026-12-27T02:00:00Z",
-   "end": "2026-12-27T20:00:00Z",
-   "every_min": 15
-  },
-  {
    "key": "2026-12-26|tip_2230|pretip_delta",
    "mode": "pretip_delta",
    "start": "2026-12-27T02:55:00Z",
