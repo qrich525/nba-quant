@@ -26137,6 +26137,103 @@
     "error": "HTTP 500",
     "at": "2026-12-27T04:02:30.587177+00:00"
    }
+  },
+  "2026-12-26|wave_2230|grade_clv": {
+   "date": "2026-12-26",
+   "wave_id": "wave_2230",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-12-27T15:02:45.874889+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_2230",
+    "graded": 0,
+    "parlays_graded": 0,
+    "grades": {},
+    "not_final": [],
+    "mean_clv_prob": null,
+    "held_graded": 0,
+    "live_counts": {
+     "n": 702,
+     "open": 0,
+     "closed": 0,
+     "graded": 702,
+     "held": 134,
+     "held_graded": 134
+    },
+    "hybrid": {
+     "shadow_graded": 13,
+     "record": {
+      "n": 68,
+      "open": 0,
+      "graded": 68,
+      "wins": 39,
+      "losses": 26,
+      "pushes": 0,
+      "voids": 3,
+      "hitRate": 0.6,
+      "units": 7.14,
+      "roi": 0.1099
+     },
+     "guarded_record": {
+      "DIAMOND_HYBRID": {
+       "n": 93,
+       "open": 0,
+       "graded": 93,
+       "wins": 49,
+       "losses": 44,
+       "pushes": 0,
+       "voids": 0,
+       "hitRate": 0.5269,
+       "units": -0.01,
+       "roi": -0.0001
+      },
+      "STRONG_CONFLUENCE": {
+       "n": 548,
+       "open": 0,
+       "graded": 548,
+       "wins": 287,
+       "losses": 255,
+       "pushes": 0,
+       "voids": 6,
+       "hitRate": 0.5295,
+       "units": 2.29,
+       "roi": 0.0042
+      }
+     }
+    },
+    "risk_shadow": {
+     "settled": 0,
+     "summary": "Uncapped Core Quant: 586 picks, ROI +0.8%, max DD 43.7% | Risk-Guarded Shadow: 152 picks, ROI -0.0%, max DD 5.3% (NORMAL, DD 3.0%)",
+     "uncapped": {
+      "picks": 586,
+      "roi": 0.0078,
+      "max_drawdown_pct": 0.4368,
+      "equity": 1062.2
+     },
+     "shadow": {
+      "picks": 152,
+      "roi": -0.0001,
+      "max_drawdown_pct": 0.0529,
+      "equity": 999.86,
+      "paper_pnl": 0.0
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.0298
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 0,
+    "n_shadow": 68,
+    "error": "HTTP 500",
+    "at": "2026-12-27T15:02:45.874889+00:00"
+   }
   }
  },
  "alerts": {
@@ -27116,6 +27213,14 @@
    "attempts": 1,
    "sent_at": "2026-12-27T00:42:24+00:00",
    "updated_at": "2026-12-27T00:42:24+00:00"
+  },
+  "2026-12-26|slate|grade_clv": {
+   "status": "sent",
+   "kind": "grade_clv",
+   "n_messages": 2,
+   "attempts": 1,
+   "sent_at": "2026-12-27T15:02:52+00:00",
+   "updated_at": "2026-12-27T15:02:52+00:00"
   }
  },
  "clv_milestones_notified": [
