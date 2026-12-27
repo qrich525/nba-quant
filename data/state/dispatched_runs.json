@@ -25543,6 +25543,106 @@
     "error": "HTTP 500",
     "at": "2026-12-27T00:42:17.052285+00:00"
    }
+  },
+  "2026-12-26|wave_1700|grade_clv": {
+   "date": "2026-12-26",
+   "wave_id": "wave_1700",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-12-27T01:02:36.263524+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_1700",
+    "graded": 8,
+    "parlays_graded": 0,
+    "grades": {
+     "WIN": 4,
+     "LOSS": 1
+    },
+    "not_final": [],
+    "mean_clv_prob": 0.0077,
+    "held_graded": 3,
+    "live_counts": {
+     "n": 702,
+     "open": 0,
+     "closed": 37,
+     "graded": 665,
+     "held": 134,
+     "held_graded": 123
+    },
+    "hybrid": {
+     "shadow_graded": 10,
+     "record": {
+      "n": 68,
+      "open": 38,
+      "graded": 30,
+      "wins": 17,
+      "losses": 10,
+      "pushes": 0,
+      "voids": 3,
+      "hitRate": 0.6296,
+      "units": 4.33,
+      "roi": 0.1604
+     },
+     "guarded_record": {
+      "DIAMOND_HYBRID": {
+       "n": 91,
+       "open": 6,
+       "graded": 85,
+       "wins": 41,
+       "losses": 44,
+       "pushes": 0,
+       "voids": 0,
+       "hitRate": 0.4824,
+       "units": -7.08,
+       "roi": -0.0833
+      },
+      "STRONG_CONFLUENCE": {
+       "n": 548,
+       "open": 5,
+       "graded": 543,
+       "wins": 285,
+       "losses": 252,
+       "pushes": 0,
+       "voids": 6,
+       "hitRate": 0.5307,
+       "units": 4.13,
+       "roi": 0.0077
+      }
+     }
+    },
+    "risk_shadow": {
+     "settled": 5,
+     "summary": "Uncapped Core Quant: 549 picks, ROI -0.4%, max DD 43.7% | Risk-Guarded Shadow: 144 picks, ROI -1.6%, max DD 5.0% (NORMAL, DD 4.5%)",
+     "uncapped": {
+      "picks": 549,
+      "roi": -0.0037,
+      "max_drawdown_pct": 0.4368,
+      "equity": 972.5
+     },
+     "shadow": {
+      "picks": 144,
+      "roi": -0.0157,
+      "max_drawdown_pct": 0.0497,
+      "equity": 984.45,
+      "paper_pnl": 0.0
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.0447
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 5,
+    "n_shadow": 68,
+    "error": "HTTP 500",
+    "at": "2026-12-27T01:02:36.263524+00:00"
+   }
   }
  },
  "alerts": {
