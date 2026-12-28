@@ -27555,6 +27555,66 @@
     "error": "HTTP 500",
     "at": "2026-12-28T00:57:09.893727+00:00"
    }
+  },
+  "2026-12-27|tip_2030|lineup_close": {
+   "date": "2026-12-27",
+   "wave_id": "tip_2030",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-28T01:12:14.568861+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2030",
+    "closed": 8,
+    "no_quote": 0,
+    "mean_clv_prob": -0.0025,
+    "methods": {
+     "exact_line": 8
+    },
+    "prop_events": 1,
+    "credits_used": 14,
+    "credits_remaining": 12895,
+    "mins_to_tip": 17.8,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2030|pretip_delta",
+     "confirmed_teams": [
+      "GSW",
+      "MIN"
+     ],
+     "new_confirmed": [
+      "GSW",
+      "MIN"
+     ],
+     "official_sources": {
+      "GSW": "thescore",
+      "MIN": "thescore"
+     },
+     "tier_changes": 0,
+     "tracked_alerts": 0,
+     "props_changed": 0,
+     "changes": [],
+     "status_moves": [],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "GSW",
+       "MIN"
+      ],
+      "n_injuries": 10,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
