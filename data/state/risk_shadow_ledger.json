@@ -19654,6 +19654,35 @@
    "equity_after": null,
    "regime_after": null,
    "settled_at": null
+  },
+  "1fb830a5dfbd2649": {
+   "risk_shadow_eligible": false,
+   "risk_shadow_stake": 0.0,
+   "risk_shadow_blocked_reason": "game_cap",
+   "risk_shadow_regime": "NORMAL",
+   "risk_shadow_paper_stake": 0.0,
+   "entry_id": "1fb830a5dfbd2649",
+   "slate_date": "2026-12-28",
+   "wave_id": "tip_1930",
+   "event_id": "401910207",
+   "game_label": "NOP @ TOR",
+   "market": "player_rebounds_assists",
+   "player": "Michael Porter Jr.",
+   "team": "NOP",
+   "selection": "over",
+   "line": 8.5,
+   "edge": 0.046445932949877866,
+   "entry_decimal": 2.09,
+   "main_stake": 10.65,
+   "placed_at": "2026-12-28T23:57:33.028951+00:00",
+   "settled": false,
+   "grade": null,
+   "main_pnl": null,
+   "shadow_pnl": null,
+   "paper_pnl": null,
+   "equity_after": null,
+   "regime_after": null,
+   "settled_at": null
   }
  }
 }
