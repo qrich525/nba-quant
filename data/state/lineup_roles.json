@@ -144842,7 +144842,164 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-28T01:42:31.460062+00:00",
+    "changes": [
+     {
+      "team": "LAC",
+      "player": "Max Strus",
+      "event_id": "401910205",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Ingram, Garland, Miller OUT \u00b7 +1.9 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 Ingram, Garland, Miller OUT \u00b7 +1.9 PTS split",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAC",
+      "player": "Kobe Sanders",
+      "event_id": "401910205",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 4/10 L10 \u00b7 Ingram, Garland, Miller OUT \u00b7 +1.6 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10 \u00b7 Ingram, Garland, Miller OUT \u00b7 +1.6 PTS split",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAC",
+      "player": "Keaton Wagler",
+      "event_id": "401910205",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10 \u00b7 Ingram, Garland, Miller OUT \u00b7 +2.7 PTS split \u00b7 +4.9 MIN",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Ingram, Garland, Miller OUT \u00b7 +2.7 PTS split \u00b7 +4.9 MIN",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "PHI",
+      "player": "Kentavious Caldwell-Pope",
+      "event_id": "401910205",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "ROTATION",
+      "old_text": "James, Embiid OUT \u00b7 +1.1 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "PHI",
+      "player": "Jaylen Brown",
+      "event_id": "401910205",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "James, Embiid OUT \u00b7 +3.6 PTS split",
+      "new_text": "James OUT \u00b7 +1.2 PTS split",
+      "reason": "usual starter; +0.9 min / +2.1 USG% with LeBron James OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "PHI",
+      "player": "Anfernee Simons",
+      "event_id": "401910205",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "ROTATION",
+      "old_text": "James, Embiid OUT \u00b7 +1.5 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "PHI",
+      "player": "Tyrese Maxey",
+      "event_id": "401910205",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "STARTER",
+      "old_text": "James, Embiid OUT \u00b7 +4.2 PTS split",
+      "new_text": "",
+      "reason": "started >= 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "PHI",
+      "player": "Adem Bona",
+      "event_id": "401910205",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 4/10 L10 \u00b7 James, Embiid OUT \u00b7 +1.1 PTS split \u00b7 +4.9 MIN",
+      "new_text": "James OUT \u00b7 +0.4 PTS split \u00b7 +4.9 MIN",
+      "reason": "usual rotation; +4.9 min / +0.7 USG% with LeBron James OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "PHI",
+      "player": "VJ Edgecombe",
+      "event_id": "401910205",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "STARTER",
+      "old_text": "James, Embiid OUT \u00b7 +2.5 PTS split",
+      "new_text": "",
+      "reason": "started >= 50% of last 10",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAL",
+      "player": "Collin Sexton",
+      "event_id": "401910206",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 Doncic OUT \u00b7 +1.4 PTS split",
+      "new_text": "Doncic OUT \u00b7 +1.4 PTS split",
+      "reason": "usual rotation; +1.0 min / +4.2 USG% with Luka Doncic OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAL",
+      "player": "Quentin Grimes",
+      "event_id": "401910206",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Doncic OUT \u00b7 +2.1 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10 \u00b7 Doncic OUT \u00b7 +2.1 PTS split",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 2,
+    "props_changed": 92,
+    "confirmed_teams": [
+     "LAC",
+     "LAL",
+     "MEM",
+     "PHI"
+    ],
+    "moves": [
+     {
+      "team": "PHI",
+      "player": "Adem Bona",
+      "event_id": "401910205",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "LAL",
+      "player": "Collin Sexton",
+      "event_id": "401910206",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "LAL",
+      "player": "Quentin Grimes",
+      "event_id": "401910206",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
