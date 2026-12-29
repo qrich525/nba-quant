@@ -29658,6 +29658,147 @@
     "status": "ok",
     "outside_window": false
    }
+  },
+  "2026-12-29|tip_1900|pretip_delta": {
+   "date": "2026-12-29",
+   "wave_id": "tip_1900",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-29T23:27:10.458902+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_1900",
+    "games": 3,
+    "offers": 2282,
+    "gate": "WARN",
+    "guarded": [
+     "401910212",
+     "401910213"
+    ],
+    "questionable": [
+     "Victor Wembanyama (SAS) QUESTIONABLE",
+     "LeBron James (PHI) QUESTIONABLE",
+     "Joel Embiid (PHI) QUESTIONABLE"
+    ],
+    "staked": 6,
+    "stake_total": 76.93,
+    "parlays": 0,
+    "ledger_new": 2,
+    "ledger_dup": 4,
+    "ledger_held": 1,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.5792,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 12408,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 2,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 588,
+     "tiers": {
+      "WATCH_LOW": 541,
+      "MODEL_ONLY": 39,
+      "STRONG_CONFLUENCE": 5,
+      "DIAMOND_HYBRID": 3
+     },
+     "shadow_new": 5,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 2,
+     "taken": 0,
+     "shadow_stake": 0.0,
+     "main_stake": 16.93,
+     "blocked": {
+      "player_cap": 2
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.038388
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "ATL",
+      "CHA",
+      "CHI",
+      "IND",
+      "LAC",
+      "ORL"
+     ],
+     "sources": {
+      "ATL": "espn_depth",
+      "CHA": "espn_depth",
+      "CHI": "espn_depth",
+      "IND": "espn_depth",
+      "LAC": "espn_depth",
+      "ORL": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 74,
+     "tracked": 3,
+     "spot_starts": 12
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 11,
+     "qualifying": 4,
+     "new": [
+      "Nickeil Alexander-Walker Under 2.5 3PM"
+     ],
+     "downgrades": [
+      "Darius Garland Under 26.5 PRA (OUT)"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 148,
+    "n_shadow": 64,
+    "error": "HTTP 500",
+    "at": "2026-12-29T23:27:10.458902+00:00"
+   }
   }
  },
  "alerts": {
@@ -30741,6 +30882,14 @@
    "attempts": 1,
    "sent_at": "2026-12-29T17:04:23+00:00",
    "updated_at": "2026-12-29T17:04:23+00:00"
+  },
+  "2026-12-29|tip_1900|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-29T23:28:06+00:00",
+   "updated_at": "2026-12-29T23:28:06+00:00"
   }
  },
  "clv_milestones_notified": [
