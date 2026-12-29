@@ -169740,7 +169740,45 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-29T03:12:15.605178+00:00",
+    "changes": [
+     {
+      "team": "MIN",
+      "player": "Trey Lyles",
+      "event_id": "401910210",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Kuminga, Shannon, Hyland, Clark OUT \u00b7 +2.8 PTS split",
+      "new_text": "Kuminga, Shannon, Hyland, Clark OUT \u00b7 +2.8 PTS split",
+      "reason": "usual rotation; +0.0 min / +5.2 USG% with Jonathan Kuminga, Terrence Shannon Jr., Bones Hyland, Jaylen Clark OUT",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 80,
+    "confirmed_teams": [
+     "DEN",
+     "MIN"
+    ],
+    "moves": [
+     {
+      "team": "MIN",
+      "player": "Trey Lyles",
+      "event_id": "401910210",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "MIN",
+      "player": "Cody Williams",
+      "event_id": "401910210",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
