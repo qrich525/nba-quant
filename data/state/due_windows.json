@@ -4,13 +4,6 @@
  "valid_until": "2026-12-29T15:30:00Z",
  "windows": [
   {
-   "key": "2026-12-28|wave_1930|grade_clv",
-   "mode": "grade_clv",
-   "start": "2026-12-29T04:00:00Z",
-   "end": "2026-12-29T22:00:00Z",
-   "every_min": 15
-  },
-  {
    "key": "2026-12-28|wave_2100|grade_clv",
    "mode": "grade_clv",
    "start": "2026-12-29T05:00:00Z",
