@@ -28522,6 +28522,81 @@
     "error": "HTTP 500",
     "at": "2026-12-28T23:57:33.028951+00:00"
    }
+  },
+  "2026-12-28|tip_1930|lineup_close": {
+   "date": "2026-12-28",
+   "wave_id": "tip_1930",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-29T00:12:25.901051+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1930",
+    "closed": 8,
+    "no_quote": 0,
+    "mean_clv_prob": 0.0049,
+    "methods": {
+     "exact_line": 8
+    },
+    "prop_events": 1,
+    "credits_used": 18,
+    "credits_remaining": 12712,
+    "mins_to_tip": 17.6,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1930|pretip_delta",
+     "confirmed_teams": [
+      "NOP",
+      "TOR"
+     ],
+     "new_confirmed": [
+      "NOP",
+      "TOR"
+     ],
+     "official_sources": {
+      "TOR": "thescore",
+      "NOP": "thescore"
+     },
+     "tier_changes": 2,
+     "tracked_alerts": 0,
+     "props_changed": 1,
+     "changes": [
+      "Ja'Kobe Walter (TOR) SPOT_START->SPOT_START",
+      "Collin Murray-Boyles (TOR) SPOT_START->SPOT_START"
+     ],
+     "status_moves": [
+      "DeAndre Jordan (NOP) BENCH->STARTING",
+      "Yves Missi (NOP) STARTING->BENCH"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "NOP",
+       "TOR"
+      ],
+      "n_injuries": 3,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 37,
+    "n_shadow": 26,
+    "error": "HTTP 500",
+    "at": "2026-12-29T00:12:25.901051+00:00"
+   }
   }
  },
  "alerts": {
