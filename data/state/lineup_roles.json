@@ -162682,7 +162682,18 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-29T00:41:57.355829+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 1,
+    "confirmed_teams": [
+     "BOS",
+     "CLE"
+    ],
+    "moves": []
+   }
   }
  }
 }
