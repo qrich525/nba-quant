@@ -169183,7 +169183,103 @@
      "closeNoVigProb": null,
      "ledgerCommitted": true
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-29T23:41:52.120525+00:00",
+    "changes": [
+     {
+      "team": "LAC",
+      "player": "Max Strus",
+      "event_id": "401910213",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 Garland OUT \u00b7 +0.5 PTS split",
+      "new_text": "Garland OUT \u00b7 +0.5 PTS split",
+      "reason": "started 10% of last 10, 25.8 projected min with Darius Garland OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAC",
+      "player": "Jalen Pickett",
+      "event_id": "401910213",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 Garland OUT \u00b7 +0.4 PTS split \u00b7 +4.6 MIN",
+      "new_text": "Garland OUT \u00b7 +0.4 PTS split \u00b7 +4.6 MIN",
+      "reason": "usual rotation; +4.6 min / +1.2 USG% with Darius Garland OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAC",
+      "player": "Kobe Sanders",
+      "event_id": "401910213",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Garland OUT \u00b7 +0.6 PTS split \u00b7 +5.0 MIN",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10 \u00b7 Garland OUT \u00b7 +0.6 PTS split \u00b7 +5.0 MIN",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "LAC",
+      "player": "Keaton Wagler",
+      "event_id": "401910213",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Garland OUT \u00b7 +0.9 PTS split \u00b7 +3.2 MIN",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10 \u00b7 Garland OUT \u00b7 +0.9 PTS split \u00b7 +3.2 MIN",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "IND",
+      "player": "Kelly Oubre Jr.",
+      "event_id": "401910213",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 97,
+    "confirmed_teams": [
+     "IND",
+     "LAC"
+    ],
+    "moves": [
+     {
+      "team": "LAC",
+      "player": "Max Strus",
+      "event_id": "401910213",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "LAC",
+      "player": "Jalen Pickett",
+      "event_id": "401910213",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "LAC",
+      "player": "Kobe Sanders",
+      "event_id": "401910213",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "LAC",
+      "player": "Keaton Wagler",
+      "event_id": "401910213",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
