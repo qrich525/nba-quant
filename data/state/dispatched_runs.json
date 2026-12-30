@@ -30118,6 +30118,145 @@
     "error": "HTTP 500",
     "at": "2026-12-30T00:41:55.114209+00:00"
    }
+  },
+  "2026-12-29|tip_2200|pretip_delta": {
+   "date": "2026-12-29",
+   "wave_id": "tip_2200",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-30T02:27:23.960499+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_2200",
+    "games": 2,
+    "offers": 1487,
+    "gate": "WARN",
+    "guarded": [
+     "401910212",
+     "401910213"
+    ],
+    "questionable": [
+     "LeBron James (PHI) QUESTIONABLE",
+     "Joel Embiid (PHI) QUESTIONABLE"
+    ],
+    "staked": 14,
+    "stake_total": 207.33,
+    "parlays": 0,
+    "ledger_new": 12,
+    "ledger_dup": 2,
+    "ledger_held": 3,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.3294,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 12250,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 1,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 364,
+     "tiers": {
+      "WATCH_LOW": 299,
+      "MODEL_ONLY": 50,
+      "STRONG_CONFLUENCE": 15
+     },
+     "shadow_new": 12,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 12,
+     "taken": 0,
+     "shadow_stake": 0.0,
+     "main_stake": 177.33,
+     "blocked": {
+      "game_cap": 10,
+      "player_cap": 2
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.038388
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "BKN",
+      "PHI",
+      "POR",
+      "SAC"
+     ],
+     "sources": {
+      "BKN": "espn_depth",
+      "PHI": "espn_depth",
+      "POR": "espn_depth",
+      "SAC": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 48,
+     "tracked": 5,
+     "spot_starts": 1
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 8,
+     "qualifying": 5,
+     "new": [
+      "VJ Edgecombe Under 26.5 PRA",
+      "Tyrese Maxey Under 2.5 3PM",
+      "VJ Edgecombe Under 15.5 Points"
+     ],
+     "downgrades": [
+      "Jaylen Brown Under 30.5 PRA (OUT)",
+      "Jaylen Brown Under 3.5 Assists (OUT)"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 73,
+    "n_shadow": 83,
+    "error": "HTTP 500",
+    "at": "2026-12-30T02:27:23.960499+00:00"
+   }
   }
  },
  "alerts": {
@@ -31217,6 +31356,14 @@
    "attempts": 1,
    "sent_at": "2026-12-30T00:28:38+00:00",
    "updated_at": "2026-12-30T00:28:38+00:00"
+  },
+  "2026-12-29|tip_2200|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-30T02:28:15+00:00",
+   "updated_at": "2026-12-30T02:28:15+00:00"
   }
  },
  "clv_milestones_notified": [
