@@ -30975,6 +30975,22 @@
     "error": "HTTP 500",
     "at": "2026-12-30T17:02:26.268264+00:00"
    }
+  },
+  "2026-12-30|slate|afternoon_refresh": {
+   "date": "2026-12-30",
+   "wave_id": "slate",
+   "mode": "afternoon_refresh",
+   "status": "ok",
+   "dispatched_at": "2026-12-30T21:02:18.480062+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "afternoon_refresh",
+    "wave_id": "slate",
+    "games": 0,
+    "note": "Prop Tracker did not take the morning export",
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {
