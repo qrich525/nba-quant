@@ -30566,6 +30566,67 @@
     "error": "HTTP 500",
     "at": "2026-12-30T03:02:26.425105+00:00"
    }
+  },
+  "2026-12-29|tip_2230|lineup_close": {
+   "date": "2026-12-29",
+   "wave_id": "tip_2230",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-30T03:11:57.037004+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2230",
+    "closed": 9,
+    "no_quote": 0,
+    "mean_clv_prob": 0.0084,
+    "methods": {
+     "exact_line": 6,
+     "line_shift_normal": 3
+    },
+    "prop_events": 1,
+    "credits_used": 14,
+    "credits_remaining": 12176,
+    "mins_to_tip": 18.0,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2230|pretip_delta",
+     "confirmed_teams": [
+      "HOU",
+      "LAL"
+     ],
+     "new_confirmed": [
+      "HOU",
+      "LAL"
+     ],
+     "official_sources": {
+      "LAL": "thescore",
+      "HOU": "thescore"
+     },
+     "tier_changes": 0,
+     "tracked_alerts": 0,
+     "props_changed": 0,
+     "changes": [],
+     "status_moves": [],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "HOU",
+       "LAL"
+      ],
+      "n_injuries": 2,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {

@@ -185783,7 +185783,18 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-30T03:11:57.037004+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 0,
+    "confirmed_teams": [
+     "HOU",
+     "LAL"
+    ],
+    "moves": []
+   }
   }
  }
 }
