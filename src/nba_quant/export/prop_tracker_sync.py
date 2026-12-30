@@ -215,6 +215,7 @@ def shadow_pick(r: dict) -> dict:
             for p in (r.get("hybrid_pillars") or []) if isinstance(p, dict)],
         "mainStake": _r(r.get("main_stake"), 2) or 0.0, "status": _v(r.get("status")), "grade": _v(r.get("grade")),
         "actual": _r(r.get("actual"), 2), "units": _r(r.get("units")),
+        "clvProb": _r(r.get("clv_prob")), "closeNoVigProb": _r(r.get("close_novig_p")),
     }
 
 

@@ -446,6 +446,9 @@ class RunContext:
     # Odds pull at closing_snapshot (~T-20m of the wave's first tip). Off: the true close comes from
     # tipoff_close (T-15m .. T-5m per tip time), so the old pull would only spend credits twice.
     provisional_close: bool = False
+    # Close every hybrid shadow pick (DIAMOND / STRONG, staked or not) from the same pre-tipoff snapshot,
+    # adding their prop markets to the pull. Needs ``hybrid``. Costs about 2 credits per extra market per event.
+    shadow_clv: bool = True
     # morning_slate and pretip_delta pull props for injury-guarded games too (stakes stay $0) so Prop Tracker
     # lists every game and re-ranks it near tip (~10 credits a guarded game per run). False: skip them again.
     guarded_props_morning: bool = True
@@ -1018,21 +1021,37 @@ def _close_odds(ctx: RunContext, games: pd.DataFrame, unit: dict, mode: str, kin
         if len(led) else None
     open_ids = set(led.loc[pending & led["event_id"].astype(str).isin(ids),
                            "event_id"].astype(str)) if len(led) else set()
-    if not open_ids:
+    # hybrid shadow picks (every DIAMOND / STRONG prop, staked or not) are closed from the same snapshot,
+    # so the shadow record carries CLV too; their prop markets are added to the pull (extra credits)
+    shadow, shadow_open = _shadow_to_close(ctx, ids, kind)
+    if not open_ids and not shadow_open:
         return {"mode": mode, "wave_id": unit["wave_id"], "closed": 0, "no_quote": 0,
                 "note": "no open ledger entries; no odds pulled"}
-    live = led["status"].isin(["open", "closed"])
+    live = led["status"].isin(["open", "closed"]) if len(led) else None
     # only the prop markets with open entries, per event (each extra market costs credits per region)
-    open_props = led.loc[live & (led["market_type"] == "prop") & led["event_id"].astype(str).isin(open_ids)]
-    prop_ids = {e: sorted(set(g["market"].astype(str)) & set(oa.PROP_MARKETS)) or list(oa.PROP_MARKETS)
-                for e, g in open_props.groupby(open_props["event_id"].astype(str))}
+    prop_ids = {}
+    if len(led):
+        open_props = led.loc[live & (led["market_type"] == "prop") & led["event_id"].astype(str).isin(open_ids)]
+        prop_ids = {e: sorted(set(g["market"].astype(str)) & set(oa.PROP_MARKETS)) or list(oa.PROP_MARKETS)
+                    for e, g in open_props.groupby(open_props["event_id"].astype(str))}
+    for e, mk in shadow_open.items():
+        extra = mk & set(oa.PROP_MARKETS)
+        if extra:
+            prop_ids[e] = sorted(set(prop_ids.get(e, [])) | extra)
     prop_ids = dict(sorted(prop_ids.items()))
+    shadow_ids = set(shadow_open)
     snap = _odds_snapshot(ctx, games, unit["wave_id"], mode, prop_ids)
-    offers, meta = oa.parse_snapshot(snap, games, player_names=led["player"].dropna().unique())
+    names = set(led["player"].dropna().unique()) if len(led) else set()
+    if shadow is not None and len(shadow):
+        names |= set(shadow["player"].dropna().unique())
+    offers, meta = oa.parse_snapshot(snap, games, player_names=sorted(names))
     tips = dict(zip(games["event_id"].astype(str), games["tip_utc"])) if "tip_utc" in games else {}
-    led, n_ok, n_miss = lg.close_entries(led, offers, event_ids=open_ids, now=ctx.now, cfg=ctx.cfg,
-                                         sigma=_team_sigma(ctx), kind=kind, tips=tips)
-    lg.save_ledger(led, ctx.ledger_path)
+    n_ok = n_miss = 0
+    if open_ids:
+        led, n_ok, n_miss = lg.close_entries(led, offers, event_ids=open_ids, now=ctx.now, cfg=ctx.cfg,
+                                             sigma=_team_sigma(ctx), kind=kind, tips=tips)
+        lg.save_ledger(led, ctx.ledger_path)
+    shadow_res = _close_shadow(ctx, shadow, offers, shadow_ids, kind, tips) if shadow_ids else None
     html = _rerender_clv(ctx, led)
     mine = lg.live_entries(led)
     mine = mine[mine["event_id"].astype(str).isin(open_ids)]
@@ -1042,7 +1061,40 @@ def _close_odds(ctx: RunContext, games: pd.DataFrame, unit: dict, mode: str, kin
             "mean_clv_prob": round(float(pd.to_numeric(w["clv_prob"]).mean()), 4) if len(w) else None,
             "methods": mine["close_method"].value_counts().to_dict(),
             "prop_events": len(prop_ids), "credits_used": sum(c for c in credits if isinstance(c, (int, float))),
-            "credits_remaining": meta.get("credits_remaining"), "html": str(html) if html else None}
+            "credits_remaining": meta.get("credits_remaining"), "html": str(html) if html else None,
+            **({"shadow_close": shadow_res} if shadow_res is not None else {})}
+
+
+def _shadow_to_close(ctx: RunContext, event_ids, kind: str) -> tuple[pd.DataFrame | None, dict[str, set[str]]]:
+    """(shadow ledger, ``{event_id: {markets}}`` still waiting for a close) or (None, {}). Never raises."""
+    if not (ctx.hybrid and ctx.shadow_clv):
+        return None, {}
+    try:
+        path = hybrid_ledger_path(ctx)
+        if not path.exists():
+            return None, {}
+        shadow = hl.load_shadow(path)
+        return shadow, hl.open_markets(shadow, event_ids, kind)
+    except Exception as e:  # noqa: BLE001 - the shadow ledger never fails the main pipeline
+        logger.error("shadow ledger close lookup failed: %s: %s", type(e).__name__, e)
+        return None, {}
+
+
+def _close_shadow(ctx: RunContext, shadow: pd.DataFrame, offers: pd.DataFrame, event_ids, kind: str,
+                  tips: dict) -> dict:
+    """Close the shadow picks in ``event_ids`` and save the shadow ledger. Never raises."""
+    try:
+        shadow, n_ok, n_miss = hl.close_shadow(shadow, offers, event_ids=event_ids, now=ctx.now, cfg=ctx.cfg,
+                                               sigma=_team_sigma(ctx), kind=kind, tips=tips)
+        if n_ok or n_miss:
+            hl.save_shadow(shadow, hybrid_ledger_path(ctx))
+        mine = shadow[shadow["event_id"].astype(str).isin(set(event_ids))]
+        clv = pd.to_numeric(mine["clv_prob"], errors="coerce").dropna()
+        return {"closed": n_ok, "no_quote": n_miss,
+                "mean_clv_prob": round(float(clv.mean()), 4) if len(clv) else None}
+    except Exception as e:  # noqa: BLE001
+        logger.error("shadow ledger close failed: %s: %s", type(e).__name__, e)
+        return {"error": type(e).__name__}
 
 
 def run_tipoff_close(ctx: RunContext, games: pd.DataFrame, tip: dict) -> dict:
