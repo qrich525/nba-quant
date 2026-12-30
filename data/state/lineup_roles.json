@@ -183216,7 +183216,47 @@
      "closeNoVigProb": null,
      "ledgerCommitted": true
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-30T02:41:52.867093+00:00",
+    "changes": [
+     {
+      "team": "PHI",
+      "player": "Dean Wade",
+      "event_id": "401910218",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROTATION",
+      "old_text": "Projected starter \u00b7 started 3/10 L10 \u00b7 Brown OUT \u00b7 +0.4 PTS split",
+      "new_text": "",
+      "reason": "started < 50% of last 10",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 4,
+    "confirmed_teams": [
+     "BKN",
+     "PHI",
+     "POR",
+     "SAC"
+    ],
+    "moves": [
+     {
+      "team": "PHI",
+      "player": "Dean Wade",
+      "event_id": "401910218",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "PHI",
+      "player": "Dominick Barlow",
+      "event_id": "401910218",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }

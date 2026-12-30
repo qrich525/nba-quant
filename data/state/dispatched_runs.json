@@ -30257,6 +30257,90 @@
     "error": "HTTP 500",
     "at": "2026-12-30T02:27:23.960499+00:00"
    }
+  },
+  "2026-12-29|tip_2200|lineup_close": {
+   "date": "2026-12-29",
+   "wave_id": "tip_2200",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-30T02:41:52.867093+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2200",
+    "closed": 22,
+    "no_quote": 3,
+    "mean_clv_prob": 0.0001,
+    "methods": {
+     "exact_line": 17,
+     "line_shift_normal": 5,
+     "no_close_quote": 3
+    },
+    "prop_events": 2,
+    "credits_used": 38,
+    "credits_remaining": 12212,
+    "mins_to_tip": 18.1,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2200|pretip_delta",
+     "confirmed_teams": [
+      "BKN",
+      "PHI",
+      "POR",
+      "SAC"
+     ],
+     "new_confirmed": [
+      "BKN",
+      "PHI",
+      "POR",
+      "SAC"
+     ],
+     "official_sources": {
+      "POR": "thescore",
+      "BKN": "thescore",
+      "SAC": "thescore",
+      "PHI": "thescore"
+     },
+     "tier_changes": 1,
+     "tracked_alerts": 0,
+     "props_changed": 4,
+     "changes": [
+      "Dean Wade (PHI) SPOT_START->ROTATION"
+     ],
+     "status_moves": [
+      "Dean Wade (PHI) STARTING->BENCH",
+      "Dominick Barlow (PHI) BENCH->STARTING"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "BKN",
+       "PHI",
+       "POR",
+       "SAC"
+      ],
+      "n_injuries": 8,
+      "matched_games": 2,
+      "requests": 8,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 73,
+    "n_shadow": 83,
+    "error": "HTTP 500",
+    "at": "2026-12-30T02:41:52.867093+00:00"
+   }
   }
  },
  "alerts": {
