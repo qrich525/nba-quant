@@ -9,6 +9,10 @@ hybrid score itself, independent of Kelly sizing and the slate cap. Entry ids
 match the main ledger's (``ledger.entry_id``), so a forced re-run never logs a
 pick twice and the two ledgers join on ``entry_id``.
 
+Each open shadow pick is also closed at ``lineup_close`` from the same pre-tipoff odds snapshot as
+the main ledger (:func:`close_shadow`), so every pick carries its closing no-vig probability and
+CLV (``clv_prob``, ``clv_pct``), staked or not. The status stays ``open`` until it is graded.
+
 A prop in an injury-guarded game is logged at its as-if-unguarded tier with
 ``guarded = True`` and kept out of the main record (``allTime`` / ``byTier`` /
 ``slate``): :func:`shadow_summary` reports it on its own under ``guarded``.
@@ -33,6 +37,9 @@ SHADOW_COLS = ["entry_id", "slate_date", "wave_id", "placed_at", "event_id", "ga
                "model_p_raw", "model_p", "edge", "main_stake", "role_status", "confluence_score", "confluence_tier",
                "hybrid_score", "hybrid_tier", "hybrid_pillars", "matchup_grade", "dpt", "dsz", "odds_source",
                "status", "grade", "result", "actual", "units", "final_score", "graded_at", "guarded"]
+CLOSE_COLS = ["close_at", "close_kind", "close_mins_to_tip", "close_line", "close_novig_p", "close_novig_source",
+              "close_method", "close_best_american", "clv_prob", "clv_pct"]
+SHADOW_COLS = SHADOW_COLS + CLOSE_COLS
 
 
 def empty_shadow() -> pd.DataFrame:
@@ -112,6 +119,71 @@ def log_shadow(shadow: pd.DataFrame, scored: pd.DataFrame, *, slate_date: str, w
     return shadow, len(new)
 
 
+def _closable(shadow: pd.DataFrame, event_ids, kind: str) -> pd.Series:
+    """Ungraded live shadow picks in ``event_ids`` that a ``kind`` close may (re)write."""
+    if shadow is None or shadow.empty:
+        return pd.Series(dtype=bool)
+    ev = set(map(str, event_ids))
+    m = (shadow["status"] != "graded") & shadow["event_id"].astype(str).isin(ev) & (shadow["odds_source"] == "live")
+    if kind != lg.CLOSE_TIPOFF:                         # a provisional pull never overrides the true close
+        m &= shadow["close_kind"].astype(object).ne(lg.CLOSE_TIPOFF)
+    return m
+
+
+def open_markets(shadow: pd.DataFrame, event_ids, kind: str = lg.CLOSE_TIPOFF) -> dict[str, set[str]]:
+    """``{event_id: {prop markets}}`` of the shadow picks still waiting for a close in ``event_ids``."""
+    m = _closable(shadow, event_ids, kind)
+    if not len(m) or not m.any():
+        return {}
+    rows = shadow.loc[m]
+    return {str(e): set(g["market"].astype(str)) for e, g in rows.groupby(rows["event_id"].astype(str))}
+
+
+def close_shadow(shadow: pd.DataFrame, close_offers: pd.DataFrame, *, event_ids, now: datetime, cfg=None,
+                 sigma: dict | None = None, kind: str = lg.CLOSE_TIPOFF,
+                 tips: dict | None = None) -> tuple[pd.DataFrame, int, int]:
+    """Closing no-vig probability and CLV for the open shadow picks in ``event_ids``, with the main
+    ledger's rules (:func:`nba_quant.pipeline.ledger.closing_fair`, same formulas as
+    :func:`~nba_quant.pipeline.ledger.close_entries`). A snapshot without a quote never wipes an
+    earlier close, and the status is never changed. Returns (shadow, n_closed, n_without_quote)."""
+    if shadow is None or shadow.empty or close_offers is None:
+        return shadow, 0, 0
+    out = shadow.copy()
+    for c in CLOSE_COLS:
+        out[c] = out[c].astype(object) if c in out else None
+    m = _closable(out, event_ids, kind)
+    tips = {str(k): pd.Timestamp(v) for k, v in (tips or {}).items() if v is not None}
+    now_ts = pd.Timestamp(now)
+    now_ts = now_ts.tz_localize("UTC") if now_ts.tzinfo is None else now_ts
+    kw = {"sigma": sigma} if cfg is None else {"cfg": cfg, "sigma": sigma}
+    n_ok = n_miss = 0
+    for i in out.index[m]:
+        r = out.loc[i]
+        line = lg._jsonable(r["line"])
+        cf = lg.closing_fair(close_offers, r["event_id"], r["market"], r["player"],
+                             float("nan") if line is None else line, r["selection"], **kw)
+        if cf["close_novig_p"] is None:
+            n_miss += 1
+            if lg._jsonable(r.get("close_novig_p")) is None:
+                out.at[i, "close_method"] = cf["close_method"]
+                out.at[i, "close_novig_source"] = cf["close_novig_source"]
+            continue
+        entry_p, entry_d = lg._jsonable(r.get("entry_novig_p")), lg._jsonable(r.get("entry_decimal"))
+        for k, v in cf.items():
+            out.at[i, k] = v
+        out.at[i, "close_at"] = now_ts.isoformat()
+        out.at[i, "close_kind"] = kind
+        tip = tips.get(str(r["event_id"]))
+        if tip is not None:
+            tip = tip.tz_localize("UTC") if tip.tzinfo is None else tip
+            out.at[i, "close_mins_to_tip"] = round((tip - now_ts).total_seconds() / 60.0, 1)
+        close_p = float(cf["close_novig_p"])
+        out.at[i, "clv_prob"] = close_p - float(entry_p) if entry_p is not None else None
+        out.at[i, "clv_pct"] = float(entry_d) * close_p - 1 if entry_d is not None else None
+        n_ok += 1
+    return out, n_ok, n_miss
+
+
 def _is_guarded(v) -> bool:
     try:
         return bool(v) and not pd.isna(v)
@@ -164,13 +236,15 @@ def shadow_summary(shadow: pd.DataFrame, slate_date: str | None = None) -> dict:
     def block(df: pd.DataFrame) -> dict:
         if df is None or df.empty:
             return {"n": 0, "open": 0, "graded": 0, "wins": 0, "losses": 0, "pushes": 0, "voids": 0,
-                    "hitRate": None, "units": 0.0, "roi": None}
+                    "hitRate": None, "units": 0.0, "roi": None, "clvN": 0, "clvMean": None, "beatClose": None}
         g = df[df["status"] == "graded"]
         gr = g["grade"].value_counts()
         w, l = int(gr.get(lg.WIN, 0)), int(gr.get(lg.LOSS, 0))
         units = float(pd.to_numeric(g["units"], errors="coerce").fillna(0).sum())
         risked = w + l + int(gr.get(lg.PUSH, 0))
-        return {"n": int(len(df)), "open": int((df["status"] != "graded").sum()), "graded": int(len(g)),
+        clv = pd.to_numeric(df["clv_prob"], errors="coerce").dropna() if "clv_prob" in df else pd.Series(dtype=float)
+        return {"clvN": int(len(clv)), "clvMean": round(float(clv.mean()), 4) if len(clv) else None,
+                "beatClose": round(float((clv > 0).mean()), 4) if len(clv) else None, "n": int(len(df)), "open": int((df["status"] != "graded").sum()), "graded": int(len(g)),
                 "wins": w, "losses": l, "pushes": int(gr.get(lg.PUSH, 0)), "voids": int(gr.get(lg.VOID, 0)),
                 "hitRate": round(w / (w + l), 4) if (w + l) else None, "units": round(units, 2),
                 "roi": round(units / risked, 4) if risked else None}
