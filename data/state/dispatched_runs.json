@@ -33277,6 +33277,131 @@
     "error": "HTTP 500",
     "at": "2026-12-31T20:42:27.906234+00:00"
    }
+  },
+  "2026-12-31|wave_1300|grade_clv": {
+   "date": "2026-12-31",
+   "wave_id": "wave_1300",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-12-31T21:02:25.200218+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_1300",
+    "graded": 13,
+    "parlays_graded": 0,
+    "grades": {
+     "WIN": 3,
+     "LOSS": 2
+    },
+    "not_final": [],
+    "mean_clv_prob": 0.0017,
+    "held_graded": 8,
+    "live_counts": {
+     "n": 970,
+     "open": 12,
+     "closed": 31,
+     "graded": 927,
+     "held": 226,
+     "held_graded": 212
+    },
+    "hybrid": {
+     "shadow_graded": 9,
+     "record": {
+      "clvN": 40,
+      "clvMean": -0.0004,
+      "beatClose": 0.475,
+      "n": 54,
+      "open": 45,
+      "graded": 9,
+      "wins": 7,
+      "losses": 2,
+      "pushes": 0,
+      "voids": 0,
+      "hitRate": 0.7778,
+      "units": 4.97,
+      "roi": 0.5527
+     },
+     "guarded_record": {
+      "DIAMOND_HYBRID": {
+       "clvN": 20,
+       "clvMean": -0.0088,
+       "beatClose": 0.5,
+       "n": 144,
+       "open": 15,
+       "graded": 129,
+       "wins": 71,
+       "losses": 58,
+       "pushes": 0,
+       "voids": 0,
+       "hitRate": 0.5504,
+       "units": 5.11,
+       "roi": 0.0396
+      },
+      "STRONG_CONFLUENCE": {
+       "clvN": 65,
+       "clvMean": -0.009,
+       "beatClose": 0.3385,
+       "n": 704,
+       "open": 10,
+       "graded": 694,
+       "wins": 361,
+       "losses": 327,
+       "pushes": 0,
+       "voids": 6,
+       "hitRate": 0.5247,
+       "units": -3.33,
+       "roi": -0.0048
+      }
+     }
+    },
+    "risk_shadow": {
+     "settled": 5,
+     "summary": "Uncapped Core Quant: 811 picks, ROI -4.5%, max DD 58.2% | Risk-Guarded Shadow: 199 picks, ROI -4.1%, max DD 10.1% (THROTTLED, DD 8.3%)",
+     "uncapped": {
+      "picks": 811,
+      "roi": -0.0448,
+      "max_drawdown_pct": 0.582,
+      "equity": 507.77
+     },
+     "shadow": {
+      "picks": 199,
+      "roi": -0.0413,
+      "max_drawdown_pct": 0.1006,
+      "equity": 944.66,
+      "paper_pnl": 0.0
+     },
+     "regime": "THROTTLED",
+     "drawdown_pct": 0.0833
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 5,
+    "n_shadow": 54,
+    "error": "HTTP 500",
+    "at": "2026-12-31T21:02:25.200218+00:00"
+   }
+  },
+  "2026-12-31|slate|afternoon_refresh": {
+   "date": "2026-12-31",
+   "wave_id": "slate",
+   "mode": "afternoon_refresh",
+   "status": "ok",
+   "dispatched_at": "2026-12-31T21:02:25.200218+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "afternoon_refresh",
+    "wave_id": "slate",
+    "games": 0,
+    "note": "Prop Tracker did not take the morning export",
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {

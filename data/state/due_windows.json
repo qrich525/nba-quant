@@ -4,19 +4,6 @@
  "valid_until": "2027-01-01T15:30:00Z",
  "windows": [
   {
-   "key": "2026-12-31|slate|afternoon_refresh",
-   "mode": "afternoon_refresh",
-   "start": "2026-12-31T21:00:00Z",
-   "end": "2026-12-31T22:30:00Z"
-  },
-  {
-   "key": "2026-12-31|wave_1300|grade_clv",
-   "mode": "grade_clv",
-   "start": "2026-12-31T21:00:00Z",
-   "end": "2027-01-01T15:00:00Z",
-   "every_min": 15
-  },
-  {
    "key": "2026-12-31|tip_1800|pretip_delta",
    "mode": "pretip_delta",
    "start": "2026-12-31T22:25:00Z",
