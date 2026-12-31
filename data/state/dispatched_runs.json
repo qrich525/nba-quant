@@ -31527,6 +31527,74 @@
     "error": "HTTP 500",
     "at": "2026-12-31T00:27:28.125113+00:00"
    }
+  },
+  "2026-12-30|tip_2000|lineup_close": {
+   "date": "2026-12-30",
+   "wave_id": "tip_2000",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-31T00:41:53.625763+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2000",
+    "closed": 6,
+    "no_quote": 0,
+    "mean_clv_prob": -0.0043,
+    "methods": {
+     "exact_line": 6
+    },
+    "prop_events": 1,
+    "credits_used": 16,
+    "credits_remaining": 11956,
+    "shadow_close": {
+     "closed": 9,
+     "no_quote": 0,
+     "mean_clv_prob": -0.0019
+    },
+    "mins_to_tip": 18.1,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2000|pretip_delta",
+     "confirmed_teams": [
+      "BOS",
+      "CHI"
+     ],
+     "new_confirmed": [
+      "BOS",
+      "CHI"
+     ],
+     "official_sources": {
+      "CHI": "thescore",
+      "BOS": "thescore"
+     },
+     "tier_changes": 0,
+     "tracked_alerts": 0,
+     "props_changed": 0,
+     "changes": [],
+     "status_moves": [
+      "Isaac Okoro (CHI) BENCH->STARTING",
+      "Caleb Wilson (CHI) STARTING->BENCH"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "BOS",
+       "CHI"
+      ],
+      "n_injuries": 2,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   }
   }
  },
  "alerts": {

@@ -168688,7 +168688,33 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-31T00:41:53.625763+00:00",
+    "changes": [],
+    "alerts": 0,
+    "props_changed": 0,
+    "confirmed_teams": [
+     "BOS",
+     "CHI"
+    ],
+    "moves": [
+     {
+      "team": "CHI",
+      "player": "Isaac Okoro",
+      "event_id": "401910222",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "CHI",
+      "player": "Caleb Wilson",
+      "event_id": "401910222",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }
