@@ -32030,6 +32030,115 @@
     "error": "HTTP 500",
     "at": "2026-12-31T02:42:36.235916+00:00"
    }
+  },
+  "2026-12-30|wave_1900|grade_clv": {
+   "date": "2026-12-30",
+   "wave_id": "wave_1900",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2026-12-31T03:32:44.563820+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_1900",
+    "graded": 18,
+    "parlays_graded": 0,
+    "grades": {
+     "WIN": 6,
+     "LOSS": 5
+    },
+    "not_final": [],
+    "mean_clv_prob": -0.0463,
+    "held_graded": 7,
+    "live_counts": {
+     "n": 922,
+     "open": 3,
+     "closed": 30,
+     "graded": 889,
+     "held": 204,
+     "held_graded": 197
+    },
+    "hybrid": {
+     "shadow_graded": 39,
+     "record": {
+      "clvN": 44,
+      "clvMean": -0.0276,
+      "beatClose": 0.1591,
+      "n": 47,
+      "open": 32,
+      "graded": 15,
+      "wins": 9,
+      "losses": 4,
+      "pushes": 0,
+      "voids": 2,
+      "hitRate": 0.6923,
+      "units": 3.53,
+      "roi": 0.2712
+     },
+     "guarded_record": {
+      "DIAMOND_HYBRID": {
+       "clvN": 5,
+       "clvMean": -0.0396,
+       "beatClose": 0.2,
+       "n": 129,
+       "open": 1,
+       "graded": 128,
+       "wins": 70,
+       "losses": 58,
+       "pushes": 0,
+       "voids": 0,
+       "hitRate": 0.5469,
+       "units": 4.31,
+       "roi": 0.0337
+      },
+      "STRONG_CONFLUENCE": {
+       "clvN": 55,
+       "clvMean": -0.0099,
+       "beatClose": 0.3636,
+       "n": 694,
+       "open": 35,
+       "graded": 659,
+       "wins": 347,
+       "losses": 306,
+       "pushes": 0,
+       "voids": 6,
+       "hitRate": 0.5314,
+       "units": 4.44,
+       "roi": 0.0068
+      }
+     }
+    },
+    "risk_shadow": {
+     "settled": 11,
+     "summary": "Uncapped Core Quant: 773 picks, ROI -4.2%, max DD 54.9% | Risk-Guarded Shadow: 191 picks, ROI -5.1%, max DD 10.1% (THROTTLED, DD 9.4%)",
+     "uncapped": {
+      "picks": 773,
+      "roi": -0.0421,
+      "max_drawdown_pct": 0.5495,
+      "equity": 558.98
+     },
+     "shadow": {
+      "picks": 191,
+      "roi": -0.0505,
+      "max_drawdown_pct": 0.1006,
+      "equity": 933.75,
+      "paper_pnl": 0.0
+     },
+     "regime": "THROTTLED",
+     "drawdown_pct": 0.0939
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 11,
+    "n_shadow": 47,
+    "error": "HTTP 500",
+    "at": "2026-12-31T03:32:44.563820+00:00"
+   }
   }
  },
  "alerts": {
