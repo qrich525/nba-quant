@@ -24468,6 +24468,35 @@
    "equity_after": null,
    "regime_after": null,
    "settled_at": null
+  },
+  "b561197b734f5587": {
+   "risk_shadow_eligible": false,
+   "risk_shadow_stake": 0.0,
+   "risk_shadow_blocked_reason": "throttle_min_edge",
+   "risk_shadow_regime": "THROTTLED",
+   "risk_shadow_paper_stake": 0.0,
+   "entry_id": "b561197b734f5587",
+   "slate_date": "2026-12-31",
+   "wave_id": "tip_1300",
+   "event_id": "401910226",
+   "game_label": "SAS @ CHA",
+   "market": "player_threes",
+   "player": "Julian Champagnie",
+   "team": "SAS",
+   "selection": "under",
+   "line": 2.5,
+   "edge": 0.04823073001979683,
+   "entry_decimal": 1.7751937984496124,
+   "main_stake": 15.0,
+   "placed_at": "2026-12-31T17:27:32.240389+00:00",
+   "settled": false,
+   "grade": null,
+   "main_pnl": null,
+   "shadow_pnl": null,
+   "paper_pnl": null,
+   "equity_after": null,
+   "regime_after": null,
+   "settled_at": null
   }
  }
 }
