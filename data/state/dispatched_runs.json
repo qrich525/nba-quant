@@ -33074,6 +33074,131 @@
     "error": "HTTP 500",
     "at": "2026-12-31T19:42:13.199116+00:00"
    }
+  },
+  "2026-12-31|tip_1600|pretip_delta": {
+   "date": "2026-12-31",
+   "wave_id": "tip_1600",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-31T20:27:05.474161+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_1600",
+    "games": 1,
+    "offers": 842,
+    "gate": "WARN",
+    "guarded": [
+     "401910230",
+     "401910231",
+     "401910232",
+     "401910234"
+    ],
+    "questionable": [
+     "Walker Kessler (LAL) QUESTIONABLE",
+     "Michael Porter Jr. (NOP) QUESTIONABLE",
+     "Jalen Brunson (NYK) QUESTIONABLE"
+    ],
+    "staked": 0,
+    "stake_total": 0.0,
+    "parlays": 0,
+    "ledger_new": 0,
+    "ledger_dup": 0,
+    "ledger_held": 0,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.3041,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 11518,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 210,
+     "tiers": {
+      "WATCH_LOW": 210
+     },
+     "shadow_new": 5,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 0,
+     "taken": 0,
+     "shadow_stake": 0,
+     "main_stake": 0,
+     "blocked": {},
+     "regime": "THROTTLED",
+     "drawdown_pct": 0.083502
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "DEN",
+      "MIN"
+     ],
+     "sources": {
+      "DEN": "espn_depth",
+      "MIN": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 22,
+     "tracked": 3,
+     "spot_starts": 1
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 0,
+     "qualifying": 0,
+     "new": [],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 79,
+    "n_shadow": 54,
+    "error": "HTTP 500",
+    "at": "2026-12-31T20:27:05.474161+00:00"
+   }
   }
  },
  "alerts": {
