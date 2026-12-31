@@ -31733,6 +31733,98 @@
     "error": "HTTP 500",
     "at": "2026-12-31T01:27:24.344349+00:00"
    }
+  },
+  "2026-12-30|tip_2100|lineup_close": {
+   "date": "2026-12-30",
+   "wave_id": "tip_2100",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-31T01:42:18.214537+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2100",
+    "closed": 24,
+    "no_quote": 3,
+    "mean_clv_prob": -0.0355,
+    "methods": {
+     "exact_line": 16,
+     "line_shift_normal": 8,
+     "no_close_quote": 3
+    },
+    "prop_events": 2,
+    "credits_used": 38,
+    "credits_remaining": 11880,
+    "shadow_close": {
+     "closed": 37,
+     "no_quote": 1,
+     "mean_clv_prob": -0.0187
+    },
+    "mins_to_tip": 17.7,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2100|pretip_delta",
+     "confirmed_teams": [
+      "NYK",
+      "PHI",
+      "PHX",
+      "UTA"
+     ],
+     "new_confirmed": [
+      "NYK",
+      "PHI",
+      "PHX",
+      "UTA"
+     ],
+     "official_sources": {
+      "PHX": "thescore",
+      "PHI": "thescore",
+      "UTA": "thescore",
+      "NYK": "thescore"
+     },
+     "tier_changes": 2,
+     "tracked_alerts": 0,
+     "props_changed": 69,
+     "changes": [
+      "Jordan Goodwin (PHX) SPOT_START->ROTATION",
+      "Svi Mykhailiuk (UTA) SPOT_START->SPOT_START"
+     ],
+     "status_moves": [
+      "Jordan Goodwin (PHX) STARTING->BENCH",
+      "Ryan Dunn (PHX) BENCH->STARTING",
+      "Kyle Filipowski (UTA) STARTING->BENCH",
+      "Ace Bailey (UTA) BENCH->STARTING"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "NYK",
+       "PHI",
+       "PHX",
+       "UTA"
+      ],
+      "n_injuries": 13,
+      "matched_games": 2,
+      "requests": 8,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 105,
+    "n_shadow": 47,
+    "error": "HTTP 500",
+    "at": "2026-12-31T01:42:18.214537+00:00"
+   }
   }
  },
  "alerts": {
