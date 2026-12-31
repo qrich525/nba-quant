@@ -151725,7 +151725,56 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-31T20:42:27.906234+00:00",
+    "changes": [
+     {
+      "team": "DEN",
+      "player": "Kris Dunn",
+      "event_id": "401910230",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Hachimura, Brazile, Jones OUT \u00b7 +0.6 PTS split \u00b7 +2.1 MIN",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "MIN",
+      "player": "Cody Williams",
+      "event_id": "401910230",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10 \u00b7 Kuminga, Hyland, Shannon, Clark OUT \u00b7 +2.0 PTS split \u00b7 +13.8 MIN",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Kuminga, Hyland, Shannon, Clark OUT \u00b7 +2.0 PTS split \u00b7 +13.8 MIN",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 1,
+    "props_changed": 79,
+    "confirmed_teams": [
+     "DEN",
+     "MIN"
+    ],
+    "moves": [
+     {
+      "team": "DEN",
+      "player": "Kris Dunn",
+      "event_id": "401910230",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "DEN",
+      "player": "Marvin Bagley III",
+      "event_id": "401910230",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }

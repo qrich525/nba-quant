@@ -4,12 +4,6 @@
  "valid_until": "2027-01-01T15:30:00Z",
  "windows": [
   {
-   "key": "2026-12-31|tip_1600|lineup_close",
-   "mode": "lineup_close",
-   "start": "2026-12-31T20:40:00Z",
-   "end": "2026-12-31T20:59:00Z"
-  },
-  {
    "key": "2026-12-31|slate|afternoon_refresh",
    "mode": "afternoon_refresh",
    "start": "2026-12-31T21:00:00Z",
