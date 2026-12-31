@@ -32966,6 +32966,114 @@
     "error": "HTTP 500",
     "at": "2026-12-31T19:27:14.059486+00:00"
    }
+  },
+  "2026-12-31|tip_1500|lineup_close": {
+   "date": "2026-12-31",
+   "wave_id": "tip_1500",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-31T19:42:13.199116+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1500",
+    "closed": 31,
+    "no_quote": 0,
+    "mean_clv_prob": -0.0012,
+    "methods": {
+     "exact_line": 30,
+     "line_shift_normal": 1
+    },
+    "prop_events": 3,
+    "credits_used": 50,
+    "credits_remaining": 11540,
+    "shadow_close": {
+     "closed": 31,
+     "no_quote": 0,
+     "mean_clv_prob": -0.0025
+    },
+    "mins_to_tip": 17.8,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1500|pretip_delta",
+     "confirmed_teams": [
+      "ATL",
+      "CLE",
+      "IND",
+      "LAC",
+      "MIL",
+      "ORL"
+     ],
+     "new_confirmed": [
+      "ATL",
+      "CLE",
+      "IND",
+      "LAC",
+      "MIL",
+      "ORL"
+     ],
+     "official_sources": {
+      "ATL": "thescore",
+      "MIL": "thescore",
+      "CLE": "thescore",
+      "LAC": "thescore",
+      "IND": "thescore",
+      "ORL": "thescore"
+     },
+     "tier_changes": 10,
+     "tracked_alerts": 1,
+     "props_changed": 32,
+     "changes": [
+      "Zuby Ejiofor (ATL) SPOT_START->ROLE_BUMP",
+      "AJ Green (MIL) SPOT_START->SPOT_START",
+      "Ousmane Dieng (MIL) SPOT_START->ROLE_BUMP",
+      "Brook Lopez (LAC) ROLE_BUMP->ROLE_BUMP",
+      "Aaron Gordon (LAC) ROLE_BUMP->ROLE_BUMP",
+      "Brandon Ingram (LAC) ROLE_BUMP->STARTER",
+      "Max Strus (LAC) SPOT_START->ROTATION",
+      "Kobe Sanders (LAC) ROLE_BUMP->ROLE_BUMP",
+      "Keaton Wagler (LAC) SPOT_START->ROLE_BUMP",
+      "Kelly Oubre Jr. (IND) SPOT_START->SPOT_START"
+     ],
+     "status_moves": [
+      "Luguentz Dort (ATL) BENCH->STARTING",
+      "Zuby Ejiofor (ATL) STARTING->BENCH",
+      "Pete Nance (MIL) BENCH->STARTING",
+      "Ousmane Dieng (MIL) STARTING->BENCH",
+      "Jalen Pickett (LAC) STARTING->BENCH"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "ATL",
+       "CLE",
+       "IND",
+       "LAC",
+       "MIL",
+       "ORL"
+      ],
+      "n_injuries": 25,
+      "matched_games": 3,
+      "requests": 11,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 159,
+    "n_shadow": 54,
+    "error": "HTTP 500",
+    "at": "2026-12-31T19:42:13.199116+00:00"
+   }
   }
  },
  "alerts": {
@@ -34129,6 +34237,14 @@
    "attempts": 1,
    "sent_at": "2026-12-31T19:28:17+00:00",
    "updated_at": "2026-12-31T19:28:17+00:00"
+  },
+  "2026-12-31|tip_1500|role_update": {
+   "status": "sent",
+   "kind": "role_update",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-31T19:42:23+00:00",
+   "updated_at": "2026-12-31T19:42:23+00:00"
   }
  },
  "clv_milestones_notified": [
