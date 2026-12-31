@@ -32826,6 +32826,146 @@
     "error": "HTTP 500",
     "at": "2026-12-31T17:41:53.599235+00:00"
    }
+  },
+  "2026-12-31|tip_1500|pretip_delta": {
+   "date": "2026-12-31",
+   "wave_id": "tip_1500",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2026-12-31T19:27:14.059486+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_1500",
+    "games": 3,
+    "offers": 2381,
+    "gate": "WARN",
+    "guarded": [
+     "401910230",
+     "401910231",
+     "401910232"
+    ],
+    "questionable": [
+     "Walker Kessler (LAL) QUESTIONABLE",
+     "Michael Porter Jr. (NOP) QUESTIONABLE"
+    ],
+    "staked": 22,
+    "stake_total": 320.42,
+    "parlays": 0,
+    "ledger_new": 10,
+    "ledger_dup": 12,
+    "ledger_held": 3,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.7578,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 11590,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 1,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 630,
+     "tiers": {
+      "WATCH_LOW": 496,
+      "MODEL_ONLY": 109,
+      "STRONG_CONFLUENCE": 25
+     },
+     "shadow_new": 7,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 10,
+     "taken": 1,
+     "shadow_stake": 3.75,
+     "main_stake": 146.21,
+     "blocked": {
+      "player_cap": 4,
+      "game_cap": 3,
+      "throttle_min_edge": 2
+     },
+     "regime": "THROTTLED",
+     "drawdown_pct": 0.083502
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "ATL",
+      "CLE",
+      "IND",
+      "LAC",
+      "MIL",
+      "ORL"
+     ],
+     "sources": {
+      "ATL": "espn_depth",
+      "CLE": "espn_depth",
+      "IND": "espn_depth",
+      "LAC": "espn_depth",
+      "MIL": "espn_depth",
+      "ORL": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 71,
+     "tracked": 11,
+     "spot_starts": 8
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 11,
+     "qualifying": 8,
+     "new": [
+      "Brandon Ingram Under 18.5 Points"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 159,
+    "n_shadow": 54,
+    "error": "HTTP 500",
+    "at": "2026-12-31T19:27:14.059486+00:00"
+   }
   }
  },
  "alerts": {
@@ -33981,6 +34121,14 @@
    "attempts": 1,
    "sent_at": "2026-12-31T16:03:51+00:00",
    "updated_at": "2026-12-31T16:03:51+00:00"
+  },
+  "2026-12-31|tip_1500|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2026-12-31T19:28:17+00:00",
+   "updated_at": "2026-12-31T19:28:17+00:00"
   }
  },
  "clv_milestones_notified": [
