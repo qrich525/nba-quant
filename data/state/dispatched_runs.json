@@ -31949,6 +31949,87 @@
     "error": "HTTP 500",
     "at": "2026-12-31T02:26:55.804295+00:00"
    }
+  },
+  "2026-12-30|tip_2200|lineup_close": {
+   "date": "2026-12-30",
+   "wave_id": "tip_2200",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-31T02:42:36.235916+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_2200",
+    "closed": 0,
+    "no_quote": 0,
+    "mean_clv_prob": null,
+    "methods": {},
+    "prop_events": 1,
+    "credits_used": 22,
+    "credits_remaining": 11836,
+    "shadow_close": {
+     "closed": 21,
+     "no_quote": 0,
+     "mean_clv_prob": -0.0221
+    },
+    "mins_to_tip": 17.4,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_2200|pretip_delta",
+     "confirmed_teams": [
+      "GSW",
+      "HOU"
+     ],
+     "new_confirmed": [
+      "GSW",
+      "HOU"
+     ],
+     "official_sources": {
+      "GSW": "thescore",
+      "HOU": "thescore"
+     },
+     "tier_changes": 3,
+     "tracked_alerts": 0,
+     "props_changed": 60,
+     "changes": [
+      "Brandon Williams (GSW) SPOT_START->ROLE_BUMP",
+      "Marcus Smart (HOU) SPOT_START->SPOT_START",
+      "Reed Sheppard (HOU) ROLE_BUMP->SPOT_START"
+     ],
+     "status_moves": [
+      "Brandon Williams (GSW) STARTING->BENCH",
+      "Malevy Leons (GSW) BENCH->STARTING",
+      "Bogdan Bogdanovic (HOU) STARTING->BENCH",
+      "Reed Sheppard (HOU) BENCH->STARTING"
+     ],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "GSW",
+       "HOU"
+      ],
+      "n_injuries": 12,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 60,
+    "n_shadow": 47,
+    "error": "HTTP 500",
+    "at": "2026-12-31T02:42:36.235916+00:00"
+   }
   }
  },
  "alerts": {

@@ -178297,7 +178297,81 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-31T02:42:36.235916+00:00",
+    "changes": [
+     {
+      "team": "GSW",
+      "player": "Brandon Williams",
+      "event_id": "401910225",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 Curry, Green, Melton, Payton OUT \u00b7 +3.2 PTS split",
+      "new_text": "Curry, Green, Melton, Payton OUT \u00b7 +3.2 PTS split",
+      "reason": "usual rotation; +0.1 min / +8.4 USG% with Stephen Curry, Draymond Green, De'Anthony Melton, Gary Payton II OUT",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "HOU",
+      "player": "Marcus Smart",
+      "event_id": "401910225",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10 \u00b7 Durant, VanVleet, Eason OUT \u00b7 +1.5 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Durant, VanVleet, Eason OUT \u00b7 +1.5 PTS split",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "HOU",
+      "player": "Reed Sheppard",
+      "event_id": "401910225",
+      "old_tier": "ROLE_BUMP",
+      "new_tier": "SPOT_START",
+      "old_text": "Durant, VanVleet, Eason OUT \u00b7 +1.9 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 Durant, VanVleet, Eason OUT \u00b7 +1.9 PTS split",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 60,
+    "confirmed_teams": [
+     "GSW",
+     "HOU"
+    ],
+    "moves": [
+     {
+      "team": "GSW",
+      "player": "Brandon Williams",
+      "event_id": "401910225",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "GSW",
+      "player": "Malevy Leons",
+      "event_id": "401910225",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "HOU",
+      "player": "Bogdan Bogdanovic",
+      "event_id": "401910225",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "HOU",
+      "player": "Reed Sheppard",
+      "event_id": "401910225",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
