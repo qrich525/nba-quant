@@ -165203,7 +165203,63 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2026-12-31T00:12:30.512759+00:00",
+    "changes": [
+     {
+      "team": "TOR",
+      "player": "Jamal Shead",
+      "event_id": "401910221",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 4/10 L10 \u00b7 Quickley, Barnes OUT \u00b7 +1.6 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10 \u00b7 Quickley, Barnes OUT \u00b7 +1.6 PTS split",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "TOR",
+      "player": "Ja'Kobe Walter",
+      "event_id": "401910221",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 4/10 L10 \u00b7 Quickley, Barnes OUT \u00b7 +2.5 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 4/10 L10 \u00b7 Quickley, Barnes OUT \u00b7 +2.5 PTS split",
+      "reason": "started 40% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "WAS",
+      "player": "Bilal Coulibaly",
+      "event_id": "401910221",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10 \u00b7 George, Riley OUT \u00b7 +0.6 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 George, Riley OUT \u00b7 +0.6 PTS split",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "WAS",
+      "player": "Tre Johnson",
+      "event_id": "401910221",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 George, Riley OUT \u00b7 +0.9 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 0/10 L10 \u00b7 George, Riley OUT \u00b7 +0.9 PTS split",
+      "reason": "started 0% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 82,
+    "confirmed_teams": [
+     "TOR",
+     "WAS"
+    ],
+    "moves": []
+   }
   }
  }
 }

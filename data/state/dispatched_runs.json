@@ -31318,6 +31318,86 @@
     "error": "HTTP 500",
     "at": "2026-12-30T23:57:12.263606+00:00"
    }
+  },
+  "2026-12-30|tip_1930|lineup_close": {
+   "date": "2026-12-30",
+   "wave_id": "tip_1930",
+   "mode": "lineup_close",
+   "status": "ok",
+   "dispatched_at": "2026-12-31T00:12:30.512759+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "lineup_close",
+    "wave_id": "tip_1930",
+    "closed": 11,
+    "no_quote": 0,
+    "mean_clv_prob": -0.0463,
+    "methods": {
+     "exact_line": 6,
+     "line_shift_normal": 5
+    },
+    "prop_events": 1,
+    "credits_used": 22,
+    "credits_remaining": 11994,
+    "shadow_close": {
+     "closed": 30,
+     "no_quote": 0,
+     "mean_clv_prob": -0.0268
+    },
+    "mins_to_tip": 17.5,
+    "role_refresh": {
+     "status": "ok",
+     "odds_credits": 0,
+     "snapshot": "tip_1930|pretip_delta",
+     "confirmed_teams": [
+      "TOR",
+      "WAS"
+     ],
+     "new_confirmed": [
+      "TOR",
+      "WAS"
+     ],
+     "official_sources": {
+      "TOR": "thescore",
+      "WAS": "thescore"
+     },
+     "tier_changes": 4,
+     "tracked_alerts": 0,
+     "props_changed": 82,
+     "changes": [
+      "Jamal Shead (TOR) SPOT_START->SPOT_START",
+      "Ja'Kobe Walter (TOR) SPOT_START->SPOT_START",
+      "Bilal Coulibaly (WAS) SPOT_START->SPOT_START",
+      "Tre Johnson (WAS) SPOT_START->SPOT_START"
+     ],
+     "status_moves": [],
+     "injuries": "fresh",
+     "thescore": {
+      "starters": [
+       "TOR",
+       "WAS"
+      ],
+      "n_injuries": 13,
+      "matched_games": 1,
+      "requests": 5,
+      "errors": []
+     },
+     "lineup_errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "error",
+    "http_status": 500,
+    "attempts": 4,
+    "n_props": 82,
+    "n_shadow": 38,
+    "error": "HTTP 500",
+    "at": "2026-12-31T00:12:30.512759+00:00"
+   }
   }
  },
  "alerts": {
