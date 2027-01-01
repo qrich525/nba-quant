@@ -196,6 +196,7 @@ jobs:
           [ -f data/state/lineup_roles.json ] && paths+=(data/state/lineup_roles.json)
           [ -f data/state/morning_slate.json ] && paths+=(data/state/morning_slate.json)
           [ -f data/state/due_windows.json ] && paths+=(data/state/due_windows.json)
+          [ -f data/state/readiness.json ] && paths+=(data/state/readiness.json)
           if [ ${#paths[@]} -eq 0 ]; then echo "no state files"; exit 0; fi
           git add -f "${paths[@]}"
           if git diff --cached --quiet; then echo "state unchanged"; exit 0; fi

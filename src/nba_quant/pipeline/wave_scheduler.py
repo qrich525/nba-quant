@@ -116,6 +116,8 @@ MORNING_PATH = STATE_DIR / "morning_slate.json"
 WINDOWS_PATH = STATE_DIR / "due_windows.json"   # read by the Cloudflare Worker: dispatch only inside a window
 WAVE_GAP = timedelta(minutes=45)
 SLATE_ID = "slate"                             # unit id of the once-a-day morning_slate run
+READINESS_NAME = "readiness.json"
+READINESS_WEEKDAY = 0                      # the daily recap after Monday's slate carries the weekly readiness report
 MODES = ("morning_slate", "afternoon_refresh", "pretip_delta", "lineup_close", "grade_clv")   # --mode auto
 LEGACY_MODES = ("full_slate", "closing_snapshot", "tipoff_close")          # manual --mode only
 ALL_MODES = MODES + LEGACY_MODES
@@ -1469,6 +1471,7 @@ def run_grade_clv(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
         if n_par:
             lg.save_parlays(pled, parlay_ledger_path(ctx))
     shadow_res = _grade_hybrid(ctx, games, wave_ids, finals)
+    readiness = _update_readiness(ctx, led)
     risk_shadow = _risk_shadow_settle(ctx, led)
     html = _rerender_clv(ctx, led)
     w = led[led["event_id"].astype(str).isin(wave_ids) & (led["status"] == "graded")]
@@ -1485,8 +1488,28 @@ def run_grade_clv(ctx: RunContext, games: pd.DataFrame, wave: dict) -> dict:
             if len(w) and pd.to_numeric(w["clv_prob"], errors="coerce").notna().any() else None,
             "held_graded": int((lg.is_held(led) & led["event_id"].astype(str).isin(wave_ids)
                                 & led["graded_at"].notna()).sum()) if len(led) else 0,
-            "live_counts": lg.ledger_counts(led), "hybrid": shadow_res, "risk_shadow": risk_shadow, "html": str(html) if html else None,
+            "live_counts": lg.ledger_counts(led), "hybrid": shadow_res, "readiness": readiness,
+            "risk_shadow": risk_shadow, "html": str(html) if html else None,
             "export_data": {"props": export_props}}
+
+
+def readiness_path(ctx: RunContext) -> Path:
+    """The auto-bet readiness report lives next to the dispatch state (``data/state/readiness.json``)."""
+    return Path(ctx.state_path).parent / READINESS_NAME
+
+
+def _update_readiness(ctx: RunContext, led: pd.DataFrame) -> dict | None:
+    """Re-score every pick type against the readiness gates and save the report. Never raises;
+    never touches a stake."""
+    try:
+        from nba_quant.pricing import readiness as rd
+        shadow = hl.load_shadow(hybrid_ledger_path(ctx))
+        rep = rd.readiness_report(shadow, led, asof=ctx.day.strftime("%Y-%m-%d"))
+        rd.save_report(rep, readiness_path(ctx))
+        return {k: {"ready": v["ready"], "passed": v["passed"], "decided": v["decided"]} for k, v in rep["types"].items()}
+    except Exception as e:  # noqa: BLE001 - the report never fails a pipeline run
+        logger.error("readiness report failed: %s: %s", type(e).__name__, e)
+        return {"error": type(e).__name__}
 
 
 def _grade_hybrid(ctx: RunContext, games: pd.DataFrame, wave_ids, finals: dict) -> dict | None:
@@ -1604,12 +1627,26 @@ def send_alerts(ctx: RunContext, state: DispatchState, res: dict, waves: pd.Data
             # one-time review callout: milestones (75 / 150 / 300) crossed and not yet announced
             data["milestones_new"] = cm.new_milestones(data["live_graded"], state.clv_milestones_notified)
             msgs = tg.format_grade_recap(data, ctx.telegram.dashboard_url)
+            if ctx.day.weekday() == READINESS_WEEKDAY:
+                msgs = msgs + _readiness_messages(ctx)
             meta = {"clv_milestones": data["milestones_new"]} if data["milestones_new"] else None
             return tg.deliver(key, "grade_clv", msgs, state=state, meta=meta, **kw)
     except Exception as e:  # noqa: BLE001 - alerts never fail a pipeline run
         logger.error("alert for %s %s failed: %s", res.get("wave_id"), res.get("mode"), type(e).__name__)
         return {"alert": "error", "error": type(e).__name__}
     return None
+
+
+def _readiness_messages(ctx: RunContext) -> list[str]:
+    """The weekly readiness report as Telegram messages ([] when there is no report yet)."""
+    path = readiness_path(ctx)
+    if not path.exists():
+        return []
+    from nba_quant.pricing import readiness as rd
+    rep = json.loads(path.read_text(encoding="utf-8"))
+    lines = rd.format_lines(rep)
+    head = f"🧭 <b>{tg.esc(lines[0])}</b>"
+    return tg.pack_messages(tg.list_blocks(head, [tg.esc(x) for x in lines[1:]]))
 
 
 def dispatch(ctx: RunContext, mode: str, wave_id: str | None = None, *, games: pd.DataFrame | None = None,
