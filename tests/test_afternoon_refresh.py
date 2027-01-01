@@ -8,6 +8,7 @@ from dataclasses import replace
 import pandas as pd
 import pytest
 
+from nba_quant.export import prop_tracker_sync as pts
 from nba_quant.pipeline import ledger as lg
 from nba_quant.pipeline import lineup_refresh as lr
 from nba_quant.pipeline import wave_scheduler as ws
@@ -112,17 +113,91 @@ def test_no_credits_spent_while_prop_tracker_is_down(tmp_path, pulls):
     assert len(pulls) == 2
 
 
-def test_exported_rows_show_logged_stakes_without_rebooking_them():
-    row = {"eventId": "e1", "market": "player_points", "player": "Jalen Brunson", "selection": "over", "line": 24.5,
-           "american": 105, "stake": 4.0}
-    eid = lg.entry_id("2026-11-27", "e1", "player_points", "Jalen Brunson", "over", 24.5)
-    led = pd.DataFrame([{"entry_id": eid, "slate_date": "2026-11-27", "event_id": "e1", "market": "player_points",
-                         "player": "Jalen Brunson", "selection": "over", "line": 24.5, "stake": 10.0,
-                         "status": "OPEN", "american": -110}])
-    led = pd.concat([lg.empty_ledger(), led], ignore_index=True)
-    same, dropped, moved, new = ws.keep_logged_bets(
-        [row, {**row, "stake": 0.0}, {**row, "line": 25.5}, {**row, "player": "Josh Hart"}], led, "2026-11-27")
-    assert (same["stake"], same["entryId"], same["american"]) == (10.0, eid, 105)
-    assert dropped["stake"] == 10.0                                 # the bet stands though the edge is gone
-    assert moved["stake"] == new["stake"] == 0.0
-    assert not any(r["ledgerCommitted"] for r in (same, dropped, moved, new))
+D = "2026-12-14"
+
+
+def _scored(line, sel="over", american=105, edge=0.03, **kw):
+    return {"event_id": "e1", "market": "player_points", "market_type": "prop", "player": "Jalen Brunson",
+            "team": "NYK", "selection": sel, "line": line, "stake": 0.0, "best_book": "FanDuel",
+            "best_american": american, "best_decimal": 2.05, "novig_p": 0.5, "model_p": 0.53, "edge": edge,
+            "hybrid_score": 71.0, "matchup_grade": "A", **kw}
+
+
+def _booked():
+    led, n, _ = lg.log_entries(None, pd.DataFrame([{**_scored(24.5, american=-110, edge=0.06), "stake": 10.0}]),
+                               slate_date=D, wave_id="tip_1900", event_ids=["e1"], placed_at=et(12, 0),
+                               odds_source="live")
+    assert n == 1
+    return led, led.iloc[0]["entry_id"]
+
+
+def _export(rows, fn=ws.refresh_export, min_score=50.0):
+    led, eid = _booked()
+    scored = pd.DataFrame(rows)
+    out = fn(pts.select_props(scored, min_score=min_score), scored, led, D)
+    mine = [r for r in out if r["entryId"] == eid]
+    assert len(mine) == 1 and mine[0]["stake"] == 10.0 and mine[0]["ledgerCommitted"] is False
+    return mine[0], [r for r in out if r["entryId"] != eid]
+
+
+def _as_booked(r):
+    return (r["line"], r["american"], r["selection"], r["edge"]) == (24.5, -110, "over", 0.06)
+
+
+def test_same_line_with_an_edge_shows_the_new_price_and_the_logged_stake():
+    r, rest = _export([_scored(24.5)])
+    assert (r["line"], r["american"], r["edge"]) == (24.5, 105, 0.03) and "bookedNote" not in r and rest == []
+
+
+def test_moved_line_keeps_the_booked_row_next_to_the_new_line():
+    r, (new,) = _export([_scored(25.5, american=-112)])
+    assert _as_booked(r) and r["roleBumpText"] == "BOOKED 24.5 (-110) · line now 25.5 (-112)"
+    assert (r["hybridScore"], r["matchupGrade"]) == (71.0, "A")
+    assert (new["line"], new["stake"]) == (25.5, 0.0)
+
+
+def test_flipped_lean_keeps_the_booked_row():
+    # our side scores too low to be exported any more; only the other side is
+    r, (other,) = _export([_scored(24.5, american=-104, edge=-0.02, hybrid_score=20.0),
+                           _scored(24.5, sel="under", american=-136)])
+    assert _as_booked(r) and r["roleBumpText"] == \
+        "BOOKED 24.5 (-110) · now -104, model no longer likes this side"
+    assert other["selection"] == "under" and other["stake"] == 0.0
+
+
+def test_guarded_game_or_missing_price_keeps_the_booked_row():
+    r, _ = _export([_scored(24.5, guarded=True, guard_reason="LINEUP GUARD: Brunson OUT")])
+    assert _as_booked(r) and r["status"] == "GUARDED"
+    assert r["roleBumpText"] == "BOOKED 24.5 (-110) · game now guarded, no new bets: Brunson OUT"
+    r, _ = _export([_scored(8.5, market="player_rebounds")])
+    assert _as_booked(r) and r["roleBumpText"] == "BOOKED 24.5 (-110) · no current price"
+
+
+def test_pretip_export_keeps_booked_rows_too():
+    def pretip(props, scored, led, d):
+        return ws.keep_booked_picks(ws.reconcile_export(props, led, d), scored, led, d)
+    r, _ = _export([_scored(25.5, american=-112)], fn=pretip)
+    assert _as_booked(r)
+    # a pick this run staked itself is still committed at reconcile_export's word
+    led, eid = _booked()
+    scored = pd.DataFrame([{**_scored(24.5), "stake": 12.0}])
+    (row,) = pretip(pts.select_props(scored), scored, led, D)
+    assert (row["entryId"], row["stake"], row["ledgerCommitted"]) == (eid, 12.0, True)
+
+
+def test_games_the_payload_does_not_cover_are_left_alone():
+    led, _ = _booked()
+    scored = pd.DataFrame([_scored(24.5, event_id="e2")])
+    assert [r["eventId"] for r in ws.refresh_export(pts.select_props(scored), scored, led, D)] == ["e2"]
+    assert ws.refresh_export([], scored, led, D) == []
+    held = led.assign(status=lg.HELD, stake=0.0)
+    scored = pd.DataFrame([_scored(25.5)])
+    assert len(ws.refresh_export(pts.select_props(scored), scored, held, D)) == 1       # a $0 hold is not a pick
+
+
+def test_role_refresh_keeps_the_booked_note():
+    note = "BOOKED 24.5 (-110) · line now 25.5 (-112)"
+    row = {"roleBumpText": note, "bookedNote": note}
+    assert lr.with_booked_note(row, "Hart OUT") == f"{note} · Hart OUT"
+    assert lr.with_booked_note(row, "") == note
+    assert lr.with_booked_note({"roleBumpText": "x"}, None) is None

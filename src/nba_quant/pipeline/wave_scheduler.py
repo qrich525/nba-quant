@@ -682,22 +682,86 @@ def reconcile_export(props: list[dict], led: pd.DataFrame, date_s: str) -> list[
     return out
 
 
-def keep_logged_bets(props: list[dict], led: pd.DataFrame, date_s: str) -> list[dict]:
-    """``afternoon_refresh`` export rows: the new price for display only. A row whose pick is already a
-    live ledger bet shows the stake that was logged, whatever today's edge now is. No row is marked
-    ``ledgerCommitted``, so Prop Tracker leaves the booked bet at the price it was logged at."""
+def _am(v) -> str:
+    return f"{int(v):+d}" if v else "no price"
+
+
+def _booked_note(bet: dict, same: dict | None, moved: dict | None) -> str:
+    """Why a booked pick is shown as it was booked: the line moved, the lean changed, or there is no price."""
+    was = f"BOOKED {bet['line']:g} ({_am(bet['american'])})"
+    if same is not None and same["status"] == "GUARDED":
+        why = str(same["roleBumpText"] or "").replace("GUARDED, $0 stake", "game now guarded, no new bets")
+        return f"{was} · {why}"
+    if same is not None and same["american"]:
+        return f"{was} · now {_am(same['american'])}, model no longer likes this side"
+    if moved is not None:
+        return f"{was} · line now {moved['line']:g} ({_am(moved['american'])})"
+    return f"{was} · no current price"
+
+
+def keep_booked_picks(props: list[dict], scored: pd.DataFrame | None, led: pd.DataFrame, date_s: str) -> list[dict]:
+    """Keep every open ledger prop on Prop Tracker's slate list (it deletes what a game's payload leaves out).
+
+    Same line and still an edge: the current price, with the stake that was logged. Otherwise (the line moved,
+    the edge is gone, the game is guarded, no price): the pick exactly as booked, and ``bookedNote`` /
+    ``roleBumpText`` say what changed. Rows set here are never ``ledgerCommitted``, so Prop Tracker leaves the
+    booked bet alone. Only games already in ``props`` are touched: a game with no row is not pruned over there."""
+    from nba_quant.export.prop_tracker_sync import prop_row
     live = lg.live_entries(led) if led is not None and len(led) else None
-    day = live[live["slate_date"].astype(str) == date_s] if live is not None else None
-    stakes = dict(zip(day["entry_id"].astype(str), pd.to_numeric(day["stake"], errors="coerce").fillna(0.0))) \
-        if day is not None else {}
-    out = []
-    for r in reconcile_export(props, led, date_s):
-        eid = r.get("entryId") or lg.entry_id(date_s, r.get("eventId"), r.get("market"), r.get("player"),
-                                              r.get("selection"), r.get("line"))
-        if eid in stakes:
-            r = {**r, "entryId": eid, "stake": float(stakes[eid])}
-        out.append({**r, "ledgerCommitted": False})
+    if not props or live is None or not len(live):
+        return props
+    games = {str(r.get("eventId")) for r in props}
+    bets = live[(live["slate_date"].astype(str) == date_s) & (live["market_type"] == "prop")
+                & (live["status"].astype(str).str.lower() == "open") & live["event_id"].astype(str).isin(games)]
+
+    def ids(r: dict) -> tuple[str, str]:
+        key = (date_s, r.get("eventId"), r.get("market"), r.get("player"), r.get("selection"))
+        return lg.entry_id(*key, r.get("line")), lg.pick_ident(*key)
+
+    sent = {(r.get("entryId") or ids(r)[0]): i for i, r in enumerate(props)}
+    same, lines = {}, {}                     # every current price, also of rows too low-scored to be exported
+    picks = {lg.pick_ident(date_s, b["event_id"], b["market"], b["player"], b["selection"])
+             for b in bets.to_dict(orient="records")}
+    for r in (scored.to_dict(orient="records") if scored is not None and len(scored) else []):
+        pick = lg.pick_ident(date_s, r.get("event_id"), r.get("market"), r.get("player"), r.get("selection"))
+        if pick in picks:
+            row = prop_row(r)
+            same[ids(row)[0]] = row
+            lines.setdefault(pick, []).append(row)
+    out = list(props)
+    for b in bets.to_dict(orient="records"):
+        eid = str(b["entry_id"])
+        bet = {**prop_row(b), "entryId": eid, "status": "priced", "ledgerCommitted": False}
+        now = same.get(eid)
+        at = sent.get(eid)
+        if now is not None and now["american"] and (now["edge"] or 0) > 0 and now["status"] != "GUARDED":
+            row = out[at] if at is not None else now
+            if (row.get("stake") or 0) <= 0:
+                row = {**row, "entryId": eid, "stake": bet["stake"], "ledgerCommitted": False}
+        else:
+            pick = lg.pick_ident(date_s, b["event_id"], b["market"], b["player"], b["selection"])
+            others = [r for r in lines.get(pick, []) if r["line"] != bet["line"] and r["american"]]
+            moved = min(others, key=lambda r: abs(r["line"] - bet["line"])) if others else None
+            like = now or moved or {}        # the matchup and role are the player's, whatever the line
+            note = _booked_note(bet, now, moved)
+            row = {**bet, **{k: like[k] for k in ("role", "roleTier", "hybridScore", "hybridTier", "matchupGrade",
+                                                  "playTypes", "zones") if like.get(k) is not None},
+                   "roleBumpText": note, "bookedNote": note}
+            if now is not None and now["status"] == "GUARDED":
+                row["status"] = "GUARDED"
+        if at is None:
+            out.append(row)
+        else:
+            out[at] = row
     return out
+
+
+def refresh_export(props: list[dict], scored: pd.DataFrame | None, led: pd.DataFrame, date_s: str) -> list[dict]:
+    """``afternoon_refresh`` export rows: new prices for display only, with the stakes that were logged. No row
+    is ``ledgerCommitted``, so Prop Tracker leaves the booked bets at the price they were logged at."""
+    booked = set(lg.live_entries(led)["entry_id"].astype(str)) if led is not None and len(led) else set()
+    rows = [{**r, "stake": 0.0} if r.get("entryId") in booked else r for r in reconcile_export(props, led, date_s)]
+    return [{**r, "ledgerCommitted": False} for r in keep_booked_picks(rows, scored, led, date_s)]
 
 
 def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: str, log: bool = True,
@@ -787,7 +851,11 @@ def _price_unit(ctx: RunContext, games: pd.DataFrame, wave: dict, *, run_type: s
             lg.save_parlays(pled, parlay_ledger_path(ctx))
     hybrid = _run_hybrid(ctx, scoring, wave, wave_ids, date_s, src, log=log, units=units)
     if hybrid.get("export_props"):                     # also when nothing was logged: then nothing is staked
-        hybrid["export_props"] = (reconcile_export if log else keep_logged_bets)(hybrid["export_props"], led, date_s)
+        if log:
+            hybrid["export_props"] = keep_booked_picks(reconcile_export(hybrid["export_props"], led, date_s),
+                                                       hybrid.get("scored"), led, date_s)
+        else:
+            hybrid["export_props"] = refresh_export(hybrid["export_props"], hybrid.get("scored"), led, date_s)
     role_snapshot = _save_role_snapshot(ctx, slate, kp, feed, projected, final, wave,
                                         hybrid.get("export_props") or [], mode=snapshot_mode or run_type)
     if log:
