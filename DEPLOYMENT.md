@@ -109,7 +109,9 @@ missing and the Worker simply fails open).
      ledgers; its 5.0/5 Core and DIAMOND 80+ picks go to `data/state/morning_slate.json`.
    * `afternoon_refresh` once per date (4:00-5:30 PM ET): fresh odds, injuries and scores for the
      games at least an hour from tip, re-pushed to Prop Tracker. Display only: no ledger entries,
-     no Telegram, dashboard picks unchanged. Skipped (0 credits) when
+     no Telegram, dashboard picks unchanged. A booked pick always stays on Prop Tracker's slate list:
+     at the new price while it still has an edge at its line, otherwise as it was booked, with a
+     `BOOKED ...` note saying what changed (`pretip_delta` does the same). Skipped (0 credits) when
      `morning_slate` ran < 90 min ago or its Prop Tracker export failed.
    * `pretip_delta` per tip cluster (T-35m..T-30m, still due until T-20m): odds, injuries and
      lineups for that cluster's games only; stakes logged to the ledger; its games re-pushed to

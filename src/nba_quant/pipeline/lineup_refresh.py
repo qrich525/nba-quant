@@ -125,6 +125,11 @@ def tracked_players(final: pd.DataFrame | None, export_props: list[dict] | None)
     return {k: v for k, v in out.items() if v["stake"] > 0 or (v["hybrid_score"] or 0) >= DIAMOND_MIN}
 
 
+def with_booked_note(row: dict, text: str | None) -> str | None:
+    """New bump text for an exported row; a pick shown as it was booked keeps its ``BOOKED ...`` note."""
+    return " · ".join(x for x in (row.get("bookedNote"), text) if x) or None
+
+
 def prop_label(market, selection, line) -> str:
     from nba_quant.pricing.ontario_pricer import PROP_MARKET_STAT
     stat = PROP_MARKET_STAT.get(market, market or "")
@@ -250,7 +255,7 @@ def refresh(rec: dict, *, confirmed: dict | None, projected: dict | None, injuri
         hit = by_key.get(player_key(p.get("team"), p.get("player")))
         q = dict(p)
         if hit is not None:
-            q["roleTier"], q["roleBumpText"] = hit[0] or None, hit[1] or None
+            q["roleTier"], q["roleBumpText"] = hit[0] or None, with_booked_note(p, hit[1])
             if (q["roleTier"], q["roleBumpText"]) != (p.get("roleTier"), p.get("roleBumpText")):
                 n_changed += 1
         props.append(q)
