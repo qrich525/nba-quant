@@ -34576,6 +34576,157 @@
     "error": null,
     "at": "2027-01-01T05:02:25.146943+00:00"
    }
+  },
+  "2027-01-01|slate|morning_slate": {
+   "date": "2027-01-01",
+   "wave_id": "slate",
+   "mode": "morning_slate",
+   "status": "ok",
+   "dispatched_at": "2027-01-01T17:02:31.777361+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "morning_slate",
+    "wave_id": "slate",
+    "games": 6,
+    "offers": 3671,
+    "gate": "WARN",
+    "guarded": [
+     "401910239",
+     "401910240"
+    ],
+    "questionable": [
+     "Alex Sarr (WAS) QUESTIONABLE",
+     "Immanuel Quickley (TOR) QUESTIONABLE",
+     "VJ Edgecombe (PHI) QUESTIONABLE",
+     "Ryan Rollins (MIL) QUESTIONABLE",
+     "Daniel Gafford (DAL) QUESTIONABLE",
+     "Jayson Tatum (BOS) QUESTIONABLE"
+    ],
+    "staked": 19,
+    "stake_total": 272.84,
+    "parlays": 1,
+    "ledger_new": 19,
+    "ledger_dup": 0,
+    "ledger_held": 11,
+    "parlays_logged": 1,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 1.0,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 19771,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 1,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 976,
+     "tiers": {
+      "WATCH_LOW": 813,
+      "MODEL_ONLY": 127,
+      "STRONG_CONFLUENCE": 31,
+      "DIAMOND_HYBRID": 5
+     },
+     "shadow_new": 98,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 19,
+     "taken": 7,
+     "shadow_stake": 50.31,
+     "main_stake": 272.84,
+     "blocked": {
+      "player_cap": 4,
+      "game_cap": 8
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.053429
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "BOS",
+      "DAL",
+      "DET",
+      "HOU",
+      "LAC",
+      "MIL",
+      "ORL",
+      "PHI",
+      "SAS",
+      "TOR",
+      "UTA",
+      "WAS"
+     ],
+     "sources": {
+      "BOS": "espn_depth",
+      "DAL": "espn_depth",
+      "DET": "espn_depth",
+      "HOU": "espn_depth",
+      "LAC": "espn_depth",
+      "MIL": "espn_depth",
+      "ORL": "espn_depth",
+      "PHI": "espn_depth",
+      "SAS": "espn_depth",
+      "TOR": "espn_depth",
+      "UTA": "espn_depth",
+      "WAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 143,
+     "tracked": 22,
+     "spot_starts": 6
+    },
+    "qualifying": {
+     "total": 9,
+     "core": 4,
+     "diamond": 5
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 284,
+    "n_shadow": 36,
+    "error": null,
+    "at": "2027-01-01T17:02:31.777361+00:00"
+   }
   }
  },
  "alerts": {
@@ -35763,6 +35914,14 @@
    "attempts": 1,
    "sent_at": "2027-01-01T05:02:32+00:00",
    "updated_at": "2027-01-01T05:02:32+00:00"
+  },
+  "2027-01-01|slate|morning_slate": {
+   "status": "sent",
+   "kind": "morning_slate",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2027-01-01T17:03:51+00:00",
+   "updated_at": "2027-01-01T17:03:51+00:00"
   }
  },
  "clv_milestones_notified": [
@@ -35771,22 +35930,6 @@
   300
  ],
  "export_hashes": {
-  "2026-12-21": [
-   "a1f803d2348bbcfc84b21efb30113bb0",
-   "8d7f6487d0ebc73217fde3d835823bce",
-   "6748a4ff8d7ad93bcd08836679beb889",
-   "ed3990c561d54cc3b7de45df95938986",
-   "e577d65131a813d2ad9bf14286508ea5",
-   "7e673a2ca3c0eec839942876b363229a",
-   "e7dc61f5c37d50c14765d03ab4f6cdf4",
-   "f52154638004f7c58678a5da73e340e2",
-   "c0dcd5f1ae15064a6c3d3b43ab7eea20",
-   "1f3f832baabb441fdc9abba0319f4b04",
-   "d7e21c262276a9ef472e92e3d81cd220",
-   "82173ca0bdbff44fe5c336b17ae1dfd6",
-   "ccbfd3e1aa904d04c8dc952a950a0c4c",
-   "21eded6c342e2d751c58c45841c489b4"
-  ],
   "2026-12-22": [
    "dcb4d4b09802fc48e6ae1ac3c6b1695d",
    "7c8d4051ce6b537f08f734fc05382b90",
@@ -35803,6 +35946,9 @@
    "2d275b4aec67fc76fb7709ef14ce4f76",
    "22d1ee21cb74731cfc702d2dbc2542ee",
    "c492632dbd3b33e57fbe3745c9da4169"
+  ],
+  "2027-01-01": [
+   "d7a4e320bfb60bcecf10c5f8dad0230d"
   ]
  }
 }

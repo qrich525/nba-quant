@@ -4,12 +4,6 @@
  "valid_until": "2027-01-02T15:30:00Z",
  "windows": [
   {
-   "key": "2027-01-01|slate|morning_slate",
-   "mode": "morning_slate",
-   "start": "2027-01-01T17:00:00Z",
-   "end": "2027-01-01T21:25:00Z"
-  },
-  {
    "key": "2027-01-01|slate|afternoon_refresh",
    "mode": "afternoon_refresh",
    "start": "2027-01-01T21:00:00Z",
