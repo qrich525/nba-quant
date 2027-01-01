@@ -170894,7 +170894,92 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2027-01-01T21:42:30.430333+00:00",
+    "changes": [
+     {
+      "team": "SAS",
+      "player": "Carter Bryant",
+      "event_id": "401910235",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 2/10 L10 \u00b7 Castle, Champagnie OUT \u00b7 +1.1 PTS split",
+      "new_text": "Confirmed starter \u00b7 started 2/10 L10 \u00b7 Castle, Champagnie OUT \u00b7 +1.1 PTS split",
+      "reason": "started 20% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "WAS",
+      "player": "Bub Carrington",
+      "event_id": "401910235",
+      "old_tier": "ROTATION",
+      "new_tier": "SPOT_START",
+      "old_text": "",
+      "new_text": "Confirmed starter \u00b7 started 1/10 L10 \u00b7 George, Riley OUT \u00b7 +0.6 PTS split",
+      "reason": "started 10% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "WAS",
+      "player": "Bilal Coulibaly",
+      "event_id": "401910235",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 3/10 L10 \u00b7 George, Riley OUT \u00b7 +0.8 PTS split \u00b7 +4.9 MIN",
+      "new_text": "Confirmed starter \u00b7 started 3/10 L10 \u00b7 George, Riley OUT \u00b7 +0.8 PTS split \u00b7 +4.9 MIN",
+      "reason": "started 30% of last 10, in tonight's confirmed starting five",
+      "lineup": "confirmed"
+     },
+     {
+      "team": "WAS",
+      "player": "Tre Johnson",
+      "event_id": "401910235",
+      "old_tier": "SPOT_START",
+      "new_tier": "ROLE_BUMP",
+      "old_text": "Projected starter \u00b7 started 1/10 L10 \u00b7 George, Riley OUT \u00b7 +0.7 PTS split",
+      "new_text": "George, Riley OUT \u00b7 +0.7 PTS split",
+      "reason": "usual rotation; +0.0 min / +2.3 USG% with Kyshawn George, Will Riley OUT",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 1,
+    "props_changed": 42,
+    "confirmed_teams": [
+     "SAS",
+     "WAS"
+    ],
+    "moves": [
+     {
+      "team": "SAS",
+      "player": "Harrison Barnes",
+      "event_id": "401910235",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "SAS",
+      "player": "Ja'Kobi Gillespie",
+      "event_id": "401910235",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "WAS",
+      "player": "Bub Carrington",
+      "event_id": "401910235",
+      "from": "BENCH",
+      "to": "STARTING"
+     },
+     {
+      "team": "WAS",
+      "player": "Tre Johnson",
+      "event_id": "401910235",
+      "from": "STARTING",
+      "to": "BENCH"
+     }
+    ]
+   }
   }
  }
 }
