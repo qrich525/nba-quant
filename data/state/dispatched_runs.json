@@ -35072,6 +35072,149 @@
     "error": null,
     "at": "2027-01-01T21:42:30.430333+00:00"
    }
+  },
+  "2027-01-01|tip_1930|pretip_delta": {
+   "date": "2027-01-01",
+   "wave_id": "tip_1930",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2027-01-01T23:57:24.199644+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_1930",
+    "games": 2,
+    "offers": 1609,
+    "gate": "WARN",
+    "guarded": [
+     "401910235",
+     "401910238",
+     "401910239",
+     "401910240"
+    ],
+    "questionable": [
+     "Daniel Gafford (DAL) QUESTIONABLE"
+    ],
+    "staked": 17,
+    "stake_total": 241.31,
+    "parlays": 0,
+    "ledger_new": 15,
+    "ledger_dup": 2,
+    "ledger_held": 11,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.8687,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 19603,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 0,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 406,
+     "tiers": {
+      "WATCH_LOW": 325,
+      "MODEL_ONLY": 61,
+      "STRONG_CONFLUENCE": 13,
+      "DIAMOND_HYBRID": 7
+     },
+     "shadow_new": 11,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 15,
+     "taken": 1,
+     "shadow_stake": 7.5,
+     "main_stake": 211.31,
+     "blocked": {
+      "game_cap": 11,
+      "player_cap": 3
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.053429
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "DET",
+      "LAC",
+      "ORL",
+      "TOR"
+     ],
+     "sources": {
+      "DET": "espn_depth",
+      "LAC": "espn_depth",
+      "ORL": "espn_depth",
+      "TOR": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 48,
+     "tracked": 7,
+     "spot_starts": 3
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 1,
+     "qualifying": 8,
+     "new": [
+      "Brandon Ingram Under 26.5 PRA",
+      "Aaron Gordon Under 13.5 Points",
+      "Brandon Ingram Under 17.5 Points",
+      "Duncan Robinson Over 2.5 Rebounds",
+      "Brandon Ingram Under 21.5 P+A",
+      "Brandon Ingram Under 22.5 P+R",
+      "Aaron Gordon Under 19.5 P+R",
+      "Aaron Gordon Under 1.5 3PM"
+     ],
+     "downgrades": []
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 100,
+    "n_shadow": 47,
+    "error": null,
+    "at": "2027-01-01T23:57:24.199644+00:00"
+   }
   }
  },
  "alerts": {
@@ -36283,6 +36426,14 @@
    "attempts": 1,
    "sent_at": "2027-01-01T21:42:37+00:00",
    "updated_at": "2027-01-01T21:42:37+00:00"
+  },
+  "2027-01-01|tip_1930|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2027-01-01T23:58:17+00:00",
+   "updated_at": "2027-01-01T23:58:17+00:00"
   }
  },
  "clv_milestones_notified": [
@@ -36312,7 +36463,8 @@
    "d7a4e320bfb60bcecf10c5f8dad0230d",
    "d5201b65da7b0a25663c1ee41faad991",
    "cc79aa0fc6e7b824dba41b102f627dc6",
-   "a3170394bdcadecdd534345ed2ad0c14"
+   "a3170394bdcadecdd534345ed2ad0c14",
+   "d5cd1fb4b3564408aea4e860d32f706a"
   ]
  }
 }
