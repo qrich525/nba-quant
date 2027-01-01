@@ -161092,7 +161092,45 @@
      "clvProb": null,
      "closeNoVigProb": null
     }
-   ]
+   ],
+   "refreshed": {
+    "at": "2027-01-01T01:42:29.553439+00:00",
+    "changes": [
+     {
+      "team": "PHX",
+      "player": "Jordan Goodwin",
+      "event_id": "401910234",
+      "old_tier": "SPOT_START",
+      "new_tier": "SPOT_START",
+      "old_text": "Projected starter \u00b7 started 0/10 L10 \u00b7 Brooks, Murray OUT \u00b7 +1.1 PTS split",
+      "new_text": "Brooks, Murray OUT \u00b7 +1.1 PTS split",
+      "reason": "started 0% of last 10, 24.4 projected min with Dejounte Murray OUT",
+      "lineup": "confirmed"
+     }
+    ],
+    "alerts": 0,
+    "props_changed": 40,
+    "confirmed_teams": [
+     "NYK",
+     "PHX"
+    ],
+    "moves": [
+     {
+      "team": "PHX",
+      "player": "Jordan Goodwin",
+      "event_id": "401910234",
+      "from": "STARTING",
+      "to": "BENCH"
+     },
+     {
+      "team": "PHX",
+      "player": "Ryan Dunn",
+      "event_id": "401910234",
+      "from": "BENCH",
+      "to": "STARTING"
+     }
+    ]
+   }
   }
  }
 }
