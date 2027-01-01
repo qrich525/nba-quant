@@ -34857,6 +34857,136 @@
     "error": null,
     "at": "2027-01-01T21:02:10.985411+00:00"
    }
+  },
+  "2027-01-01|tip_1700|pretip_delta": {
+   "date": "2027-01-01",
+   "wave_id": "tip_1700",
+   "mode": "pretip_delta",
+   "status": "ok",
+   "dispatched_at": "2027-01-01T21:27:38.020449+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "pretip_delta",
+    "wave_id": "tip_1700",
+    "games": 1,
+    "offers": 497,
+    "gate": "WARN",
+    "guarded": [
+     "401910235",
+     "401910239",
+     "401910240"
+    ],
+    "questionable": [
+     "Immanuel Quickley (TOR) QUESTIONABLE",
+     "VJ Edgecombe (PHI) QUESTIONABLE",
+     "Ryan Rollins (MIL) QUESTIONABLE",
+     "Daniel Gafford (DAL) QUESTIONABLE"
+    ],
+    "staked": 0,
+    "stake_total": 0.0,
+    "parlays": 0,
+    "ledger_new": 0,
+    "ledger_dup": 0,
+    "ledger_held": 0,
+    "parlays_logged": 0,
+    "props_skipped_guarded": [],
+    "slate_room_pct": 0.7872,
+    "unprojected_games": [],
+    "sample": false,
+    "credits_remaining": 19663,
+    "dropped_books": [
+     "betanysports",
+     "betclic_fr",
+     "betfair_ex_eu",
+     "betonlineag",
+     "betsson",
+     "betus",
+     "bovada",
+     "circasports",
+     "codere_it",
+     "coolbet",
+     "everygame",
+     "fanatics",
+     "gtbets",
+     "leovegas_se",
+     "lowvig",
+     "marathonbet",
+     "matchbook",
+     "mybookieag",
+     "nordicbet",
+     "onexbet",
+     "pmu_fr",
+     "sport888",
+     "tipico_de",
+     "unibet_fr",
+     "unibet_nl",
+     "unibet_se",
+     "williamhill",
+     "williamhill_us",
+     "winamax_de",
+     "winamax_fr"
+    ],
+    "unmatched_players": 1,
+    "feed_errors": [],
+    "hybrid": {
+     "scored": 154,
+     "tiers": {
+      "WATCH_LOW": 154
+     },
+     "shadow_new": 8,
+     "profiles_source": "offline_proxy"
+    },
+    "risk_shadow": {
+     "evaluated": 0,
+     "taken": 0,
+     "shadow_stake": 0,
+     "main_stake": 0,
+     "blocked": {},
+     "regime": "NORMAL",
+     "drawdown_pct": 0.053429
+    },
+    "lineups": {
+     "confirmed": [],
+     "projected": [
+      "SAS",
+      "WAS"
+     ],
+     "sources": {
+      "SAS": "espn_depth",
+      "WAS": "espn_depth"
+     },
+     "errors": [
+      "nba_cdn scoreboard: HTTP 403"
+     ]
+    },
+    "role_snapshot": {
+     "players": 23,
+     "tracked": 1,
+     "spot_starts": 3
+    },
+    "delta": {
+     "baseline": "morning_slate",
+     "baseline_picks": 4,
+     "qualifying": 0,
+     "new": [],
+     "downgrades": [
+      "Tre Johnson Under 11.5 Points (DEMOTED)",
+      "Tre Johnson Under 13.5 P+R (DEMOTED)",
+      "Tre Johnson Under 2.5 Rebounds (DEMOTED)"
+     ]
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 42,
+    "n_shadow": 36,
+    "error": null,
+    "at": "2027-01-01T21:27:38.020449+00:00"
+   }
   }
  },
  "alerts": {
@@ -36052,6 +36182,14 @@
    "attempts": 1,
    "sent_at": "2027-01-01T17:03:51+00:00",
    "updated_at": "2027-01-01T17:03:51+00:00"
+  },
+  "2027-01-01|tip_1700|pretip_delta": {
+   "status": "sent",
+   "kind": "pretip_delta",
+   "n_messages": 1,
+   "attempts": 1,
+   "sent_at": "2027-01-01T21:28:30+00:00",
+   "updated_at": "2027-01-01T21:28:30+00:00"
   }
  },
  "clv_milestones_notified": [
@@ -36079,7 +36217,8 @@
   ],
   "2027-01-01": [
    "d7a4e320bfb60bcecf10c5f8dad0230d",
-   "d5201b65da7b0a25663c1ee41faad991"
+   "d5201b65da7b0a25663c1ee41faad991",
+   "cc79aa0fc6e7b824dba41b102f627dc6"
   ]
  }
 }
