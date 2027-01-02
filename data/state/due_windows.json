@@ -4,12 +4,6 @@
  "valid_until": "2027-01-02T15:30:00Z",
  "windows": [
   {
-   "key": "2027-01-01|tip_2130|pretip_delta",
-   "mode": "pretip_delta",
-   "start": "2027-01-02T01:55:00Z",
-   "end": "2027-01-02T02:10:00Z"
-  },
-  {
    "key": "2027-01-01|tip_2130|lineup_close",
    "mode": "lineup_close",
    "start": "2027-01-02T02:10:00Z",
