@@ -36186,6 +36186,139 @@
     "error": null,
     "at": "2027-01-02T04:02:24.536608+00:00"
    }
+  },
+  "2027-01-01|wave_2030|grade_clv": {
+   "date": "2027-01-01",
+   "wave_id": "wave_2030",
+   "mode": "grade_clv",
+   "status": "ok",
+   "dispatched_at": "2027-01-02T04:32:26.092125+00:00",
+   "n_dispatches": 1,
+   "summary": {
+    "mode": "grade_clv",
+    "wave_id": "wave_2030",
+    "graded": 0,
+    "parlays_graded": 0,
+    "grades": {},
+    "not_final": [],
+    "mean_clv_prob": null,
+    "held_graded": 0,
+    "live_counts": {
+     "n": 1010,
+     "open": 0,
+     "closed": 0,
+     "graded": 1010,
+     "held": 249,
+     "held_graded": 249
+    },
+    "hybrid": {
+     "shadow_graded": 31,
+     "record": {
+      "clvN": 44,
+      "clvMean": 0.0022,
+      "beatClose": 0.3864,
+      "n": 47,
+      "open": 0,
+      "graded": 47,
+      "wins": 31,
+      "losses": 13,
+      "pushes": 0,
+      "voids": 3,
+      "hitRate": 0.7045,
+      "units": 13.75,
+      "roi": 0.3124
+     },
+     "guarded_record": {
+      "DIAMOND_HYBRID": {
+       "clvN": 56,
+       "clvMean": 0.0457,
+       "beatClose": 0.6964,
+       "n": 181,
+       "open": 14,
+       "graded": 167,
+       "wins": 94,
+       "losses": 73,
+       "pushes": 0,
+       "voids": 0,
+       "hitRate": 0.5629,
+       "units": 11.24,
+       "roi": 0.0673
+      },
+      "STRONG_CONFLUENCE": {
+       "clvN": 141,
+       "clvMean": -0.0022,
+       "beatClose": 0.3759,
+       "n": 783,
+       "open": 33,
+       "graded": 750,
+       "wins": 385,
+       "losses": 359,
+       "pushes": 0,
+       "voids": 6,
+       "hitRate": 0.5175,
+       "units": -14.24,
+       "roi": -0.0191
+      }
+     }
+    },
+    "readiness": {
+     "S_TIER": {
+      "ready": false,
+      "passed": 1,
+      "decided": 64
+     },
+     "DIAMOND": {
+      "ready": false,
+      "passed": 2,
+      "decided": 123
+     },
+     "STRONG": {
+      "ready": false,
+      "passed": 0,
+      "decided": 986
+     },
+     "CORE_5": {
+      "ready": false,
+      "passed": 0,
+      "decided": 333
+     },
+     "CORE_ALL": {
+      "ready": false,
+      "passed": 0,
+      "decided": 978
+     }
+    },
+    "risk_shadow": {
+     "settled": 0,
+     "summary": "Uncapped Core Quant: 894 picks, ROI -2.7%, max DD 58.3% | Risk-Guarded Shadow: 219 picks, ROI -3.3%, max DD 10.1% (NORMAL, DD 7.5%)",
+     "uncapped": {
+      "picks": 894,
+      "roi": -0.0273,
+      "max_drawdown_pct": 0.5827,
+      "equity": 668.49
+     },
+     "shadow": {
+      "picks": 219,
+      "roi": -0.0328,
+      "max_drawdown_pct": 0.1006,
+      "equity": 952.87,
+      "paper_pnl": 0.0
+     },
+     "regime": "NORMAL",
+     "drawdown_pct": 0.0754
+    },
+    "status": "ok",
+    "outside_window": false
+   },
+   "prop_tracker": {
+    "status": "sent",
+    "http_status": 200,
+    "attempts": 1,
+    "n_props": 0,
+    "n_shadow": 47,
+    "error": null,
+    "at": "2027-01-02T04:32:26.092125+00:00"
+   }
   }
  },
  "alerts": {
@@ -37452,7 +37585,8 @@
    "58eb019fe34d68874fe3ec2861b56622",
    "21caf70153004b46e5a3e2d8869e6023",
    "dadc36e0bd557e8e2cbe84e2c2b2dca5",
-   "bd2341dd3be1479e89052c60a111cc55"
+   "bd2341dd3be1479e89052c60a111cc55",
+   "06af549c3c57360f662730c6d054a554"
   ]
  }
 }
