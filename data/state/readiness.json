@@ -1,0 +1,437 @@
+{
+ "asof": "2027-01-01",
+ "gates_version": 1,
+ "types": {
+  "S_TIER": {
+   "label": "S-Tier",
+   "decided": 63,
+   "wins": 37,
+   "losses": 26,
+   "units": 8.09,
+   "roi": 0.1284,
+   "ready": false,
+   "passed": 1,
+   "failed": 0,
+   "picks_to_go": 437,
+   "gates": {
+    "sample": {
+     "status": "pending",
+     "value": {
+      "decided": 63,
+      "needed": 500,
+      "weeks": 3.3,
+      "top_market_share": 0.365
+     },
+     "target": ">= 500 decided over >= 8 weeks, no market over 50%"
+    },
+    "profit": {
+     "status": "pending",
+     "value": {
+      "roi": 0.1284,
+      "roi_low90": -0.0707,
+      "roi_high90": 0.3275
+     },
+     "target": "low end of the 90% ROI range above 0"
+    },
+    "clv": {
+     "status": "pending",
+     "value": {
+      "n": 1,
+      "mean": 0.0016,
+      "low95": null,
+      "high95": null,
+      "beat_close": 1.0
+     },
+     "target": "95% CLV range above 0 and >= 55% beating the close"
+    },
+    "calibration": {
+     "status": "pending",
+     "value": {
+      "buckets": [],
+      "worst_gap": null,
+      "log_loss_model": null,
+      "log_loss_close": null,
+      "n_with_close": 1
+     },
+     "target": "buckets with 50+ picks within 3%; log loss beats the close"
+    },
+    "drawdown": {
+     "status": "pass",
+     "value": {
+      "max_drawdown_units": 9.48
+     },
+     "target": "under 25 units"
+    },
+    "stability": {
+     "status": "pending",
+     "value": {
+      "first_half_units": 13.3,
+      "second_half_units": -5.21
+     },
+     "target": "positive units in both halves"
+    }
+   }
+  },
+  "DIAMOND": {
+   "label": "Diamond Hybrid",
+   "decided": 118,
+   "wins": 69,
+   "losses": 49,
+   "units": 14.1,
+   "roi": 0.1195,
+   "ready": false,
+   "passed": 1,
+   "failed": 0,
+   "picks_to_go": 382,
+   "gates": {
+    "sample": {
+     "status": "pending",
+     "value": {
+      "decided": 118,
+      "needed": 500,
+      "weeks": 3.4,
+      "top_market_share": 0.305
+     },
+     "target": ">= 500 decided over >= 8 weeks, no market over 50%"
+    },
+    "profit": {
+     "status": "pending",
+     "value": {
+      "roi": 0.1195,
+      "roi_low90": -0.0249,
+      "roi_high90": 0.2639
+     },
+     "target": "low end of the 90% ROI range above 0"
+    },
+    "clv": {
+     "status": "pending",
+     "value": {
+      "n": 7,
+      "mean": -0.0317,
+      "low95": -0.0617,
+      "high95": -0.0016,
+      "beat_close": 0.286
+     },
+     "target": "95% CLV range above 0 and >= 55% beating the close"
+    },
+    "calibration": {
+     "status": "pending",
+     "value": {
+      "buckets": [
+       {
+        "bucket": "0.55-0.60",
+        "n": 63,
+        "hit": 0.54,
+        "model_p": 0.574,
+        "gap": -0.034
+       }
+      ],
+      "worst_gap": -0.034,
+      "log_loss_model": null,
+      "log_loss_close": null,
+      "n_with_close": 7
+     },
+     "target": "buckets with 50+ picks within 3%; log loss beats the close"
+    },
+    "drawdown": {
+     "status": "pass",
+     "value": {
+      "max_drawdown_units": 7.13
+     },
+     "target": "under 25 units"
+    },
+    "stability": {
+     "status": "pending",
+     "value": {
+      "first_half_units": 16.21,
+      "second_half_units": -2.11
+     },
+     "target": "positive units in both halves"
+    }
+   }
+  },
+  "STRONG": {
+   "label": "Strong Confluence",
+   "decided": 962,
+   "wins": 494,
+   "losses": 468,
+   "units": -41.73,
+   "roi": -0.0434,
+   "ready": false,
+   "passed": 0,
+   "failed": 3,
+   "picks_to_go": 0,
+   "gates": {
+    "sample": {
+     "status": "pending",
+     "value": {
+      "decided": 962,
+      "needed": 500,
+      "weeks": 3.4,
+      "top_market_share": 0.199
+     },
+     "target": ">= 500 decided over >= 8 weeks, no market over 50%"
+    },
+    "profit": {
+     "status": "pending",
+     "value": {
+      "roi": -0.0434,
+      "roi_low90": -0.0934,
+      "roi_high90": 0.0066
+     },
+     "target": "low end of the 90% ROI range above 0"
+    },
+    "clv": {
+     "status": "fail",
+     "value": {
+      "n": 110,
+      "mean": -0.0081,
+      "low95": -0.0142,
+      "high95": -0.002,
+      "beat_close": 0.318
+     },
+     "target": "95% CLV range above 0 and >= 55% beating the close"
+    },
+    "calibration": {
+     "status": "fail",
+     "value": {
+      "buckets": [
+       {
+        "bucket": "0.45-0.50",
+        "n": 60,
+        "hit": 0.517,
+        "model_p": 0.48,
+        "gap": 0.036
+       },
+       {
+        "bucket": "0.50-0.55",
+        "n": 322,
+        "hit": 0.494,
+        "model_p": 0.532,
+        "gap": -0.038
+       },
+       {
+        "bucket": "0.55-0.60",
+        "n": 439,
+        "hit": 0.501,
+        "model_p": 0.571,
+        "gap": -0.07
+       },
+       {
+        "bucket": "0.60-0.65",
+        "n": 104,
+        "hit": 0.606,
+        "model_p": 0.62,
+        "gap": -0.014
+       }
+      ],
+      "worst_gap": -0.07,
+      "log_loss_model": 0.6751,
+      "log_loss_close": 0.6967,
+      "n_with_close": 111
+     },
+     "target": "buckets with 50+ picks within 3%; log loss beats the close"
+    },
+    "drawdown": {
+     "status": "fail",
+     "value": {
+      "max_drawdown_units": 68.68
+     },
+     "target": "under 25 units"
+    },
+    "stability": {
+     "status": "pending",
+     "value": {
+      "first_half_units": -37.64,
+      "second_half_units": -4.09
+     },
+     "target": "positive units in both halves"
+    }
+   }
+  },
+  "CORE_5": {
+   "label": "Quant 5 star (Core 5.0)",
+   "decided": 325,
+   "wins": 165,
+   "losses": 160,
+   "units": -5.3,
+   "roi": -0.0163,
+   "ready": false,
+   "passed": 0,
+   "failed": 2,
+   "picks_to_go": 175,
+   "gates": {
+    "sample": {
+     "status": "pending",
+     "value": {
+      "decided": 325,
+      "needed": 500,
+      "weeks": 3.3,
+      "top_market_share": 0.338
+     },
+     "target": ">= 500 decided over >= 8 weeks, no market over 50%"
+    },
+    "profit": {
+     "status": "pending",
+     "value": {
+      "roi": -0.0163,
+      "roi_low90": -0.1054,
+      "roi_high90": 0.0728
+     },
+     "target": "low end of the 90% ROI range above 0"
+    },
+    "clv": {
+     "status": "pending",
+     "value": {
+      "n": 324,
+      "mean": -0.0008,
+      "low95": -0.0058,
+      "high95": 0.0041,
+      "beat_close": 0.265
+     },
+     "target": "95% CLV range above 0 and >= 55% beating the close"
+    },
+    "calibration": {
+     "status": "fail",
+     "value": {
+      "buckets": [
+       {
+        "bucket": "0.50-0.55",
+        "n": 103,
+        "hit": 0.476,
+        "model_p": 0.532,
+        "gap": -0.056
+       },
+       {
+        "bucket": "0.55-0.60",
+        "n": 147,
+        "hit": 0.517,
+        "model_p": 0.571,
+        "gap": -0.054
+       }
+      ],
+      "worst_gap": -0.056,
+      "log_loss_model": 0.691,
+      "log_loss_close": 0.6965,
+      "n_with_close": 324
+     },
+     "target": "buckets with 50+ picks within 3%; log loss beats the close"
+    },
+    "drawdown": {
+     "status": "fail",
+     "value": {
+      "max_drawdown_units": 26.05
+     },
+     "target": "under 25 units"
+    },
+    "stability": {
+     "status": "pending",
+     "value": {
+      "first_half_units": -4.7,
+      "second_half_units": -0.6
+     },
+     "target": "positive units in both halves"
+    }
+   }
+  },
+  "CORE_ALL": {
+   "label": "Core Quant (all staked)",
+   "decided": 949,
+   "wins": 465,
+   "losses": 484,
+   "units": -36.95,
+   "roi": -0.0389,
+   "ready": false,
+   "passed": 0,
+   "failed": 2,
+   "picks_to_go": 0,
+   "gates": {
+    "sample": {
+     "status": "pending",
+     "value": {
+      "decided": 949,
+      "needed": 500,
+      "weeks": 4.7,
+      "top_market_share": 0.221
+     },
+     "target": ">= 500 decided over >= 8 weeks, no market over 50%"
+    },
+    "profit": {
+     "status": "pending",
+     "value": {
+      "roi": -0.0389,
+      "roi_low90": -0.0919,
+      "roi_high90": 0.014
+     },
+     "target": "low end of the 90% ROI range above 0"
+    },
+    "clv": {
+     "status": "pending",
+     "value": {
+      "n": 942,
+      "mean": -0.0009,
+      "low95": -0.0036,
+      "high95": 0.0017,
+      "beat_close": 0.332
+     },
+     "target": "95% CLV range above 0 and >= 55% beating the close"
+    },
+    "calibration": {
+     "status": "fail",
+     "value": {
+      "buckets": [
+       {
+        "bucket": "0.45-0.50",
+        "n": 104,
+        "hit": 0.462,
+        "model_p": 0.48,
+        "gap": -0.018
+       },
+       {
+        "bucket": "0.50-0.55",
+        "n": 314,
+        "hit": 0.5,
+        "model_p": 0.532,
+        "gap": -0.032
+       },
+       {
+        "bucket": "0.55-0.60",
+        "n": 425,
+        "hit": 0.487,
+        "model_p": 0.569,
+        "gap": -0.082
+       },
+       {
+        "bucket": "0.60-0.65",
+        "n": 51,
+        "hit": 0.725,
+        "model_p": 0.621,
+        "gap": 0.104
+       }
+      ],
+      "worst_gap": 0.104,
+      "log_loss_model": 0.6901,
+      "log_loss_close": 0.6865,
+      "n_with_close": 942
+     },
+     "target": "buckets with 50+ picks within 3%; log loss beats the close"
+    },
+    "drawdown": {
+     "status": "fail",
+     "value": {
+      "max_drawdown_units": 49.65
+     },
+     "target": "under 25 units"
+    },
+    "stability": {
+     "status": "pending",
+     "value": {
+      "first_half_units": -21.55,
+      "second_half_units": -15.39
+     },
+     "target": "positive units in both halves"
+    }
+   }
+  }
+ }
+}
